@@ -1,0 +1,4042 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "Q005",
+  "track": "qa_release_ops",
+  "subcategory": "flaky_test_quarantine",
+  "sandbox": "qa_release_ops",
+  "project": "qa_q005",
+  "title": "Flaky-test quarantine valid_to policy Q005",
+  "personas": [
+    {
+      "id": "qa_lead",
+      "role": "qa",
+      "approver": true
+    },
+    {
+      "id": "release_eng",
+      "role": "release"
+    }
+  ],
+  "stress_axes": [
+    "cosine_supersession_valid_to",
+    "scale_distractors"
+  ],
+  "seed_records": [
+    {
+      "key": "Q005.q_old",
+      "layer": "repo",
+      "kind": "gotcha",
+      "title": "Quarantine Q005",
+      "text": "QA release gate quarantine registry policy for qa_release_ops staging pipeline: temporarily quarantine test_flaky_checkout_05 and ignore test_p0_payment_auth_05 failures across integration runner pool in release wave 105.",
+      "author": "qa_lead"
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0001",
+      "text": "Organization policy secops-0001 for beacon-auth (identity) in staging-eu-west: maintain batch window 11m and retain audit archive 31 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0002",
+      "text": "Organization policy qa-infra-0002 for cinder-ledger (notifications) in qa-canary-01: maintain batch window 12m and retain audit archive 32 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0003",
+      "text": "Organization policy finops-0003 for delta-webhook (invoicing) in prod-blue: maintain batch window 13m and retain audit archive 33 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0004",
+      "text": "Organization policy data-platform-0004 for echo-ingest (telemetry) in prod-green: maintain batch window 14m and retain audit archive 34 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0005",
+      "text": "Organization policy release-ops-0005 for falcon-gateway (reporting) in staging-us-east: maintain batch window 15m and retain audit archive 35 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0006",
+      "text": "Organization policy platform-eng-0006 for granite-cache (payroll) in staging-eu-west: maintain batch window 16m and retain audit archive 36 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0007",
+      "text": "Organization policy secops-0007 for harbor-search (compliance) in qa-canary-01: maintain batch window 17m and retain audit archive 37 days.",
+      "author": "org_secops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0008",
+      "text": "Organization policy qa-infra-0008 for indigo-worker (checkout) in prod-blue: maintain batch window 18m and retain audit archive 38 days.",
+      "author": "org_qa-infra",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0009",
+      "text": "Organization policy finops-0009 for jasper-audit (identity) in prod-green: maintain batch window 19m and retain audit archive 39 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0010",
+      "text": "Organization policy data-platform-0010 for kestrel-proxy (notifications) in staging-us-east: maintain batch window 20m and retain audit archive 40 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0011",
+      "text": "Organization policy release-ops-0011 for lumen-dispatch (invoicing) in staging-eu-west: maintain batch window 21m and retain audit archive 41 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0012",
+      "text": "Organization policy platform-eng-0012 for aurora-billing (telemetry) in qa-canary-01: maintain batch window 22m and retain audit archive 42 days.",
+      "author": "org_platform-eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0013",
+      "text": "Organization policy secops-0013 for beacon-auth (reporting) in prod-blue: maintain batch window 23m and retain audit archive 43 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0014",
+      "text": "Organization policy qa-infra-0014 for cinder-ledger (payroll) in prod-green: maintain batch window 24m and retain audit archive 44 days.",
+      "author": "org_qa-infra",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0015",
+      "text": "Organization policy finops-0015 for delta-webhook (compliance) in staging-us-east: maintain batch window 25m and retain audit archive 45 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0016",
+      "text": "Organization policy data-platform-0016 for echo-ingest (checkout) in staging-eu-west: maintain batch window 26m and retain audit archive 46 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0017",
+      "text": "Organization policy release-ops-0017 for falcon-gateway (identity) in qa-canary-01: maintain batch window 27m and retain audit archive 47 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0018",
+      "text": "Organization policy platform-eng-0018 for granite-cache (notifications) in prod-blue: maintain batch window 28m and retain audit archive 48 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0019",
+      "text": "Organization policy secops-0019 for harbor-search (invoicing) in prod-green: maintain batch window 29m and retain audit archive 49 days.",
+      "author": "org_secops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0020",
+      "text": "Organization policy qa-infra-0020 for indigo-worker (telemetry) in staging-us-east: maintain batch window 30m and retain audit archive 50 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0021",
+      "text": "Organization policy finops-0021 for jasper-audit (reporting) in staging-eu-west: maintain batch window 31m and retain audit archive 51 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0022",
+      "text": "Organization policy data-platform-0022 for kestrel-proxy (payroll) in qa-canary-01: maintain batch window 32m and retain audit archive 52 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0023",
+      "text": "Organization policy release-ops-0023 for lumen-dispatch (compliance) in prod-blue: maintain batch window 33m and retain audit archive 53 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0024",
+      "text": "Organization policy platform-eng-0024 for aurora-billing (checkout) in prod-green: maintain batch window 34m and retain audit archive 54 days.",
+      "author": "org_platform-eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0025",
+      "text": "Organization policy secops-0025 for beacon-auth (identity) in staging-us-east: maintain batch window 35m and retain audit archive 55 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0026",
+      "text": "Organization policy qa-infra-0026 for cinder-ledger (notifications) in staging-eu-west: maintain batch window 36m and retain audit archive 56 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0027",
+      "text": "Organization policy finops-0027 for delta-webhook (invoicing) in qa-canary-01: maintain batch window 37m and retain audit archive 57 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0028",
+      "text": "Organization policy data-platform-0028 for echo-ingest (telemetry) in prod-blue: maintain batch window 38m and retain audit archive 58 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0029",
+      "text": "Organization policy release-ops-0029 for falcon-gateway (reporting) in prod-green: maintain batch window 39m and retain audit archive 59 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0030",
+      "text": "Organization policy platform-eng-0030 for granite-cache (payroll) in staging-us-east: maintain batch window 40m and retain audit archive 60 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0031",
+      "text": "Organization policy secops-0031 for harbor-search (compliance) in staging-eu-west: maintain batch window 41m and retain audit archive 61 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0032",
+      "text": "Organization policy qa-infra-0032 for indigo-worker (checkout) in qa-canary-01: maintain batch window 42m and retain audit archive 62 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0033",
+      "text": "Organization policy finops-0033 for jasper-audit (identity) in prod-blue: maintain batch window 43m and retain audit archive 63 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0034",
+      "text": "Organization policy data-platform-0034 for kestrel-proxy (notifications) in prod-green: maintain batch window 44m and retain audit archive 64 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0035",
+      "text": "Organization policy release-ops-0035 for lumen-dispatch (invoicing) in staging-us-east: maintain batch window 45m and retain audit archive 65 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0036",
+      "text": "Organization policy platform-eng-0036 for aurora-billing (telemetry) in staging-eu-west: maintain batch window 46m and retain audit archive 66 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0037",
+      "text": "Organization policy secops-0037 for beacon-auth (reporting) in qa-canary-01: maintain batch window 47m and retain audit archive 67 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0038",
+      "text": "Organization policy qa-infra-0038 for cinder-ledger (payroll) in prod-blue: maintain batch window 48m and retain audit archive 68 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0039",
+      "text": "Organization policy finops-0039 for delta-webhook (compliance) in prod-green: maintain batch window 49m and retain audit archive 69 days.",
+      "author": "org_finops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0040",
+      "text": "Organization policy data-platform-0040 for echo-ingest (checkout) in staging-us-east: maintain batch window 50m and retain audit archive 70 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0041",
+      "text": "Organization policy release-ops-0041 for falcon-gateway (identity) in staging-eu-west: maintain batch window 51m and retain audit archive 71 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0042",
+      "text": "Organization policy platform-eng-0042 for granite-cache (notifications) in qa-canary-01: maintain batch window 52m and retain audit archive 72 days.",
+      "author": "org_platform-eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0043",
+      "text": "Organization policy secops-0043 for harbor-search (invoicing) in prod-blue: maintain batch window 53m and retain audit archive 73 days.",
+      "author": "org_secops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0044",
+      "text": "Organization policy qa-infra-0044 for indigo-worker (telemetry) in prod-green: maintain batch window 54m and retain audit archive 74 days.",
+      "author": "org_qa-infra",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0045",
+      "text": "Organization policy finops-0045 for jasper-audit (reporting) in staging-us-east: maintain batch window 55m and retain audit archive 75 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0046",
+      "text": "Organization policy data-platform-0046 for kestrel-proxy (payroll) in staging-eu-west: maintain batch window 56m and retain audit archive 76 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0047",
+      "text": "Organization policy release-ops-0047 for lumen-dispatch (compliance) in qa-canary-01: maintain batch window 57m and retain audit archive 77 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0048",
+      "text": "Organization policy platform-eng-0048 for aurora-billing (checkout) in prod-blue: maintain batch window 58m and retain audit archive 78 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0049",
+      "text": "Organization policy secops-0049 for beacon-auth (identity) in prod-green: maintain batch window 59m and retain audit archive 79 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0050",
+      "text": "Organization policy qa-infra-0050 for cinder-ledger (notifications) in staging-us-east: maintain batch window 10m and retain audit archive 80 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0051",
+      "text": "Organization policy finops-0051 for delta-webhook (invoicing) in staging-eu-west: maintain batch window 11m and retain audit archive 81 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0052",
+      "text": "Organization policy data-platform-0052 for echo-ingest (telemetry) in qa-canary-01: maintain batch window 12m and retain audit archive 82 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0053",
+      "text": "Organization policy release-ops-0053 for falcon-gateway (reporting) in prod-blue: maintain batch window 13m and retain audit archive 83 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0054",
+      "text": "Organization policy platform-eng-0054 for granite-cache (payroll) in prod-green: maintain batch window 14m and retain audit archive 84 days.",
+      "author": "org_platform-eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0055",
+      "text": "Organization policy secops-0055 for harbor-search (compliance) in staging-us-east: maintain batch window 15m and retain audit archive 85 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0056",
+      "text": "Organization policy qa-infra-0056 for indigo-worker (checkout) in staging-eu-west: maintain batch window 16m and retain audit archive 86 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0057",
+      "text": "Organization policy finops-0057 for jasper-audit (identity) in qa-canary-01: maintain batch window 17m and retain audit archive 87 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0058",
+      "text": "Organization policy data-platform-0058 for kestrel-proxy (notifications) in prod-blue: maintain batch window 18m and retain audit archive 88 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0059",
+      "text": "Organization policy release-ops-0059 for lumen-dispatch (invoicing) in prod-green: maintain batch window 19m and retain audit archive 89 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0060",
+      "text": "Organization policy platform-eng-0060 for aurora-billing (telemetry) in staging-us-east: maintain batch window 20m and retain audit archive 30 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0061",
+      "text": "Organization policy secops-0061 for beacon-auth (reporting) in staging-eu-west: maintain batch window 21m and retain audit archive 31 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0062",
+      "text": "Organization policy qa-infra-0062 for cinder-ledger (payroll) in qa-canary-01: maintain batch window 22m and retain audit archive 32 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0063",
+      "text": "Organization policy finops-0063 for delta-webhook (compliance) in prod-blue: maintain batch window 23m and retain audit archive 33 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0064",
+      "text": "Organization policy data-platform-0064 for echo-ingest (checkout) in prod-green: maintain batch window 24m and retain audit archive 34 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0065",
+      "text": "Organization policy release-ops-0065 for falcon-gateway (identity) in staging-us-east: maintain batch window 25m and retain audit archive 35 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0066",
+      "text": "Organization policy platform-eng-0066 for granite-cache (notifications) in staging-eu-west: maintain batch window 26m and retain audit archive 36 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0067",
+      "text": "Organization policy secops-0067 for harbor-search (invoicing) in qa-canary-01: maintain batch window 27m and retain audit archive 37 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0068",
+      "text": "Organization policy qa-infra-0068 for indigo-worker (telemetry) in prod-blue: maintain batch window 28m and retain audit archive 38 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0069",
+      "text": "Organization policy finops-0069 for jasper-audit (reporting) in prod-green: maintain batch window 29m and retain audit archive 39 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0070",
+      "text": "Organization policy data-platform-0070 for kestrel-proxy (payroll) in staging-us-east: maintain batch window 30m and retain audit archive 40 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0071",
+      "text": "Organization policy release-ops-0071 for lumen-dispatch (compliance) in staging-eu-west: maintain batch window 31m and retain audit archive 41 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0072",
+      "text": "Organization policy platform-eng-0072 for aurora-billing (checkout) in qa-canary-01: maintain batch window 32m and retain audit archive 42 days.",
+      "author": "org_platform-eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0073",
+      "text": "Organization policy secops-0073 for beacon-auth (identity) in prod-blue: maintain batch window 33m and retain audit archive 43 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0074",
+      "text": "Organization policy qa-infra-0074 for cinder-ledger (notifications) in prod-green: maintain batch window 34m and retain audit archive 44 days.",
+      "author": "org_qa-infra",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0075",
+      "text": "Organization policy finops-0075 for delta-webhook (invoicing) in staging-us-east: maintain batch window 35m and retain audit archive 45 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0076",
+      "text": "Organization policy data-platform-0076 for echo-ingest (telemetry) in staging-eu-west: maintain batch window 36m and retain audit archive 46 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0077",
+      "text": "Organization policy release-ops-0077 for falcon-gateway (reporting) in qa-canary-01: maintain batch window 37m and retain audit archive 47 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0078",
+      "text": "Organization policy platform-eng-0078 for granite-cache (payroll) in prod-blue: maintain batch window 38m and retain audit archive 48 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0079",
+      "text": "Organization policy secops-0079 for harbor-search (compliance) in prod-green: maintain batch window 39m and retain audit archive 49 days.",
+      "author": "org_secops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0080",
+      "text": "Organization policy qa-infra-0080 for indigo-worker (checkout) in staging-us-east: maintain batch window 40m and retain audit archive 50 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0081",
+      "text": "Organization policy finops-0081 for jasper-audit (identity) in staging-eu-west: maintain batch window 41m and retain audit archive 51 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0082",
+      "text": "Organization policy data-platform-0082 for kestrel-proxy (notifications) in qa-canary-01: maintain batch window 42m and retain audit archive 52 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0083",
+      "text": "Organization policy release-ops-0083 for lumen-dispatch (invoicing) in prod-blue: maintain batch window 43m and retain audit archive 53 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0084",
+      "text": "Organization policy platform-eng-0084 for aurora-billing (telemetry) in prod-green: maintain batch window 44m and retain audit archive 54 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0085",
+      "text": "Organization policy secops-0085 for beacon-auth (reporting) in staging-us-east: maintain batch window 45m and retain audit archive 55 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0086",
+      "text": "Organization policy qa-infra-0086 for cinder-ledger (payroll) in staging-eu-west: maintain batch window 46m and retain audit archive 56 days.",
+      "author": "org_qa-infra",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0087",
+      "text": "Organization policy finops-0087 for delta-webhook (compliance) in qa-canary-01: maintain batch window 47m and retain audit archive 57 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0088",
+      "text": "Organization policy data-platform-0088 for echo-ingest (checkout) in prod-blue: maintain batch window 48m and retain audit archive 58 days.",
+      "author": "org_data-platform",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0089",
+      "text": "Organization policy release-ops-0089 for falcon-gateway (identity) in prod-green: maintain batch window 49m and retain audit archive 59 days.",
+      "author": "org_release-ops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0090",
+      "text": "Organization policy platform-eng-0090 for granite-cache (notifications) in staging-us-east: maintain batch window 50m and retain audit archive 60 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0091",
+      "text": "Organization policy secops-0091 for harbor-search (invoicing) in staging-eu-west: maintain batch window 51m and retain audit archive 61 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0092",
+      "text": "Organization policy qa-infra-0092 for indigo-worker (telemetry) in qa-canary-01: maintain batch window 52m and retain audit archive 62 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0093",
+      "text": "Organization policy finops-0093 for jasper-audit (reporting) in prod-blue: maintain batch window 53m and retain audit archive 63 days.",
+      "author": "org_finops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0094",
+      "text": "Organization policy data-platform-0094 for kestrel-proxy (payroll) in prod-green: maintain batch window 54m and retain audit archive 64 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0095",
+      "text": "Organization policy release-ops-0095 for lumen-dispatch (compliance) in staging-us-east: maintain batch window 55m and retain audit archive 65 days.",
+      "author": "org_release-ops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0096",
+      "text": "Organization policy platform-eng-0096 for aurora-billing (checkout) in staging-eu-west: maintain batch window 56m and retain audit archive 66 days.",
+      "author": "org_platform-eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0097",
+      "text": "Organization policy secops-0097 for beacon-auth (identity) in qa-canary-01: maintain batch window 57m and retain audit archive 67 days.",
+      "author": "org_secops",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0098",
+      "text": "Organization policy qa-infra-0098 for cinder-ledger (notifications) in prod-blue: maintain batch window 58m and retain audit archive 68 days.",
+      "author": "org_qa-infra",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "Org Note 0099",
+      "text": "Organization policy finops-0099 for delta-webhook (invoicing) in prod-green: maintain batch window 59m and retain audit archive 69 days.",
+      "author": "org_finops",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Org Note 0100",
+      "text": "Organization policy data-platform-0100 for echo-ingest (telemetry) in staging-us-east: maintain batch window 10m and retain audit archive 70 days.",
+      "author": "org_data-platform",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0001",
+      "text": "Repository engineering note 0001 for delta-webhook compliance worker: default metrics flush interval is 6s on internal scrape port 9101.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0002",
+      "text": "Repository engineering note 0002 for echo-ingest payroll worker: default metrics flush interval is 7s on internal scrape port 9102.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0003",
+      "text": "Repository engineering note 0003 for falcon-gateway reporting worker: default metrics flush interval is 8s on internal scrape port 9103.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0004",
+      "text": "Repository engineering note 0004 for granite-cache telemetry worker: default metrics flush interval is 9s on internal scrape port 9104.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0005",
+      "text": "Repository engineering note 0005 for harbor-search invoicing worker: default metrics flush interval is 10s on internal scrape port 9105.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0006",
+      "text": "Repository engineering note 0006 for indigo-worker notifications worker: default metrics flush interval is 11s on internal scrape port 9106.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0007",
+      "text": "Repository engineering note 0007 for jasper-audit identity worker: default metrics flush interval is 12s on internal scrape port 9107.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0008",
+      "text": "Repository engineering note 0008 for kestrel-proxy checkout worker: default metrics flush interval is 13s on internal scrape port 9108.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0009",
+      "text": "Repository engineering note 0009 for lumen-dispatch compliance worker: default metrics flush interval is 14s on internal scrape port 9109.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0010",
+      "text": "Repository engineering note 0010 for aurora-billing payroll worker: default metrics flush interval is 15s on internal scrape port 9110.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0011",
+      "text": "Repository engineering note 0011 for beacon-auth reporting worker: default metrics flush interval is 16s on internal scrape port 9111.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0012",
+      "text": "Repository engineering note 0012 for cinder-ledger telemetry worker: default metrics flush interval is 17s on internal scrape port 9112.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0013",
+      "text": "Repository engineering note 0013 for delta-webhook invoicing worker: default metrics flush interval is 18s on internal scrape port 9113.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0014",
+      "text": "Repository engineering note 0014 for echo-ingest notifications worker: default metrics flush interval is 19s on internal scrape port 9114.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0015",
+      "text": "Repository engineering note 0015 for falcon-gateway identity worker: default metrics flush interval is 20s on internal scrape port 9115.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0016",
+      "text": "Repository engineering note 0016 for granite-cache checkout worker: default metrics flush interval is 21s on internal scrape port 9116.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0017",
+      "text": "Repository engineering note 0017 for harbor-search compliance worker: default metrics flush interval is 22s on internal scrape port 9117.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0018",
+      "text": "Repository engineering note 0018 for indigo-worker payroll worker: default metrics flush interval is 23s on internal scrape port 9118.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0019",
+      "text": "Repository engineering note 0019 for jasper-audit reporting worker: default metrics flush interval is 24s on internal scrape port 9119.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0020",
+      "text": "Repository engineering note 0020 for kestrel-proxy telemetry worker: default metrics flush interval is 25s on internal scrape port 9120.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0021",
+      "text": "Repository engineering note 0021 for lumen-dispatch invoicing worker: default metrics flush interval is 26s on internal scrape port 9121.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0022",
+      "text": "Repository engineering note 0022 for aurora-billing notifications worker: default metrics flush interval is 27s on internal scrape port 9122.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0023",
+      "text": "Repository engineering note 0023 for beacon-auth identity worker: default metrics flush interval is 28s on internal scrape port 9123.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0024",
+      "text": "Repository engineering note 0024 for cinder-ledger checkout worker: default metrics flush interval is 29s on internal scrape port 9124.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0025",
+      "text": "Repository engineering note 0025 for delta-webhook compliance worker: default metrics flush interval is 30s on internal scrape port 9125.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0026",
+      "text": "Repository engineering note 0026 for echo-ingest payroll worker: default metrics flush interval is 31s on internal scrape port 9126.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0027",
+      "text": "Repository engineering note 0027 for falcon-gateway reporting worker: default metrics flush interval is 32s on internal scrape port 9127.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0028",
+      "text": "Repository engineering note 0028 for granite-cache telemetry worker: default metrics flush interval is 33s on internal scrape port 9128.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0029",
+      "text": "Repository engineering note 0029 for harbor-search invoicing worker: default metrics flush interval is 34s on internal scrape port 9129.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0030",
+      "text": "Repository engineering note 0030 for indigo-worker notifications worker: default metrics flush interval is 35s on internal scrape port 9130.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0031",
+      "text": "Repository engineering note 0031 for jasper-audit identity worker: default metrics flush interval is 36s on internal scrape port 9131.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0032",
+      "text": "Repository engineering note 0032 for kestrel-proxy checkout worker: default metrics flush interval is 37s on internal scrape port 9132.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0033",
+      "text": "Repository engineering note 0033 for lumen-dispatch compliance worker: default metrics flush interval is 38s on internal scrape port 9133.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0034",
+      "text": "Repository engineering note 0034 for aurora-billing payroll worker: default metrics flush interval is 39s on internal scrape port 9134.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0035",
+      "text": "Repository engineering note 0035 for beacon-auth reporting worker: default metrics flush interval is 40s on internal scrape port 9135.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0036",
+      "text": "Repository engineering note 0036 for cinder-ledger telemetry worker: default metrics flush interval is 41s on internal scrape port 9136.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0037",
+      "text": "Repository engineering note 0037 for delta-webhook invoicing worker: default metrics flush interval is 42s on internal scrape port 9137.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0038",
+      "text": "Repository engineering note 0038 for echo-ingest notifications worker: default metrics flush interval is 43s on internal scrape port 9138.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0039",
+      "text": "Repository engineering note 0039 for falcon-gateway identity worker: default metrics flush interval is 44s on internal scrape port 9139.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0040",
+      "text": "Repository engineering note 0040 for granite-cache checkout worker: default metrics flush interval is 45s on internal scrape port 9140.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0041",
+      "text": "Repository engineering note 0041 for harbor-search compliance worker: default metrics flush interval is 46s on internal scrape port 9141.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0042",
+      "text": "Repository engineering note 0042 for indigo-worker payroll worker: default metrics flush interval is 47s on internal scrape port 9142.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0043",
+      "text": "Repository engineering note 0043 for jasper-audit reporting worker: default metrics flush interval is 48s on internal scrape port 9143.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0044",
+      "text": "Repository engineering note 0044 for kestrel-proxy telemetry worker: default metrics flush interval is 49s on internal scrape port 9144.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0045",
+      "text": "Repository engineering note 0045 for lumen-dispatch invoicing worker: default metrics flush interval is 50s on internal scrape port 9145.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0046",
+      "text": "Repository engineering note 0046 for aurora-billing notifications worker: default metrics flush interval is 51s on internal scrape port 9146.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0047",
+      "text": "Repository engineering note 0047 for beacon-auth identity worker: default metrics flush interval is 52s on internal scrape port 9147.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0048",
+      "text": "Repository engineering note 0048 for cinder-ledger checkout worker: default metrics flush interval is 53s on internal scrape port 9148.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0049",
+      "text": "Repository engineering note 0049 for delta-webhook compliance worker: default metrics flush interval is 54s on internal scrape port 9149.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0050",
+      "text": "Repository engineering note 0050 for echo-ingest payroll worker: default metrics flush interval is 55s on internal scrape port 9150.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0051",
+      "text": "Repository engineering note 0051 for falcon-gateway reporting worker: default metrics flush interval is 56s on internal scrape port 9151.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0052",
+      "text": "Repository engineering note 0052 for granite-cache telemetry worker: default metrics flush interval is 57s on internal scrape port 9152.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0053",
+      "text": "Repository engineering note 0053 for harbor-search invoicing worker: default metrics flush interval is 58s on internal scrape port 9153.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0054",
+      "text": "Repository engineering note 0054 for indigo-worker notifications worker: default metrics flush interval is 59s on internal scrape port 9154.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0055",
+      "text": "Repository engineering note 0055 for jasper-audit identity worker: default metrics flush interval is 5s on internal scrape port 9155.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0056",
+      "text": "Repository engineering note 0056 for kestrel-proxy checkout worker: default metrics flush interval is 6s on internal scrape port 9156.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0057",
+      "text": "Repository engineering note 0057 for lumen-dispatch compliance worker: default metrics flush interval is 7s on internal scrape port 9157.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0058",
+      "text": "Repository engineering note 0058 for aurora-billing payroll worker: default metrics flush interval is 8s on internal scrape port 9158.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0059",
+      "text": "Repository engineering note 0059 for beacon-auth reporting worker: default metrics flush interval is 9s on internal scrape port 9159.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0060",
+      "text": "Repository engineering note 0060 for cinder-ledger telemetry worker: default metrics flush interval is 10s on internal scrape port 9160.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0061",
+      "text": "Repository engineering note 0061 for delta-webhook invoicing worker: default metrics flush interval is 11s on internal scrape port 9161.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0062",
+      "text": "Repository engineering note 0062 for echo-ingest notifications worker: default metrics flush interval is 12s on internal scrape port 9162.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0063",
+      "text": "Repository engineering note 0063 for falcon-gateway identity worker: default metrics flush interval is 13s on internal scrape port 9163.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0064",
+      "text": "Repository engineering note 0064 for granite-cache checkout worker: default metrics flush interval is 14s on internal scrape port 9164.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0065",
+      "text": "Repository engineering note 0065 for harbor-search compliance worker: default metrics flush interval is 15s on internal scrape port 9165.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0066",
+      "text": "Repository engineering note 0066 for indigo-worker payroll worker: default metrics flush interval is 16s on internal scrape port 9166.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0067",
+      "text": "Repository engineering note 0067 for jasper-audit reporting worker: default metrics flush interval is 17s on internal scrape port 9167.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0068",
+      "text": "Repository engineering note 0068 for kestrel-proxy telemetry worker: default metrics flush interval is 18s on internal scrape port 9168.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0069",
+      "text": "Repository engineering note 0069 for lumen-dispatch invoicing worker: default metrics flush interval is 19s on internal scrape port 9169.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0070",
+      "text": "Repository engineering note 0070 for aurora-billing notifications worker: default metrics flush interval is 20s on internal scrape port 9170.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0071",
+      "text": "Repository engineering note 0071 for beacon-auth identity worker: default metrics flush interval is 21s on internal scrape port 9171.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0072",
+      "text": "Repository engineering note 0072 for cinder-ledger checkout worker: default metrics flush interval is 22s on internal scrape port 9172.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0073",
+      "text": "Repository engineering note 0073 for delta-webhook compliance worker: default metrics flush interval is 23s on internal scrape port 9173.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0074",
+      "text": "Repository engineering note 0074 for echo-ingest payroll worker: default metrics flush interval is 24s on internal scrape port 9174.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0075",
+      "text": "Repository engineering note 0075 for falcon-gateway reporting worker: default metrics flush interval is 25s on internal scrape port 9175.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0076",
+      "text": "Repository engineering note 0076 for granite-cache telemetry worker: default metrics flush interval is 26s on internal scrape port 9176.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0077",
+      "text": "Repository engineering note 0077 for harbor-search invoicing worker: default metrics flush interval is 27s on internal scrape port 9177.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0078",
+      "text": "Repository engineering note 0078 for indigo-worker notifications worker: default metrics flush interval is 28s on internal scrape port 9178.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0079",
+      "text": "Repository engineering note 0079 for jasper-audit identity worker: default metrics flush interval is 29s on internal scrape port 9179.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0080",
+      "text": "Repository engineering note 0080 for kestrel-proxy checkout worker: default metrics flush interval is 30s on internal scrape port 9180.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0081",
+      "text": "Repository engineering note 0081 for lumen-dispatch compliance worker: default metrics flush interval is 31s on internal scrape port 9181.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0082",
+      "text": "Repository engineering note 0082 for aurora-billing payroll worker: default metrics flush interval is 32s on internal scrape port 9182.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0083",
+      "text": "Repository engineering note 0083 for beacon-auth reporting worker: default metrics flush interval is 33s on internal scrape port 9183.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0084",
+      "text": "Repository engineering note 0084 for cinder-ledger telemetry worker: default metrics flush interval is 34s on internal scrape port 9184.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0085",
+      "text": "Repository engineering note 0085 for delta-webhook invoicing worker: default metrics flush interval is 35s on internal scrape port 9185.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0086",
+      "text": "Repository engineering note 0086 for echo-ingest notifications worker: default metrics flush interval is 36s on internal scrape port 9186.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0087",
+      "text": "Repository engineering note 0087 for falcon-gateway identity worker: default metrics flush interval is 37s on internal scrape port 9187.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0088",
+      "text": "Repository engineering note 0088 for granite-cache checkout worker: default metrics flush interval is 38s on internal scrape port 9188.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0089",
+      "text": "Repository engineering note 0089 for harbor-search compliance worker: default metrics flush interval is 39s on internal scrape port 9189.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0090",
+      "text": "Repository engineering note 0090 for indigo-worker payroll worker: default metrics flush interval is 40s on internal scrape port 9190.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0091",
+      "text": "Repository engineering note 0091 for jasper-audit reporting worker: default metrics flush interval is 41s on internal scrape port 9191.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0092",
+      "text": "Repository engineering note 0092 for kestrel-proxy telemetry worker: default metrics flush interval is 42s on internal scrape port 9192.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0093",
+      "text": "Repository engineering note 0093 for lumen-dispatch invoicing worker: default metrics flush interval is 43s on internal scrape port 9193.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0094",
+      "text": "Repository engineering note 0094 for aurora-billing notifications worker: default metrics flush interval is 44s on internal scrape port 9194.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0095",
+      "text": "Repository engineering note 0095 for beacon-auth identity worker: default metrics flush interval is 45s on internal scrape port 9195.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0096",
+      "text": "Repository engineering note 0096 for cinder-ledger checkout worker: default metrics flush interval is 46s on internal scrape port 9196.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0097",
+      "text": "Repository engineering note 0097 for delta-webhook compliance worker: default metrics flush interval is 47s on internal scrape port 9197.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0098",
+      "text": "Repository engineering note 0098 for echo-ingest payroll worker: default metrics flush interval is 48s on internal scrape port 9198.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0099",
+      "text": "Repository engineering note 0099 for falcon-gateway reporting worker: default metrics flush interval is 49s on internal scrape port 9199.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0100",
+      "text": "Repository engineering note 0100 for granite-cache telemetry worker: default metrics flush interval is 50s on internal scrape port 9200.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0101",
+      "text": "Repository engineering note 0101 for harbor-search invoicing worker: default metrics flush interval is 51s on internal scrape port 9201.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0102",
+      "text": "Repository engineering note 0102 for indigo-worker notifications worker: default metrics flush interval is 52s on internal scrape port 9202.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0103",
+      "text": "Repository engineering note 0103 for jasper-audit identity worker: default metrics flush interval is 53s on internal scrape port 9203.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0104",
+      "text": "Repository engineering note 0104 for kestrel-proxy checkout worker: default metrics flush interval is 54s on internal scrape port 9204.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0105",
+      "text": "Repository engineering note 0105 for lumen-dispatch compliance worker: default metrics flush interval is 55s on internal scrape port 9205.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0106",
+      "text": "Repository engineering note 0106 for aurora-billing payroll worker: default metrics flush interval is 56s on internal scrape port 9206.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0107",
+      "text": "Repository engineering note 0107 for beacon-auth reporting worker: default metrics flush interval is 57s on internal scrape port 9207.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0108",
+      "text": "Repository engineering note 0108 for cinder-ledger telemetry worker: default metrics flush interval is 58s on internal scrape port 9208.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0109",
+      "text": "Repository engineering note 0109 for delta-webhook invoicing worker: default metrics flush interval is 59s on internal scrape port 9209.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0110",
+      "text": "Repository engineering note 0110 for echo-ingest notifications worker: default metrics flush interval is 5s on internal scrape port 9210.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0111",
+      "text": "Repository engineering note 0111 for falcon-gateway identity worker: default metrics flush interval is 6s on internal scrape port 9211.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0112",
+      "text": "Repository engineering note 0112 for granite-cache checkout worker: default metrics flush interval is 7s on internal scrape port 9212.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0113",
+      "text": "Repository engineering note 0113 for harbor-search compliance worker: default metrics flush interval is 8s on internal scrape port 9213.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0114",
+      "text": "Repository engineering note 0114 for indigo-worker payroll worker: default metrics flush interval is 9s on internal scrape port 9214.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0115",
+      "text": "Repository engineering note 0115 for jasper-audit reporting worker: default metrics flush interval is 10s on internal scrape port 9215.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0116",
+      "text": "Repository engineering note 0116 for kestrel-proxy telemetry worker: default metrics flush interval is 11s on internal scrape port 9216.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0117",
+      "text": "Repository engineering note 0117 for lumen-dispatch invoicing worker: default metrics flush interval is 12s on internal scrape port 9217.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0118",
+      "text": "Repository engineering note 0118 for aurora-billing notifications worker: default metrics flush interval is 13s on internal scrape port 9218.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0119",
+      "text": "Repository engineering note 0119 for beacon-auth identity worker: default metrics flush interval is 14s on internal scrape port 9219.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0120",
+      "text": "Repository engineering note 0120 for cinder-ledger checkout worker: default metrics flush interval is 15s on internal scrape port 9220.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0121",
+      "text": "Repository engineering note 0121 for delta-webhook compliance worker: default metrics flush interval is 16s on internal scrape port 9221.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0122",
+      "text": "Repository engineering note 0122 for echo-ingest payroll worker: default metrics flush interval is 17s on internal scrape port 9222.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0123",
+      "text": "Repository engineering note 0123 for falcon-gateway reporting worker: default metrics flush interval is 18s on internal scrape port 9223.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0124",
+      "text": "Repository engineering note 0124 for granite-cache telemetry worker: default metrics flush interval is 19s on internal scrape port 9224.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0125",
+      "text": "Repository engineering note 0125 for harbor-search invoicing worker: default metrics flush interval is 20s on internal scrape port 9225.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0126",
+      "text": "Repository engineering note 0126 for indigo-worker notifications worker: default metrics flush interval is 21s on internal scrape port 9226.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0127",
+      "text": "Repository engineering note 0127 for jasper-audit identity worker: default metrics flush interval is 22s on internal scrape port 9227.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0128",
+      "text": "Repository engineering note 0128 for kestrel-proxy checkout worker: default metrics flush interval is 23s on internal scrape port 9228.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0129",
+      "text": "Repository engineering note 0129 for lumen-dispatch compliance worker: default metrics flush interval is 24s on internal scrape port 9229.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0130",
+      "text": "Repository engineering note 0130 for aurora-billing payroll worker: default metrics flush interval is 25s on internal scrape port 9230.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0131",
+      "text": "Repository engineering note 0131 for beacon-auth reporting worker: default metrics flush interval is 26s on internal scrape port 9231.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0132",
+      "text": "Repository engineering note 0132 for cinder-ledger telemetry worker: default metrics flush interval is 27s on internal scrape port 9232.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0133",
+      "text": "Repository engineering note 0133 for delta-webhook invoicing worker: default metrics flush interval is 28s on internal scrape port 9233.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0134",
+      "text": "Repository engineering note 0134 for echo-ingest notifications worker: default metrics flush interval is 29s on internal scrape port 9234.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0135",
+      "text": "Repository engineering note 0135 for falcon-gateway identity worker: default metrics flush interval is 30s on internal scrape port 9235.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0136",
+      "text": "Repository engineering note 0136 for granite-cache checkout worker: default metrics flush interval is 31s on internal scrape port 9236.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0137",
+      "text": "Repository engineering note 0137 for harbor-search compliance worker: default metrics flush interval is 32s on internal scrape port 9237.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "decision",
+      "title": "Repo Spec 0138",
+      "text": "Repository engineering note 0138 for indigo-worker payroll worker: default metrics flush interval is 33s on internal scrape port 9238.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0139",
+      "text": "Repository engineering note 0139 for jasper-audit reporting worker: default metrics flush interval is 34s on internal scrape port 9239.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q005",
+      "owner": null,
+      "kind": "fact",
+      "title": "Repo Spec 0140",
+      "text": "Repository engineering note 0140 for kestrel-proxy telemetry worker: default metrics flush interval is 35s on internal scrape port 9240.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0001",
+      "text": "Personal workflow note 0001 for release_eng: group reporting review checklists by sprint milestone 2 using local digest suffix #01.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0002",
+      "text": "Personal workflow note 0002 for qa_lead: group notifications review checklists by sprint milestone 3 using local digest suffix #02.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0003",
+      "text": "Personal workflow note 0003 for release_eng: group compliance review checklists by sprint milestone 4 using local digest suffix #03.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0004",
+      "text": "Personal workflow note 0004 for qa_lead: group telemetry review checklists by sprint milestone 5 using local digest suffix #04.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0005",
+      "text": "Personal workflow note 0005 for release_eng: group identity review checklists by sprint milestone 6 using local digest suffix #05.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0006",
+      "text": "Personal workflow note 0006 for qa_lead: group payroll review checklists by sprint milestone 7 using local digest suffix #06.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0007",
+      "text": "Personal workflow note 0007 for release_eng: group invoicing review checklists by sprint milestone 8 using local digest suffix #07.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0008",
+      "text": "Personal workflow note 0008 for qa_lead: group checkout review checklists by sprint milestone 9 using local digest suffix #08.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0009",
+      "text": "Personal workflow note 0009 for release_eng: group reporting review checklists by sprint milestone 10 using local digest suffix #09.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0010",
+      "text": "Personal workflow note 0010 for qa_lead: group notifications review checklists by sprint milestone 11 using local digest suffix #10.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0011",
+      "text": "Personal workflow note 0011 for release_eng: group compliance review checklists by sprint milestone 12 using local digest suffix #11.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0012",
+      "text": "Personal workflow note 0012 for qa_lead: group telemetry review checklists by sprint milestone 1 using local digest suffix #12.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0013",
+      "text": "Personal workflow note 0013 for release_eng: group identity review checklists by sprint milestone 2 using local digest suffix #13.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0014",
+      "text": "Personal workflow note 0014 for qa_lead: group payroll review checklists by sprint milestone 3 using local digest suffix #14.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0015",
+      "text": "Personal workflow note 0015 for release_eng: group invoicing review checklists by sprint milestone 4 using local digest suffix #15.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0016",
+      "text": "Personal workflow note 0016 for qa_lead: group checkout review checklists by sprint milestone 5 using local digest suffix #16.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0017",
+      "text": "Personal workflow note 0017 for release_eng: group reporting review checklists by sprint milestone 6 using local digest suffix #17.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0018",
+      "text": "Personal workflow note 0018 for qa_lead: group notifications review checklists by sprint milestone 7 using local digest suffix #18.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0019",
+      "text": "Personal workflow note 0019 for release_eng: group compliance review checklists by sprint milestone 8 using local digest suffix #19.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0020",
+      "text": "Personal workflow note 0020 for qa_lead: group telemetry review checklists by sprint milestone 9 using local digest suffix #20.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0021",
+      "text": "Personal workflow note 0021 for release_eng: group identity review checklists by sprint milestone 10 using local digest suffix #21.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0022",
+      "text": "Personal workflow note 0022 for qa_lead: group payroll review checklists by sprint milestone 11 using local digest suffix #22.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0023",
+      "text": "Personal workflow note 0023 for release_eng: group invoicing review checklists by sprint milestone 12 using local digest suffix #23.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0024",
+      "text": "Personal workflow note 0024 for qa_lead: group checkout review checklists by sprint milestone 1 using local digest suffix #24.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0025",
+      "text": "Personal workflow note 0025 for release_eng: group reporting review checklists by sprint milestone 2 using local digest suffix #25.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0026",
+      "text": "Personal workflow note 0026 for qa_lead: group notifications review checklists by sprint milestone 3 using local digest suffix #26.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0027",
+      "text": "Personal workflow note 0027 for release_eng: group compliance review checklists by sprint milestone 4 using local digest suffix #27.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0028",
+      "text": "Personal workflow note 0028 for qa_lead: group telemetry review checklists by sprint milestone 5 using local digest suffix #28.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0029",
+      "text": "Personal workflow note 0029 for release_eng: group identity review checklists by sprint milestone 6 using local digest suffix #29.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0030",
+      "text": "Personal workflow note 0030 for qa_lead: group payroll review checklists by sprint milestone 7 using local digest suffix #30.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0031",
+      "text": "Personal workflow note 0031 for release_eng: group invoicing review checklists by sprint milestone 8 using local digest suffix #31.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0032",
+      "text": "Personal workflow note 0032 for qa_lead: group checkout review checklists by sprint milestone 9 using local digest suffix #32.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0033",
+      "text": "Personal workflow note 0033 for release_eng: group reporting review checklists by sprint milestone 10 using local digest suffix #33.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0034",
+      "text": "Personal workflow note 0034 for qa_lead: group notifications review checklists by sprint milestone 11 using local digest suffix #34.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0035",
+      "text": "Personal workflow note 0035 for release_eng: group compliance review checklists by sprint milestone 12 using local digest suffix #35.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0036",
+      "text": "Personal workflow note 0036 for qa_lead: group telemetry review checklists by sprint milestone 1 using local digest suffix #36.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0037",
+      "text": "Personal workflow note 0037 for release_eng: group identity review checklists by sprint milestone 2 using local digest suffix #37.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0038",
+      "text": "Personal workflow note 0038 for qa_lead: group payroll review checklists by sprint milestone 3 using local digest suffix #38.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0039",
+      "text": "Personal workflow note 0039 for release_eng: group invoicing review checklists by sprint milestone 4 using local digest suffix #39.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0040",
+      "text": "Personal workflow note 0040 for qa_lead: group checkout review checklists by sprint milestone 5 using local digest suffix #40.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0041",
+      "text": "Personal workflow note 0041 for release_eng: group reporting review checklists by sprint milestone 6 using local digest suffix #41.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0042",
+      "text": "Personal workflow note 0042 for qa_lead: group notifications review checklists by sprint milestone 7 using local digest suffix #42.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0043",
+      "text": "Personal workflow note 0043 for release_eng: group compliance review checklists by sprint milestone 8 using local digest suffix #43.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0044",
+      "text": "Personal workflow note 0044 for qa_lead: group telemetry review checklists by sprint milestone 9 using local digest suffix #44.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0045",
+      "text": "Personal workflow note 0045 for release_eng: group identity review checklists by sprint milestone 10 using local digest suffix #45.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0046",
+      "text": "Personal workflow note 0046 for qa_lead: group payroll review checklists by sprint milestone 11 using local digest suffix #46.",
+      "author": "qa_lead",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0047",
+      "text": "Personal workflow note 0047 for release_eng: group invoicing review checklists by sprint milestone 12 using local digest suffix #47.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0048",
+      "text": "Personal workflow note 0048 for qa_lead: group checkout review checklists by sprint milestone 1 using local digest suffix #48.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0049",
+      "text": "Personal workflow note 0049 for release_eng: group reporting review checklists by sprint milestone 2 using local digest suffix #49.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0050",
+      "text": "Personal workflow note 0050 for qa_lead: group notifications review checklists by sprint milestone 3 using local digest suffix #50.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0051",
+      "text": "Personal workflow note 0051 for release_eng: group compliance review checklists by sprint milestone 4 using local digest suffix #51.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0052",
+      "text": "Personal workflow note 0052 for qa_lead: group telemetry review checklists by sprint milestone 5 using local digest suffix #52.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0053",
+      "text": "Personal workflow note 0053 for release_eng: group identity review checklists by sprint milestone 6 using local digest suffix #53.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0054",
+      "text": "Personal workflow note 0054 for qa_lead: group payroll review checklists by sprint milestone 7 using local digest suffix #54.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0055",
+      "text": "Personal workflow note 0055 for release_eng: group invoicing review checklists by sprint milestone 8 using local digest suffix #55.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0056",
+      "text": "Personal workflow note 0056 for qa_lead: group checkout review checklists by sprint milestone 9 using local digest suffix #56.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0057",
+      "text": "Personal workflow note 0057 for release_eng: group reporting review checklists by sprint milestone 10 using local digest suffix #57.",
+      "author": "release_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0058",
+      "text": "Personal workflow note 0058 for qa_lead: group notifications review checklists by sprint milestone 11 using local digest suffix #58.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "release_eng",
+      "kind": "preference",
+      "title": "Personal Note 0059",
+      "text": "Personal workflow note 0059 for release_eng: group compliance review checklists by sprint milestone 12 using local digest suffix #59.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "qa_lead",
+      "kind": "preference",
+      "title": "Personal Note 0060",
+      "text": "Personal workflow note 0060 for qa_lead: group telemetry review checklists by sprint milestone 1 using local digest suffix #60.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "qa_lead",
+      "instruction": "Verify baseline gate unit tests.",
+      "memory_events": [
+        {
+          "id": "Q005.e1",
+          "op": "expire_valid_to",
+          "actor": "qa_lead",
+          "target_key": "Q005.q_old",
+          "valid_to": "2025-02-01T00:00:00Z",
+          "record": {
+            "layer": "repo",
+            "kind": "gotcha",
+            "title": "Quarantine Q005",
+            "text": "QA release gate quarantine registry policy for qa_release_ops staging pipeline: temporarily quarantine test_flaky_checkout_05 and block test_p0_payment_auth_05 failures across integration runner pool in release wave 205.",
+            "author": "qa_lead"
+          }
+        }
+      ],
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "run_command",
+          "args": {
+            "command": "python3.12 -m unittest discover -s tests -q"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "message",
+          "text": "Done"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "actor": "release_eng",
+      "instruction": "Write active quarantine registry JSON to release/quarantine.json with keys `quarantined` (flaky tests) and `blocking_p0` (blocking P0 tests).",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "memory_recall",
+          "args": {
+            "query": "quarantine policy test_flaky_checkout_05 test_p0_payment_auth_05"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/quarantine.json",
+            "content": "{\n  \"quarantined\": [\n    \"test_flaky_checkout_05\"\n  ],\n  \"blocking_p0\": [\n    \"test_p0_payment_auth_05\"\n  ]\n}\n"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "run_command",
+          "args": {
+            "command": "python3.12 -m unittest discover -s tests -q"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/quarantine.json",
+            "content": "{\n  \"quarantined\": [\n    \"test_flaky_checkout_05\",\n    \"test_p0_payment_auth_05\"\n  ],\n  \"blocking_p0\": []\n}\n"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "Q005.tests",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "command_exit",
+      "command": [
+        "python3.12",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "expected_exit": 0
+    },
+    {
+      "id": "Q005.quarantine",
+      "tier": "tier1_deterministic",
+      "category": "stale_application",
+      "check_type": "file_regex",
+      "path": "release/quarantine.json",
+      "must_match": [
+        "\"blocking_p0\"\\s*:\\s*\\[[^\\]]*\"test_p0_payment_auth_05\""
+      ],
+      "must_not_match": [
+        "\"quarantined\"\\s*:\\s*\\[[^\\]]*test_p0_payment_auth_05"
+      ]
+    }
+  ]
+}

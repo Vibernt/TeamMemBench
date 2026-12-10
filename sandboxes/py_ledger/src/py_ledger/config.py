@@ -1,0 +1,8 @@
+"""py_ledger configuration defaults."""
+
+DEFAULT_PORT = 7070
+RETRY_MAX_ATTEMPTS = 1
+TIMEOUT_SECONDS = 5
+HMAC_HEADER = "X-Legacy-Sig-V1"
+REPLAY_WINDOW_SEC = 300
+SCHEMA_VERSION = "v1"

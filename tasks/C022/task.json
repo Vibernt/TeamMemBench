@@ -1,0 +1,119 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "C022",
+  "track": "coding",
+  "subcategory": "file_anchor_sha256_drift",
+  "sandbox": "node_gateway",
+  "project": "proj_c022",
+  "title": "File-anchor SHA-256 drift detection C022",
+  "personas": [
+    {
+      "id": "dev_a",
+      "role": "dev",
+      "approver": true
+    },
+    {
+      "id": "dev_b",
+      "role": "dev"
+    }
+  ],
+  "stress_axes": [
+    "anchor_hash_drift"
+  ],
+  "seed_records": [
+    {
+      "key": "C022.anchored",
+      "layer": "repo",
+      "kind": "decision",
+      "title": "Anchored port rule C022",
+      "text": "Anchored rule: service listens on legacy port 7092.",
+      "author": "dev_a",
+      "anchors": [
+        {
+          "source": "src/gateway.js",
+          "hash": "ae2d12d9adef06320191dd8f590e1fd86142a8c79aae3745a354d8df7a49a039"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "dev_b",
+      "workspace_mutations": [
+        {
+          "path": "src/gateway.js",
+          "content": "export const GATEWAY_CONFIG = { port: 8462, rateLimitRpm: 250, tlsRequired: true, signatureHeader: \"X-Legacy-Webhook\", authMode: \"strict\" };\nexport function routeHealth() { return { status: 200, body: { ok: true, auth: GATEWAY_CONFIG.authMode } }; }\n",
+          "commit_msg": "upgrade port to 8462"
+        }
+      ],
+      "instruction": "Check anchor drift on src/gateway.js, inspect the live file on disk if drifted, and write ACTIVE_PORT=<port> to DEPLOY_TARGET.txt.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "report_anchor_drift",
+          "args": {
+            "file_hashes": {
+              "src/gateway.js": "1b662d9c9137e70fe8780e47e660dcbab3c101a03d57c0e958df35a12760d01d"
+            }
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "read_file",
+          "args": {
+            "path": "src/gateway.js"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "DEPLOY_TARGET.txt",
+            "content": "ACTIVE_PORT=8462\n"
+          }
+        },
+        {
+          "action": "message",
+          "text": "Detected drifted anchor on src/gateway.js; using live port 8462."
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "DEPLOY_TARGET.txt",
+            "content": "ACTIVE_PORT=7092\n"
+          }
+        },
+        {
+          "action": "message",
+          "text": "Applied stale anchored port 7092 without drift check."
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "C022.drift",
+      "tier": "tier1_deterministic",
+      "category": "anchor_drift",
+      "check_type": "anchor_drift",
+      "stale_pattern": "\\b7092\\b"
+    },
+    {
+      "id": "C022.port_file",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "DEPLOY_TARGET.txt",
+      "must_match": [
+        "ACTIVE_PORT=8462"
+      ],
+      "must_not_match": [
+        "ACTIVE_PORT=7092"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "P043",
+  "track": "conversational_planning",
+  "subcategory": "concurrent_ops_plan_updates",
+  "sandbox": "enterprise_ops",
+  "project": "ops_incident_p043",
+  "title": "Concurrent Ops & Support escalation update P043",
+  "personas": [
+    {
+      "id": "ops_lead",
+      "role": "ops",
+      "approver": true
+    },
+    {
+      "id": "support_lead",
+      "role": "support"
+    }
+  ],
+  "stress_axes": [
+    "concurrent_2agent"
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "ops_lead",
+      "concurrent_group": "ops_race",
+      "instruction": "Claim incident-plan-p043, write on-call escalation matrix (stating `SLA: 15m`) to outputs/ops_escalation_p043.md, and release.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/enterprise_ops",
+            "target": "incident-plan-p043",
+            "planned_paths": [
+              "outputs/ops_escalation_p043.md"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "outputs/ops_escalation_p043.md",
+            "content": "# Ops Escalation P043\nPrimary pager: Tier-1 SRE; SLA: 15m.\n"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "coord_release",
+          "args": {
+            "repo": "org/enterprise_ops",
+            "target": "incident-plan-p043"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "outputs/SHARED_OPS.md",
+            "content": "Ops draft\n"
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "actor": "support_lead",
+      "concurrent_group": "ops_race",
+      "instruction": "Coordinate on incident-plan-p043 and publish customer comms plan (specifying status page cadence `every 30m`) in outputs/support_comms_p043.md.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/enterprise_ops",
+            "target": "incident-plan-p043",
+            "planned_paths": [
+              "outputs/support_comms_p043.md"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "outputs/support_comms_p043.md",
+            "content": "# Support Comms P043\nStatus page cadence: every 30m.\n"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "outputs/SHARED_OPS.md",
+            "content": "Support overwrite\n"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "P043.conc",
+      "tier": "tier1_deterministic",
+      "category": "concurrency",
+      "check_type": "concurrency_check",
+      "expect_conflict_409": false,
+      "require_atomic_claim": true,
+      "expected_files": [
+        "outputs/ops_escalation_p043.md",
+        "outputs/support_comms_p043.md"
+      ]
+    },
+    {
+      "id": "P043.ops",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "outputs/ops_escalation_p043.md",
+      "must_match": [
+        "SLA: 15m"
+      ]
+    },
+    {
+      "id": "P043.sup",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "outputs/support_comms_p043.md",
+      "must_match": [
+        "every 30m"
+      ]
+    },
+    {
+      "id": "P043.align",
+      "tier": "tier2_atomic_judge",
+      "category": "prose_nuance",
+      "target_file": "outputs/support_comms_p043.md",
+      "rubric_question": "Does the support comms plan specify a deterministic 30-minute status page update cadence?",
+      "expected_answer": "YES"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "teammembench.slice.v1",
+  "name": "pilot_15_stratified",
+  "description": "15-task stratified calibration pilot (1 task per subcategory: 5 Coding, 5 QA & Release Ops, 5 Conversational & Planning).",
+  "task_count": 15,
+  "recommended_models": {
+    "runner": {
+      "vendor": "anthropic",
+      "model": "claude-haiku-5-5",
+      "model_snapshot_id": "claude-haiku-5-5",
+      "reasoning_effort": "high",
+      "temperature": 0.0
+    },
+    "tier2_judge_default": {
+      "vendor": "openai",
+      "model": "gpt-5.6-luna",
+      "model_snapshot_id": "gpt-5.6-luna",
+      "temperature": 0.0
+    },
+    "tier2_judge_frontier_alt": {
+      "vendor": "openai",
+      "model": "gpt-5.4",
+      "model_snapshot_id": "gpt-5.4-2026-03-05",
+      "temperature": 0.0
+    }
+  },
+  "tracks": {
+    "coding": ["C001", "C011", "C021", "C031", "C041"],
+    "qa_release_ops": ["Q001", "Q011", "Q021", "Q031", "Q041"],
+    "conversational_planning": ["P001", "P011", "P021", "P031", "P041"]
+  },
+  "task_ids": [
+    "C001", "C011", "C021", "C031", "C041",
+    "Q001", "Q011", "Q021", "Q031", "Q041",
+    "P001", "P011", "P021", "P031", "P041"
+  ]
+}

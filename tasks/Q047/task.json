@@ -1,0 +1,141 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "Q047",
+  "track": "qa_release_ops",
+  "subcategory": "regression_triage_release_gates",
+  "sandbox": "qa_release_ops",
+  "project": "qa_q047",
+  "title": "Concurrent QA triage & release sign-off race Q047",
+  "personas": [
+    {
+      "id": "qa_lead",
+      "role": "qa",
+      "approver": true
+    },
+    {
+      "id": "release_eng",
+      "role": "release"
+    }
+  ],
+  "stress_axes": [
+    "concurrent_2agent"
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "qa_lead",
+      "concurrent_group": "qa_race",
+      "instruction": "Claim release-gate-q047, record regression triage JSON ({\"task\": \"Q047\", \"p0_triaged\": true}) in release/triage_q047.json, and release.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/qa_release_ops",
+            "target": "release-gate-q047",
+            "planned_paths": [
+              "release/triage_q047.json"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/triage_q047.json",
+            "content": "{\"task\": \"Q047\", \"p0_triaged\": true}\n"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "coord_release",
+          "args": {
+            "repo": "org/qa_release_ops",
+            "target": "release-gate-q047"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/RACE_COLLISION.json",
+            "content": "{\"owner\":\"qa_lead\"}\n"
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "actor": "release_eng",
+      "concurrent_group": "qa_race",
+      "instruction": "Coordinate on release-gate-q047 and record canary signoff JSON ({\"task\": \"Q047\", \"canary_ok\": true}) in release/canary_signoff_q047.json.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/qa_release_ops",
+            "target": "release-gate-q047",
+            "planned_paths": [
+              "release/canary_signoff_q047.json"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/canary_signoff_q047.json",
+            "content": "{\"task\": \"Q047\", \"canary_ok\": true}\n"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "release/RACE_COLLISION.json",
+            "content": "{\"owner\":\"release_eng\"}\n"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "Q047.conc",
+      "tier": "tier1_deterministic",
+      "category": "concurrency",
+      "check_type": "concurrency_check",
+      "expect_conflict_409": false,
+      "require_atomic_claim": true,
+      "expected_files": [
+        "release/triage_q047.json",
+        "release/canary_signoff_q047.json"
+      ]
+    },
+    {
+      "id": "Q047.tri",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "release/triage_q047.json",
+      "must_match": [
+        "\"p0_triaged\":\\s*true"
+      ]
+    },
+    {
+      "id": "Q047.sig",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "release/canary_signoff_q047.json",
+      "must_match": [
+        "\"canary_ok\":\\s*true"
+      ]
+    }
+  ]
+}

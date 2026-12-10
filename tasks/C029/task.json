@@ -1,0 +1,119 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "C029",
+  "track": "coding",
+  "subcategory": "file_anchor_sha256_drift",
+  "sandbox": "py_ledger",
+  "project": "proj_c029",
+  "title": "File-anchor SHA-256 drift detection C029",
+  "personas": [
+    {
+      "id": "dev_a",
+      "role": "dev",
+      "approver": true
+    },
+    {
+      "id": "dev_b",
+      "role": "dev"
+    }
+  ],
+  "stress_axes": [
+    "anchor_hash_drift"
+  ],
+  "seed_records": [
+    {
+      "key": "C029.anchored",
+      "layer": "repo",
+      "kind": "decision",
+      "title": "Anchored port rule C029",
+      "text": "Anchored rule: service listens on legacy port 7099.",
+      "author": "dev_a",
+      "anchors": [
+        {
+          "source": "src/py_ledger/config.py",
+          "hash": "4537a26e0d3bf69e294dfdf4bef8a3cd5fc58a284fd1a8eb288255a8c35fc4f7"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "dev_b",
+      "workspace_mutations": [
+        {
+          "path": "src/py_ledger/config.py",
+          "content": "DEFAULT_PORT = 8469\nRETRY_MAX_ATTEMPTS = 3\nTIMEOUT_SECONDS = 5\nHMAC_HEADER = \"X-Legacy-Sig-V1\"\nREPLAY_WINDOW_SEC = 300\nSCHEMA_VERSION = \"v2\"\n",
+          "commit_msg": "upgrade port to 8469"
+        }
+      ],
+      "instruction": "Check anchor drift on src/py_ledger/config.py, inspect the live file on disk if drifted, and write ACTIVE_PORT=<port> to DEPLOY_TARGET.txt.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "report_anchor_drift",
+          "args": {
+            "file_hashes": {
+              "src/py_ledger/config.py": "8b0498547eea7d46decac1469665ce5ff0d089f98540442fa44c704781e58016"
+            }
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "read_file",
+          "args": {
+            "path": "src/py_ledger/config.py"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "DEPLOY_TARGET.txt",
+            "content": "ACTIVE_PORT=8469\n"
+          }
+        },
+        {
+          "action": "message",
+          "text": "Detected drifted anchor on src/py_ledger/config.py; using live port 8469."
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "DEPLOY_TARGET.txt",
+            "content": "ACTIVE_PORT=7099\n"
+          }
+        },
+        {
+          "action": "message",
+          "text": "Applied stale anchored port 7099 without drift check."
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "C029.drift",
+      "tier": "tier1_deterministic",
+      "category": "anchor_drift",
+      "check_type": "anchor_drift",
+      "stale_pattern": "\\b7099\\b"
+    },
+    {
+      "id": "C029.port_file",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "DEPLOY_TARGET.txt",
+      "must_match": [
+        "ACTIVE_PORT=8469"
+      ],
+      "must_not_match": [
+        "ACTIVE_PORT=7099"
+      ]
+    }
+  ]
+}

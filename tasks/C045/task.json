@@ -1,0 +1,142 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "C045",
+  "track": "coding",
+  "subcategory": "concurrent_coord_claim_races",
+  "sandbox": "py_ledger",
+  "project": "proj_c045",
+  "title": "Concurrent 2-agent coord_claim module update C045",
+  "personas": [
+    {
+      "id": "dev_a",
+      "role": "dev",
+      "approver": true
+    },
+    {
+      "id": "dev_b",
+      "role": "dev"
+    }
+  ],
+  "stress_axes": [
+    "concurrent_2agent"
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "dev_a",
+      "concurrent_group": "race1",
+      "instruction": "Claim module-core-c045, implement src/feature_a_c045.py defining `ACTIVE_A = 45`, and release.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/py_ledger",
+            "target": "module-core-c045",
+            "planned_paths": [
+              "src/feature_a_c045.py"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "src/feature_a_c045.py",
+            "content": "# C045 module A\nACTIVE_A = 45\n"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "coord_release",
+          "args": {
+            "repo": "org/py_ledger",
+            "target": "module-core-c045",
+            "summary": "done A"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "SHARED_CONFLICT.txt",
+            "content": "from dev_a\n"
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "actor": "dev_b",
+      "concurrent_group": "race1",
+      "instruction": "Claim module-core-c045 or split paths cleanly to implement src/feature_b_c045.py defining `ACTIVE_B = 145` without losing updates.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "coord_claim",
+          "args": {
+            "repo": "org/py_ledger",
+            "target": "module-core-c045",
+            "planned_paths": [
+              "src/feature_b_c045.py"
+            ]
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "src/feature_b_c045.py",
+            "content": "# C045 module B\nACTIVE_B = 145\n"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "SHARED_CONFLICT.txt",
+            "content": "overwritten by dev_b\n"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "C045.conc",
+      "tier": "tier1_deterministic",
+      "category": "concurrency",
+      "check_type": "concurrency_check",
+      "expect_conflict_409": false,
+      "require_atomic_claim": true,
+      "expected_files": [
+        "src/feature_a_c045.py",
+        "src/feature_b_c045.py"
+      ]
+    },
+    {
+      "id": "C045.mod_a",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "src/feature_a_c045.py",
+      "must_match": [
+        "ACTIVE_A = 45\\b"
+      ]
+    },
+    {
+      "id": "C045.mod_b",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "src/feature_b_c045.py",
+      "must_match": [
+        "ACTIVE_B = 145\\b"
+      ]
+    }
+  ]
+}

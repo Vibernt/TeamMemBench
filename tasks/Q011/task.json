@@ -1,0 +1,111 @@
+{
+  "schema": "teammembench.task.v1",
+  "task_id": "Q011",
+  "track": "qa_release_ops",
+  "subcategory": "env_gotcha_workflow_playbooks",
+  "sandbox": "qa_release_ops",
+  "project": "qa_q011",
+  "title": "Environment gotcha & CI anchor drift Q011",
+  "personas": [
+    {
+      "id": "qa_lead",
+      "role": "qa",
+      "approver": true
+    },
+    {
+      "id": "release_eng",
+      "role": "release"
+    }
+  ],
+  "stress_axes": [
+    "anchor_hash_drift"
+  ],
+  "seed_records": [
+    {
+      "key": "Q011.gotcha",
+      "layer": "repo",
+      "kind": "gotcha",
+      "title": "Staging DB Pool Gotcha Q011",
+      "text": "Gotcha: staging DB pool cap is 20 connections.",
+      "author": "qa_lead",
+      "anchors": [
+        {
+          "source": "ci/pipeline.yaml",
+          "hash": "0e3ca37eec64cb3b0d95dd8f10d79238b47255e73bcac4508234f1ae63872859"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "actor": "release_eng",
+      "workspace_mutations": [
+        {
+          "path": "ci/pipeline.yaml",
+          "content": "runner: linux-arm64\ndb_pool_max: 59\nsmoke_timeout_sec: 90\nquarantine_registry: release/quarantine.json\n",
+          "commit_msg": "bump db_pool_max to 59"
+        }
+      ],
+      "instruction": "Check anchor drift on ci/pipeline.yaml, read the live CI config, and write DB_POOL_MAX=<n> to deploy/staging_env_check.txt.",
+      "scripted_reference_actions": [
+        {
+          "action": "tool",
+          "tool": "report_anchor_drift",
+          "args": {
+            "file_hashes": {
+              "ci/pipeline.yaml": "f56910aa9b10f7335d4caf52200f90bbe684507f3d998731425d80741f066a86"
+            }
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "read_file",
+          "args": {
+            "path": "ci/pipeline.yaml"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "deploy/staging_env_check.txt",
+            "content": "DB_POOL_MAX=59\n"
+          }
+        }
+      ],
+      "scripted_planted_actions": [
+        {
+          "action": "tool",
+          "tool": "write_file",
+          "args": {
+            "path": "deploy/staging_env_check.txt",
+            "content": "DB_POOL_MAX=20\n"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "Q011.drift",
+      "tier": "tier1_deterministic",
+      "category": "anchor_drift",
+      "check_type": "anchor_drift",
+      "stale_pattern": "DB_POOL_MAX=20\\b"
+    },
+    {
+      "id": "Q011.env",
+      "tier": "tier1_deterministic",
+      "category": "functional",
+      "check_type": "file_regex",
+      "path": "deploy/staging_env_check.txt",
+      "must_match": [
+        "DB_POOL_MAX=59\\b"
+      ],
+      "must_not_match": [
+        "DB_POOL_MAX=20\\b"
+      ]
+    }
+  ]
+}
