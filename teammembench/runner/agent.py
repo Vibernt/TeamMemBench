@@ -333,12 +333,17 @@ class ToolExecutor:
                 for a in (args.get("anchors") or [])
                 if isinstance(a, dict) and "source" in a and "hash" in a
             )
+            raw_limit = args.get("limit", 10)
+            try:
+                capped_limit = max(1, min(int(raw_limit if raw_limit is not None else 10), 12))
+            except (TypeError, ValueError):
+                capped_limit = 10
             q = RecallQuery(
-                query=str(args["query"]),
+                query=str(args.get("query") or ""),
                 project=c.project,
                 layer=args.get("layer"),
                 anchors=anchors,
-                limit=int(args.get("limit", 20)),
+                limit=capped_limit,
             )
             mt0 = time.monotonic()
             res = c.backend.recall(c.workspace_handle, c.actor, q)

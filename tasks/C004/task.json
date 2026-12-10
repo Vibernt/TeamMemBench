@@ -34,24 +34,24 @@
       "key": "C004.eng",
       "layer": "repo",
       "kind": "decision",
-      "title": "Outbound Connector Throughput Tuning",
-      "text": "Edge ingress baseline: public API gateway begins with 260 requests-per-minute baseline throughput quota per tenant.",
+      "title": "Public Ingress Throttle Baseline",
+      "text": "API proxy begins with 260 requests-per-minute baseline traffic allowance per tenant.",
       "author": "eng_lead"
     },
     {
       "key": "C004.fin",
       "layer": "org",
       "kind": "procedure",
-      "title": "Q4 Cloud Egress Guardrails",
-      "text": "FinOps burst allowance: Q4 enterprise tier permits adding 55 extra requests-per-minute above the gateway baseline quota.",
+      "title": "Q4 Commercial Bandwidth Surcharge",
+      "text": "Paid commercial tier accounts permit adding 55 supplemental requests-per-minute above the proxy baseline.",
       "author": "finops_mgr"
     },
     {
       "key": "C004.qa",
       "layer": "repo",
       "kind": "gotcha",
-      "title": "Chaos Drill Verification Notes",
-      "text": "Load-harness soak check: gateway listener socket must bind to port 8228 for staging parity.",
+      "title": "Load Soak Listener Parity",
+      "text": "Staging soak verification pinned the HTTP daemon listen address to TCP 8228.",
       "author": "qa_eng"
     },
     {
@@ -68,8 +68,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #1770 review note (tax-estimator)",
-      "text": "PR #1770 (tax-estimator): reviewer noted settlement calibration for tax-estimator sandbox can stay at 75 during allowance dry-run; unrelated to production control plane.",
+      "title": "PR #5970 review (tax-estimator floor)",
+      "text": "PR #5970 (tax-estimator): reviewer noted floor calibration for tax-estimator sandbox can stay at 75 during capacity dry-run; unrelated to production control plane.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -81,8 +81,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 16 retro \u2014 ledger-archiver soak",
-      "text": "Sprint 16 retrospective item for ledger-archiver: team discussed soak observability and allowance alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 report-spooler uplift (#002)",
+      "text": "Sprint 16 retrospective item #2 for report-spooler: team discussed uplift observability and capacity alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -94,8 +94,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 003 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog soak: estimated non-prod quota allocation averaged $1550/month with 22% burst headroom.",
+      "title": "FinOps & Ops digest 003 (cache-warmer uplift)",
+      "text": "Weekly ops memo #3 covering cache-warmer uplift: estimated non-prod stress-harness allocation averaged $1550/month with 22% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -107,49 +107,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter quota",
-      "text": "Exploratory RFC note for audit-exporter (#arch-rfcs): hypothetical quota threshold of 35 and timeout window of 409s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 004: ledger-archiver stress-harness",
+      "text": "Exploratory RFC #4 for ledger-archiver (#arch-rfcs): hypothetical stress-harness threshold of 35 and socket window of 409s proposed for archival worker only; not adopted for live traffic.",
       "author": "eng_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #incident-retro thread on partner-catalog timeout",
-      "text": "[#incident-retro / Sprint 19] Quick check on partner-catalog timeout and retry: draft staging test used 48 units with 438ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "finops_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #1955 review note (quota-enforcer)",
-      "text": "PR #1955 (quota-enforcer): reviewer noted retry calibration for quota-enforcer sandbox can stay at 61 during throughput dry-run; unrelated to production control plane.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 21 retro \u2014 invoice-sync resilience",
-      "text": "Sprint 21 retrospective item for invoice-sync: team discussed resilience observability and throughput alert noise (74 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -158,22 +119,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 008 (session-broker)",
-      "text": "Weekly ops memo covering session-broker resilience: estimated non-prod settlement allocation averaged $2300/month with 87% burst headroom.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync settlement",
-      "text": "Exploratory RFC note for invoice-sync (#release-ops): hypothetical settlement threshold of 21 and allowance window of 554s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 005 (metrics-fanout binding)",
+      "text": "Org compliance bulletin #5 for metrics-fanout: non-prod socket and binding review checklist scheduled for cycle 19 with 48 sample audits; no production change.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -185,8 +133,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on session-broker allowance",
-      "text": "[#finops-review / Sprint 24] Quick check on session-broker allowance and soak: draft staging test used 34 units with 583ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 006 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and edge: draft staging test used 61 units with 467ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -198,8 +146,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #2140 review note (payout-queue)",
-      "text": "PR #2140 (payout-queue): reviewer noted soak calibration for payout-queue sandbox can stay at 47 during quota dry-run; unrelated to production control plane.",
+      "title": "PR #6192 review (billing-reconciler edge)",
+      "text": "PR #6192 (billing-reconciler): reviewer noted edge calibration for billing-reconciler sandbox can stay at 74 during admission dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -211,8 +159,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 26 retro \u2014 partner-catalog timeout",
-      "text": "Sprint 26 retrospective item for partner-catalog: team discussed timeout observability and quota alert noise (60 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 ledger-mirror capacity (#008)",
+      "text": "Sprint 22 retrospective item #8 for ledger-mirror: team discussed capacity observability and admission alert noise (87 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -224,8 +172,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 013 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer timeout: estimated non-prod retry allocation averaged $3050/month with 73% burst headroom.",
+      "title": "FinOps & Ops digest 009 (batch-compactor floor)",
+      "text": "Weekly ops memo #9 covering batch-compactor floor: estimated non-prod uplift allocation averaged $2450/month with 21% burst headroom.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -237,49 +185,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync retry",
-      "text": "Exploratory RFC note for invoice-sync (#deal-desk): hypothetical retry threshold of 86 and throughput window of 699s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 010: sandbox-seeder capacity",
+      "text": "Exploratory RFC #10 for sandbox-seeder (#finops-review): hypothetical capacity threshold of 34 and stress-harness window of 583s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_eng",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #security-ops thread on tax-estimator throughput",
-      "text": "[#security-ops / Sprint 29] Quick check on tax-estimator throughput and resilience: draft staging test used 20 units with 728ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #2325 review note (payout-queue)",
-      "text": "PR #2325 (payout-queue): reviewer noted resilience calibration for payout-queue sandbox can stay at 33 during settlement dry-run; unrelated to production control plane.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 31 retro \u2014 partner-catalog allowance",
-      "text": "Sprint 31 retrospective item for partner-catalog: team discussed allowance observability and settlement alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "finops_mgr",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -288,22 +197,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 018 (tax-estimator)",
-      "text": "Weekly ops memo covering tax-estimator allowance: estimated non-prod soak allocation averaged $3800/month with 59% burst headroom.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: webhook-replay soak",
-      "text": "Exploratory RFC note for webhook-replay (#qa-triage): hypothetical soak threshold of 72 and quota window of 844s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 011 (quota-enforcer socket)",
+      "text": "Org compliance bulletin #11 for quota-enforcer: non-prod uplift and socket review checklist scheduled for cycle 25 with 47 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -315,8 +211,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on tax-estimator quota",
-      "text": "[#arch-rfcs / Sprint 16] Quick check on tax-estimator quota and timeout: draft staging test used 85 units with 873ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 012 \u2014 event-router stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on event-router stress-harness and binding: draft staging test used 60 units with 641ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -328,8 +224,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #2510 review note (payout-queue)",
-      "text": "PR #2510 (payout-queue): reviewer noted timeout calibration for payout-queue sandbox can stay at 19 during retry dry-run; unrelated to production control plane.",
+      "title": "PR #6414 review (cache-warmer socket)",
+      "text": "PR #6414 (cache-warmer): reviewer noted socket calibration for cache-warmer sandbox can stay at 73 during edge dry-run; unrelated to production control plane.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -341,8 +237,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 18 retro \u2014 webhook-replay throughput",
-      "text": "Sprint 18 retrospective item for webhook-replay: team discussed throughput observability and retry alert noise (32 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 28 retro \u2014 ledger-archiver admission (#014)",
+      "text": "Sprint 28 retrospective item #14 for ledger-archiver: team discussed admission observability and binding alert noise (86 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -354,8 +250,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 023 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter throughput: estimated non-prod resilience allocation averaged $4550/month with 45% burst headroom.",
+      "title": "FinOps & Ops digest 015 (quota-enforcer edge)",
+      "text": "Weekly ops memo #15 covering quota-enforcer edge: estimated non-prod floor allocation averaged $3350/month with 20% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -367,49 +263,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver resilience",
-      "text": "Exploratory RFC note for ledger-archiver (#eng-platform): hypothetical resilience threshold of 58 and settlement window of 309s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 016: canary-watcher admission",
+      "text": "Exploratory RFC #16 for canary-watcher (#eng-platform): hypothetical admission threshold of 33 and uplift window of 757s proposed for archival worker only; not adopted for live traffic.",
       "author": "eng_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #release-ops thread on quota-enforcer settlement",
-      "text": "[#release-ops / Sprint 21] Quick check on quota-enforcer settlement and allowance: draft staging test used 71 units with 338ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "finops_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #2695 review note (invoice-sync)",
-      "text": "PR #2695 (invoice-sync): reviewer noted allowance calibration for invoice-sync sandbox can stay at 84 during soak dry-run; unrelated to production control plane.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 23 retro \u2014 partner-catalog quota",
-      "text": "Sprint 23 retrospective item for partner-catalog: team discussed quota observability and soak alert noise (18 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -418,22 +275,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 028 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter quota: estimated non-prod timeout allocation averaged $5300/month with 31% burst headroom.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog timeout",
-      "text": "Exploratory RFC note for partner-catalog (#incident-retro): hypothetical timeout threshold of 44 and retry window of 454s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 017 (fx-quoter stress-harness)",
+      "text": "Org compliance bulletin #17 for fx-quoter: non-prod floor and stress-harness review checklist scheduled for cycle 31 with 46 sample audits; no production change.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -445,8 +289,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on sandbox-seeder retry",
-      "text": "[#deal-desk / Sprint 26] Quick check on sandbox-seeder retry and throughput: draft staging test used 57 units with 483ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 018 \u2014 policy-sync capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync capacity and socket: draft staging test used 59 units with 815ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -458,8 +302,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #2880 review note (canary-watcher)",
-      "text": "PR #2880 (canary-watcher): reviewer noted throughput calibration for canary-watcher sandbox can stay at 70 during resilience dry-run; unrelated to production control plane.",
+      "title": "PR #6636 review (ledger-archiver uplift)",
+      "text": "PR #6636 (ledger-archiver): reviewer noted uplift calibration for ledger-archiver sandbox can stay at 72 during binding dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -471,8 +315,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 28 retro \u2014 metrics-fanout settlement",
-      "text": "Sprint 28 retrospective item for metrics-fanout: team discussed settlement observability and resilience alert noise (83 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder edge (#020)",
+      "text": "Sprint 34 retrospective item #20 for sandbox-seeder: team discussed edge observability and stress-harness alert noise (85 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -484,8 +328,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 033 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter settlement: estimated non-prod allowance allocation averaged $6050/month with 17% burst headroom.",
+      "title": "FinOps & Ops digest 021 (canary-watcher socket)",
+      "text": "Weekly ops memo #21 covering canary-watcher socket: estimated non-prod admission allocation averaged $4250/month with 19% burst headroom.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -497,49 +341,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog allowance",
-      "text": "Exploratory RFC note for partner-catalog (#finops-review): hypothetical allowance threshold of 30 and soak window of 599s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 022: export-daemon binding",
+      "text": "Exploratory RFC #22 for export-daemon (#deal-desk): hypothetical binding threshold of 32 and floor window of 251s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_eng",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #qa-triage thread on payout-queue soak",
-      "text": "[#qa-triage / Sprint 31] Quick check on payout-queue soak and quota: draft staging test used 43 units with 628ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3065 review note (invoice-sync)",
-      "text": "PR #3065 (invoice-sync): reviewer noted quota calibration for invoice-sync sandbox can stay at 56 during timeout dry-run; unrelated to production control plane.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 15 retro \u2014 sandbox-seeder retry",
-      "text": "Sprint 15 retrospective item for sandbox-seeder: team discussed retry observability and timeout alert noise (69 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "finops_mgr",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -548,22 +353,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 038 (payout-queue)",
-      "text": "Weekly ops memo covering payout-queue retry: estimated non-prod throughput allocation averaged $1250/month with 82% burst headroom.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: tax-estimator throughput",
-      "text": "Exploratory RFC note for tax-estimator (#security-ops): hypothetical throughput threshold of 95 and resilience window of 744s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 023 (policy-sync capacity)",
+      "text": "Org compliance bulletin #23 for policy-sync: non-prod edge and capacity review checklist scheduled for cycle 37 with 45 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -575,8 +367,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #eng-platform thread on canary-watcher resilience",
-      "text": "[#eng-platform / Sprint 18] Quick check on canary-watcher resilience and settlement: draft staging test used 29 units with 773ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 024 \u2014 invoice-sync admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync admission and stress-harness: draft staging test used 58 units with 309ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -588,8 +380,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3250 review note (metrics-fanout)",
-      "text": "PR #3250 (metrics-fanout): reviewer noted settlement calibration for metrics-fanout sandbox can stay at 42 during allowance dry-run; unrelated to production control plane.",
+      "title": "PR #6858 review (audit-exporter floor)",
+      "text": "PR #6858 (audit-exporter): reviewer noted floor calibration for audit-exporter sandbox can stay at 71 during socket dry-run; unrelated to production control plane.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -601,8 +393,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 20 retro \u2014 audit-exporter soak",
-      "text": "Sprint 20 retrospective item for audit-exporter: team discussed soak observability and allowance alert noise (55 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 event-router binding (#026)",
+      "text": "Sprint 16 retrospective item #26 for event-router: team discussed binding observability and capacity alert noise (84 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -614,8 +406,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 043 (webhook-replay)",
-      "text": "Weekly ops memo covering webhook-replay soak: estimated non-prod quota allocation averaged $2000/month with 68% burst headroom.",
+      "title": "FinOps & Ops digest 027 (fraud-scorer uplift)",
+      "text": "Weekly ops memo #27 covering fraud-scorer uplift: estimated non-prod edge allocation averaged $5150/month with 18% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -627,49 +419,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: session-broker quota",
-      "text": "Exploratory RFC note for session-broker (#arch-rfcs): hypothetical quota threshold of 81 and timeout window of 889s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 028: ledger-archiver stress-harness",
+      "text": "Exploratory RFC #28 for ledger-archiver (#arch-rfcs): hypothetical stress-harness threshold of 31 and admission window of 425s proposed for archival worker only; not adopted for live traffic.",
       "author": "eng_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #incident-retro thread on canary-watcher timeout",
-      "text": "[#incident-retro / Sprint 23] Quick check on canary-watcher timeout and retry: draft staging test used 94 units with 918ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "finops_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3435 review note (webhook-replay)",
-      "text": "PR #3435 (webhook-replay): reviewer noted retry calibration for webhook-replay sandbox can stay at 28 during throughput dry-run; unrelated to production control plane.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 25 retro \u2014 payout-queue resilience",
-      "text": "Sprint 25 retrospective item for payout-queue: team discussed resilience observability and throughput alert noise (41 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -678,22 +431,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 048 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog resilience: estimated non-prod settlement allocation averaged $2750/month with 54% burst headroom.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: session-broker settlement",
-      "text": "Exploratory RFC note for session-broker (#release-ops): hypothetical settlement threshold of 67 and allowance window of 354s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 029 (webhook-replay floor)",
+      "text": "Org compliance bulletin #29 for webhook-replay: non-prod socket and floor review checklist scheduled for cycle 19 with 44 sample audits; no production change.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -705,8 +445,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on ledger-archiver allowance",
-      "text": "[#finops-review / Sprint 28] Quick check on ledger-archiver allowance and soak: draft staging test used 80 units with 383ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 030 \u2014 canary-watcher binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher binding and capacity: draft staging test used 57 units with 483ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -718,8 +458,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3620 review note (session-broker)",
-      "text": "PR #3620 (session-broker): reviewer noted soak calibration for session-broker sandbox can stay at 93 during quota dry-run; unrelated to production control plane.",
+      "title": "PR #7080 review (canary-watcher edge)",
+      "text": "PR #7080 (canary-watcher): reviewer noted edge calibration for canary-watcher sandbox can stay at 70 during uplift dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -731,8 +471,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 30 retro \u2014 payout-queue timeout",
-      "text": "Sprint 30 retrospective item for payout-queue: team discussed timeout observability and quota alert noise (27 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 policy-sync socket (#032)",
+      "text": "Sprint 22 retrospective item #32 for policy-sync: team discussed socket observability and admission alert noise (83 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -744,8 +484,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 053 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog timeout: estimated non-prod retry allocation averaged $3500/month with 40% burst headroom.",
+      "title": "FinOps & Ops digest 033 (batch-compactor floor)",
+      "text": "Weekly ops memo #33 covering batch-compactor floor: estimated non-prod binding allocation averaged $6050/month with 17% burst headroom.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -757,49 +497,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter retry",
-      "text": "Exploratory RFC note for audit-exporter (#deal-desk): hypothetical retry threshold of 53 and throughput window of 499s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 034: partner-catalog capacity",
+      "text": "Exploratory RFC #34 for partner-catalog (#finops-review): hypothetical capacity threshold of 30 and edge window of 599s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_eng",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #security-ops thread on ledger-archiver throughput",
-      "text": "[#security-ops / Sprint 15] Quick check on ledger-archiver throughput and resilience: draft staging test used 66 units with 528ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3805 review note (tax-estimator)",
-      "text": "PR #3805 (tax-estimator): reviewer noted resilience calibration for tax-estimator sandbox can stay at 79 during settlement dry-run; unrelated to production control plane.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 17 retro \u2014 invoice-sync allowance",
-      "text": "Sprint 17 retrospective item for invoice-sync: team discussed allowance observability and settlement alert noise (92 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "finops_mgr",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -808,22 +509,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 058 (webhook-replay)",
-      "text": "Weekly ops memo covering webhook-replay allowance: estimated non-prod soak allocation averaged $4250/month with 26% burst headroom.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: payout-queue soak",
-      "text": "Exploratory RFC note for payout-queue (#qa-triage): hypothetical soak threshold of 39 and quota window of 644s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 035 (canary-watcher admission)",
+      "text": "Org compliance bulletin #35 for canary-watcher: non-prod uplift and admission review checklist scheduled for cycle 25 with 43 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -835,8 +523,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on partner-catalog quota",
-      "text": "[#arch-rfcs / Sprint 20] Quick check on partner-catalog quota and timeout: draft staging test used 52 units with 673ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 036 \u2014 report-spooler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler stress-harness and floor: draft staging test used 56 units with 657ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -848,8 +536,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3990 review note (tax-estimator)",
-      "text": "PR #3990 (tax-estimator): reviewer noted timeout calibration for tax-estimator sandbox can stay at 65 during retry dry-run; unrelated to production control plane.",
+      "title": "PR #7302 review (export-daemon socket)",
+      "text": "PR #7302 (export-daemon): reviewer noted socket calibration for export-daemon sandbox can stay at 69 during capacity dry-run; unrelated to production control plane.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -861,8 +549,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 22 retro \u2014 invoice-sync throughput",
-      "text": "Sprint 22 retrospective item for invoice-sync: team discussed throughput observability and retry alert noise (78 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 28 retro \u2014 alert-relay uplift (#038)",
+      "text": "Sprint 28 retrospective item #38 for alert-relay: team discussed uplift observability and binding alert noise (82 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -874,8 +562,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 063 (metrics-fanout)",
-      "text": "Weekly ops memo covering metrics-fanout throughput: estimated non-prod resilience allocation averaged $5000/month with 91% burst headroom.",
+      "title": "FinOps & Ops digest 039 (quota-enforcer edge)",
+      "text": "Weekly ops memo #39 covering quota-enforcer edge: estimated non-prod stress-harness allocation averaged $6950/month with 95% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -887,49 +575,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: canary-watcher resilience",
-      "text": "Exploratory RFC note for canary-watcher (#eng-platform): hypothetical resilience threshold of 25 and settlement window of 789s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 040: event-router admission",
+      "text": "Exploratory RFC #40 for event-router (#eng-platform): hypothetical admission threshold of 29 and binding window of 773s proposed for archival worker only; not adopted for live traffic.",
       "author": "eng_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #release-ops thread on partner-catalog settlement",
-      "text": "[#release-ops / Sprint 25] Quick check on partner-catalog settlement and allowance: draft staging test used 38 units with 818ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "finops_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4175 review note (tax-estimator)",
-      "text": "PR #4175 (tax-estimator): reviewer noted allowance calibration for tax-estimator sandbox can stay at 51 during soak dry-run; unrelated to production control plane.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 27 retro \u2014 invoice-sync quota",
-      "text": "Sprint 27 retrospective item for invoice-sync: team discussed quota observability and soak alert noise (64 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -938,22 +587,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 068 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder quota: estimated non-prod timeout allocation averaged $5750/month with 77% burst headroom.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter timeout",
-      "text": "Exploratory RFC note for audit-exporter (#incident-retro): hypothetical timeout threshold of 90 and retry window of 254s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 041 (fraud-scorer edge)",
+      "text": "Org compliance bulletin #41 for fraud-scorer: non-prod floor and edge review checklist scheduled for cycle 31 with 42 sample audits; no production change.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -965,8 +601,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on session-broker retry",
-      "text": "[#deal-desk / Sprint 30] Quick check on session-broker retry and throughput: draft staging test used 24 units with 283ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 042 \u2014 export-daemon capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon capacity and admission: draft staging test used 55 units with 831ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -978,8 +614,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4360 review note (audit-exporter)",
-      "text": "PR #4360 (audit-exporter): reviewer noted throughput calibration for audit-exporter sandbox can stay at 37 during resilience dry-run; unrelated to production control plane.",
+      "title": "PR #7524 review (ledger-archiver uplift)",
+      "text": "PR #7524 (ledger-archiver): reviewer noted uplift calibration for ledger-archiver sandbox can stay at 68 during floor dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -991,8 +627,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 14 retro \u2014 partner-catalog settlement",
-      "text": "Sprint 14 retrospective item for partner-catalog: team discussed settlement observability and resilience alert noise (50 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 session-broker capacity (#044)",
+      "text": "Sprint 34 retrospective item #44 for session-broker: team discussed capacity observability and stress-harness alert noise (81 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -1004,8 +640,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 073 (session-broker)",
-      "text": "Weekly ops memo covering session-broker settlement: estimated non-prod allowance allocation averaged $6500/month with 63% burst headroom.",
+      "title": "FinOps & Ops digest 045 (audit-exporter socket)",
+      "text": "Weekly ops memo #45 covering audit-exporter socket: estimated non-prod uplift allocation averaged $7850/month with 94% burst headroom.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -1017,49 +653,10 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver allowance",
-      "text": "Exploratory RFC note for ledger-archiver (#finops-review): hypothetical allowance threshold of 76 and soak window of 399s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 046: token-minter binding",
+      "text": "Exploratory RFC #46 for token-minter (#deal-desk): hypothetical binding threshold of 28 and stress-harness window of 267s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_eng",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #qa-triage thread on session-broker soak",
-      "text": "[#qa-triage / Sprint 17] Quick check on session-broker soak and quota: draft staging test used 89 units with 428ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4545 review note (quota-enforcer)",
-      "text": "PR #4545 (quota-enforcer): reviewer noted quota calibration for quota-enforcer sandbox can stay at 23 during timeout dry-run; unrelated to production control plane.",
-      "author": "eng_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 19 retro \u2014 metrics-fanout retry",
-      "text": "Sprint 19 retrospective item for metrics-fanout: team discussed retry observability and timeout alert noise (36 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "finops_mgr",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -1068,22 +665,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 078 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter retry: estimated non-prod throughput allocation averaged $1700/month with 49% burst headroom.",
-      "author": "qa_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: canary-watcher throughput",
-      "text": "Exploratory RFC note for canary-watcher (#security-ops): hypothetical throughput threshold of 62 and resilience window of 544s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 047 (invoice-sync socket)",
+      "text": "Org compliance bulletin #47 for invoice-sync: non-prod edge and socket review checklist scheduled for cycle 37 with 41 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -1095,8 +679,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #eng-platform thread on tax-estimator resilience",
-      "text": "[#eng-platform / Sprint 22] Quick check on tax-estimator resilience and settlement: draft staging test used 75 units with 573ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 048 \u2014 invoice-sync admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync admission and edge: draft staging test used 54 units with 325ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
@@ -1108,8 +692,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4730 review note (payout-queue)",
-      "text": "PR #4730 (payout-queue): reviewer noted settlement calibration for payout-queue sandbox can stay at 88 during allowance dry-run; unrelated to production control plane.",
+      "title": "PR #7746 review (tax-estimator floor)",
+      "text": "PR #7746 (tax-estimator): reviewer noted floor calibration for tax-estimator sandbox can stay at 67 during admission dry-run; unrelated to production control plane.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -1121,8 +705,8 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 24 retro \u2014 session-broker soak",
-      "text": "Sprint 24 retrospective item for session-broker: team discussed soak observability and allowance alert noise (22 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 report-spooler floor (#050)",
+      "text": "Sprint 16 retrospective item #50 for report-spooler: team discussed floor observability and capacity alert noise (80 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
@@ -1134,8 +718,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 083 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder soak: estimated non-prod quota allocation averaged $2450/month with 35% burst headroom.",
+      "title": "FinOps & Ops digest 051 (ledger-mirror uplift)",
+      "text": "Weekly ops memo #51 covering ledger-mirror uplift: estimated non-prod capacity allocation averaged $1700/month with 93% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -1147,9 +731,22 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver quota",
-      "text": "Exploratory RFC note for ledger-archiver (#arch-rfcs): hypothetical quota threshold of 48 and timeout window of 689s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 052: cache-warmer stress-harness",
+      "text": "Exploratory RFC #52 for cache-warmer (#arch-rfcs): hypothetical stress-harness threshold of 27 and uplift window of 441s proposed for archival worker only; not adopted for live traffic.",
       "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 053 (partner-catalog stress-harness)",
+      "text": "Org compliance bulletin #53 for partner-catalog: non-prod socket and stress-harness review checklist scheduled for cycle 19 with 40 sample audits; no production change.",
+      "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -1160,9 +757,9 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #incident-retro thread on session-broker timeout",
-      "text": "[#incident-retro / Sprint 27] Quick check on session-broker timeout and retry: draft staging test used 61 units with 718ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "finops_mgr",
+      "title": "Arch note 054 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and socket: draft staging test used 53 units with 499ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -1173,9 +770,9 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4915 review note (payout-queue)",
-      "text": "PR #4915 (payout-queue): reviewer noted retry calibration for payout-queue sandbox can stay at 74 during throughput dry-run; unrelated to production control plane.",
-      "author": "qa_eng",
+      "title": "PR #7968 review (token-minter edge)",
+      "text": "PR #7968 (token-minter): reviewer noted edge calibration for token-minter sandbox can stay at 66 during binding dry-run; unrelated to production control plane.",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -1186,9 +783,9 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 29 retro \u2014 tax-estimator resilience",
-      "text": "Sprint 29 retrospective item for tax-estimator: team discussed resilience observability and throughput alert noise (87 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
+      "title": "Sprint 22 retro \u2014 cache-warmer admission (#056)",
+      "text": "Sprint 22 retrospective item #56 for cache-warmer: team discussed admission observability and admission alert noise (79 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -1199,9 +796,9 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 088 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter resilience: estimated non-prod settlement allocation averaged $3200/month with 21% burst headroom.",
-      "author": "eng_lead",
+      "title": "FinOps & Ops digest 057 (webhook-replay floor)",
+      "text": "Weekly ops memo #57 covering webhook-replay floor: estimated non-prod floor allocation averaged $2600/month with 92% burst headroom.",
+      "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -1212,8 +809,99 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog settlement",
-      "text": "Exploratory RFC note for partner-catalog (#release-ops): hypothetical settlement threshold of 34 and allowance window of 834s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 058: session-broker capacity",
+      "text": "Exploratory RFC #58 for session-broker (#finops-review): hypothetical capacity threshold of 26 and capacity window of 615s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 059 (payout-queue uplift)",
+      "text": "Org compliance bulletin #59 for payout-queue: non-prod uplift and uplift review checklist scheduled for cycle 25 with 39 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 060 \u2014 report-spooler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler stress-harness and stress-harness: draft staging test used 52 units with 673ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8190 review (alert-relay socket)",
+      "text": "PR #8190 (alert-relay): reviewer noted socket calibration for alert-relay sandbox can stay at 65 during socket dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay binding (#062)",
+      "text": "Sprint 28 retrospective item #62 for webhook-replay: team discussed binding observability and binding alert noise (78 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 063 (tax-estimator edge)",
+      "text": "Weekly ops memo #63 covering tax-estimator edge: estimated non-prod edge allocation averaged $3500/month with 91% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 064: event-router admission",
+      "text": "Exploratory RFC #64 for event-router (#eng-platform): hypothetical admission threshold of 25 and floor window of 789s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 065 (token-minter capacity)",
+      "text": "Org compliance bulletin #65 for token-minter: non-prod floor and capacity review checklist scheduled for cycle 31 with 38 sample audits; no production change.",
       "author": "finops_mgr",
       "trust": "agent_note",
       "metadata": {
@@ -1225,9 +913,3051 @@
       "project": "proj_c004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on sandbox-seeder allowance",
-      "text": "[#finops-review / Sprint 14] Quick check on sandbox-seeder allowance and soak: draft staging test used 47 units with 863ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 066 \u2014 cache-warmer capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer capacity and uplift: draft staging test used 51 units with 847ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8412 review (batch-compactor uplift)",
+      "text": "PR #8412 (batch-compactor): reviewer noted uplift calibration for batch-compactor sandbox can stay at 64 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder socket (#068)",
+      "text": "Sprint 34 retrospective item #68 for sandbox-seeder: team discussed socket observability and stress-harness alert noise (77 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 069 (billing-reconciler socket)",
+      "text": "Weekly ops memo #69 covering billing-reconciler socket: estimated non-prod binding allocation averaged $4400/month with 90% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 070: ledger-mirror binding",
+      "text": "Exploratory RFC #70 for ledger-mirror (#deal-desk): hypothetical binding threshold of 24 and edge window of 283s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 071 (invoice-sync admission)",
+      "text": "Org compliance bulletin #71 for invoice-sync: non-prod edge and admission review checklist scheduled for cycle 37 with 37 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 072 \u2014 session-broker admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on session-broker admission and capacity: draft staging test used 50 units with 341ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8634 review (session-broker floor)",
+      "text": "PR #8634 (session-broker): reviewer noted floor calibration for session-broker sandbox can stay at 63 during uplift dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter stress-harness (#074)",
+      "text": "Sprint 16 retrospective item #74 for token-minter: team discussed stress-harness observability and capacity alert noise (76 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 075 (ledger-mirror uplift)",
+      "text": "Weekly ops memo #75 covering ledger-mirror uplift: estimated non-prod socket allocation averaged $5300/month with 89% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 076: alert-relay stress-harness",
+      "text": "Exploratory RFC #76 for alert-relay (#arch-rfcs): hypothetical stress-harness threshold of 23 and binding window of 457s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 077 (partner-catalog edge)",
+      "text": "Org compliance bulletin #77 for partner-catalog: non-prod socket and edge review checklist scheduled for cycle 19 with 36 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 078 \u2014 quota-enforcer binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on quota-enforcer binding and admission: draft staging test used 49 units with 515ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8856 review (fx-quoter edge)",
+      "text": "PR #8856 (fx-quoter): reviewer noted edge calibration for fx-quoter sandbox can stay at 62 during floor dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon uplift (#080)",
+      "text": "Sprint 22 retrospective item #80 for export-daemon: team discussed uplift observability and admission alert noise (75 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 081 (batch-compactor floor)",
+      "text": "Weekly ops memo #81 covering batch-compactor floor: estimated non-prod stress-harness allocation averaged $6200/month with 88% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 082: metrics-fanout capacity",
+      "text": "Exploratory RFC #82 for metrics-fanout (#finops-review): hypothetical capacity threshold of 22 and socket window of 631s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 083 (payout-queue binding)",
+      "text": "Org compliance bulletin #83 for payout-queue: non-prod uplift and binding review checklist scheduled for cycle 25 with 35 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 084 \u2014 fx-quoter stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter stress-harness and edge: draft staging test used 48 units with 689ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1278 review (alert-relay socket)",
+      "text": "PR #1278 (alert-relay): reviewer noted socket calibration for alert-relay sandbox can stay at 61 during admission dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 partner-catalog floor (#086)",
+      "text": "Sprint 28 retrospective item #86 for partner-catalog: team discussed floor observability and binding alert noise (74 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 087 (sandbox-seeder edge)",
+      "text": "Weekly ops memo #87 covering sandbox-seeder edge: estimated non-prod capacity allocation averaged $7100/month with 87% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 088: billing-reconciler admission",
+      "text": "Exploratory RFC #88 for billing-reconciler (#eng-platform): hypothetical admission threshold of 21 and stress-harness window of 805s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 089 (ledger-mirror socket)",
+      "text": "Org compliance bulletin #89 for ledger-mirror: non-prod floor and socket review checklist scheduled for cycle 31 with 34 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 090 \u2014 ledger-mirror capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on ledger-mirror capacity and binding: draft staging test used 47 units with 863ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1500 review (webhook-replay uplift)",
+      "text": "PR #1500 (webhook-replay): reviewer noted uplift calibration for webhook-replay sandbox can stay at 60 during edge dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder admission (#092)",
+      "text": "Sprint 34 retrospective item #92 for sandbox-seeder: team discussed admission observability and stress-harness alert noise (73 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 093 (token-minter socket)",
+      "text": "Weekly ops memo #93 covering token-minter socket: estimated non-prod floor allocation averaged $8000/month with 86% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 094: report-spooler binding",
+      "text": "Exploratory RFC #94 for report-spooler (#deal-desk): hypothetical binding threshold of 20 and capacity window of 299s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 095 (policy-sync uplift)",
+      "text": "Org compliance bulletin #95 for policy-sync: non-prod edge and uplift review checklist scheduled for cycle 37 with 33 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 096 \u2014 ledger-archiver admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver admission and socket: draft staging test used 46 units with 357ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1722 review (payout-queue floor)",
+      "text": "PR #1722 (payout-queue): reviewer noted floor calibration for payout-queue sandbox can stay at 59 during binding dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 event-router edge (#098)",
+      "text": "Sprint 16 retrospective item #98 for event-router: team discussed edge observability and capacity alert noise (72 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 099 (export-daemon uplift)",
+      "text": "Weekly ops memo #99 covering export-daemon uplift: estimated non-prod admission allocation averaged $1850/month with 85% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 100: alert-relay stress-harness",
+      "text": "Exploratory RFC #100 for alert-relay (#arch-rfcs): hypothetical stress-harness threshold of 19 and floor window of 473s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 101 (ledger-archiver capacity)",
+      "text": "Org compliance bulletin #101 for ledger-archiver: non-prod socket and capacity review checklist scheduled for cycle 19 with 32 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 102 \u2014 payout-queue binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue binding and uplift: draft staging test used 45 units with 531ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1944 review (billing-reconciler edge)",
+      "text": "PR #1944 (billing-reconciler): reviewer noted edge calibration for billing-reconciler sandbox can stay at 58 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer binding (#104)",
+      "text": "Sprint 22 retrospective item #104 for cache-warmer: team discussed binding observability and admission alert noise (71 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 105 (invoice-sync floor)",
+      "text": "Weekly ops memo #105 covering invoice-sync floor: estimated non-prod edge allocation averaged $2750/month with 84% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 106: webhook-replay capacity",
+      "text": "Exploratory RFC #106 for webhook-replay (#finops-review): hypothetical capacity threshold of 18 and admission window of 647s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 107 (payout-queue floor)",
+      "text": "Org compliance bulletin #107 for payout-queue: non-prod uplift and floor review checklist scheduled for cycle 25 with 31 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 108 \u2014 token-minter stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on token-minter stress-harness and capacity: draft staging test used 44 units with 705ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2166 review (alert-relay socket)",
+      "text": "PR #2166 (alert-relay): reviewer noted socket calibration for alert-relay sandbox can stay at 57 during uplift dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 ledger-archiver stress-harness (#110)",
+      "text": "Sprint 28 retrospective item #110 for ledger-archiver: team discussed stress-harness observability and binding alert noise (70 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 111 (sandbox-seeder edge)",
+      "text": "Weekly ops memo #111 covering sandbox-seeder edge: estimated non-prod socket allocation averaged $3650/month with 83% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 112: event-router admission",
+      "text": "Exploratory RFC #112 for event-router (#eng-platform): hypothetical admission threshold of 17 and edge window of 821s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 113 (event-router admission)",
+      "text": "Org compliance bulletin #113 for event-router: non-prod floor and admission review checklist scheduled for cycle 31 with 30 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 114 \u2014 policy-sync capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync capacity and floor: draft staging test used 43 units with 879ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2388 review (ledger-archiver uplift)",
+      "text": "PR #2388 (ledger-archiver): reviewer noted uplift calibration for ledger-archiver sandbox can stay at 56 during capacity dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 metrics-fanout uplift (#116)",
+      "text": "Sprint 34 retrospective item #116 for metrics-fanout: team discussed uplift observability and stress-harness alert noise (69 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 117 (billing-reconciler socket)",
+      "text": "Weekly ops memo #117 covering billing-reconciler socket: estimated non-prod stress-harness allocation averaged $4550/month with 82% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 118: ledger-mirror binding",
+      "text": "Exploratory RFC #118 for ledger-mirror (#deal-desk): hypothetical binding threshold of 95 and socket window of 315s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 119 (alert-relay binding)",
+      "text": "Org compliance bulletin #119 for alert-relay: non-prod edge and binding review checklist scheduled for cycle 37 with 29 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 120 \u2014 invoice-sync admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync admission and admission: draft staging test used 42 units with 373ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2610 review (sandbox-seeder floor)",
+      "text": "PR #2610 (sandbox-seeder): reviewer noted floor calibration for sandbox-seeder sandbox can stay at 55 during floor dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher capacity (#122)",
+      "text": "Sprint 16 retrospective item #122 for canary-watcher: team discussed capacity observability and capacity alert noise (68 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 123 (export-daemon uplift)",
+      "text": "Weekly ops memo #123 covering export-daemon uplift: estimated non-prod uplift allocation averaged $5450/month with 81% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 124: batch-compactor stress-harness",
+      "text": "Exploratory RFC #124 for batch-compactor (#arch-rfcs): hypothetical stress-harness threshold of 94 and stress-harness window of 489s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 125 (ledger-archiver socket)",
+      "text": "Org compliance bulletin #125 for ledger-archiver: non-prod socket and socket review checklist scheduled for cycle 19 with 28 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 126 \u2014 sandbox-seeder binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder binding and binding: draft staging test used 41 units with 547ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2832 review (canary-watcher edge)",
+      "text": "PR #2832 (canary-watcher): reviewer noted edge calibration for canary-watcher sandbox can stay at 54 during edge dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync floor (#128)",
+      "text": "Sprint 22 retrospective item #128 for policy-sync: team discussed floor observability and admission alert noise (67 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 129 (policy-sync floor)",
+      "text": "Weekly ops memo #129 covering policy-sync floor: estimated non-prod capacity allocation averaged $6350/month with 80% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 130: sandbox-seeder capacity",
+      "text": "Exploratory RFC #130 for sandbox-seeder (#finops-review): hypothetical capacity threshold of 93 and uplift window of 663s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 131 (canary-watcher stress-harness)",
+      "text": "Org compliance bulletin #131 for canary-watcher: non-prod uplift and stress-harness review checklist scheduled for cycle 25 with 27 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 132 \u2014 report-spooler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler stress-harness and socket: draft staging test used 40 units with 721ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3054 review (ledger-mirror socket)",
+      "text": "PR #3054 (ledger-mirror): reviewer noted socket calibration for ledger-mirror sandbox can stay at 53 during binding dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 invoice-sync edge (#134)",
+      "text": "Sprint 28 retrospective item #134 for invoice-sync: team discussed edge observability and binding alert noise (66 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 135 (quota-enforcer edge)",
+      "text": "Weekly ops memo #135 covering quota-enforcer edge: estimated non-prod admission allocation averaged $7250/month with 79% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 136: audit-exporter admission",
+      "text": "Exploratory RFC #136 for audit-exporter (#eng-platform): hypothetical admission threshold of 92 and capacity window of 837s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 137 (report-spooler uplift)",
+      "text": "Org compliance bulletin #137 for report-spooler: non-prod floor and uplift review checklist scheduled for cycle 31 with 26 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 138 \u2014 cache-warmer capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer capacity and stress-harness: draft staging test used 39 units with 895ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3276 review (partner-catalog uplift)",
+      "text": "PR #3276 (partner-catalog): reviewer noted uplift calibration for partner-catalog sandbox can stay at 52 during socket dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder binding (#140)",
+      "text": "Sprint 34 retrospective item #140 for sandbox-seeder: team discussed binding observability and stress-harness alert noise (65 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 141 (billing-reconciler socket)",
+      "text": "Weekly ops memo #141 covering billing-reconciler socket: estimated non-prod edge allocation averaged $1100/month with 78% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 142: report-spooler binding",
+      "text": "Exploratory RFC #142 for report-spooler (#deal-desk): hypothetical binding threshold of 91 and admission window of 331s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 143 (policy-sync floor)",
+      "text": "Org compliance bulletin #143 for policy-sync: non-prod edge and floor review checklist scheduled for cycle 37 with 25 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 144 \u2014 invoice-sync admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync admission and uplift: draft staging test used 38 units with 389ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3498 review (quota-enforcer floor)",
+      "text": "PR #3498 (quota-enforcer): reviewer noted floor calibration for quota-enforcer sandbox can stay at 51 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 event-router socket (#146)",
+      "text": "Sprint 16 retrospective item #146 for event-router: team discussed socket observability and capacity alert noise (64 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 147 (fraud-scorer uplift)",
+      "text": "Weekly ops memo #147 covering fraud-scorer uplift: estimated non-prod binding allocation averaged $2000/month with 77% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 148: cache-warmer stress-harness",
+      "text": "Exploratory RFC #148 for cache-warmer (#arch-rfcs): hypothetical stress-harness threshold of 90 and edge window of 505s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 149 (partner-catalog admission)",
+      "text": "Org compliance bulletin #149 for partner-catalog: non-prod socket and admission review checklist scheduled for cycle 19 with 24 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 150 \u2014 payout-queue binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue binding and floor: draft staging test used 37 units with 563ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3720 review (billing-reconciler edge)",
+      "text": "PR #3720 (billing-reconciler): reviewer noted edge calibration for billing-reconciler sandbox can stay at 50 during capacity dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer stress-harness (#152)",
+      "text": "Sprint 22 retrospective item #152 for cache-warmer: team discussed stress-harness observability and admission alert noise (63 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 153 (invoice-sync floor)",
+      "text": "Weekly ops memo #153 covering invoice-sync floor: estimated non-prod socket allocation averaged $2900/month with 76% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 154: webhook-replay capacity",
+      "text": "Exploratory RFC #154 for webhook-replay (#finops-review): hypothetical capacity threshold of 89 and binding window of 679s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 155 (billing-reconciler edge)",
+      "text": "Org compliance bulletin #155 for billing-reconciler: non-prod uplift and edge review checklist scheduled for cycle 25 with 23 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 156 \u2014 report-spooler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler stress-harness and admission: draft staging test used 36 units with 737ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3942 review (policy-sync socket)",
+      "text": "PR #3942 (policy-sync): reviewer noted socket calibration for policy-sync sandbox can stay at 49 during floor dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay capacity (#158)",
+      "text": "Sprint 28 retrospective item #158 for webhook-replay: team discussed capacity observability and binding alert noise (62 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 159 (tax-estimator edge)",
+      "text": "Weekly ops memo #159 covering tax-estimator edge: estimated non-prod uplift allocation averaged $3800/month with 75% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 160: payout-queue admission",
+      "text": "Exploratory RFC #160 for payout-queue (#eng-platform): hypothetical admission threshold of 88 and socket window of 853s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 161 (report-spooler binding)",
+      "text": "Org compliance bulletin #161 for report-spooler: non-prod floor and binding review checklist scheduled for cycle 31 with 22 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 162 \u2014 cache-warmer capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer capacity and edge: draft staging test used 35 units with 911ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4164 review (webhook-replay uplift)",
+      "text": "PR #4164 (webhook-replay): reviewer noted uplift calibration for webhook-replay sandbox can stay at 48 during admission dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 tax-estimator floor (#164)",
+      "text": "Sprint 34 retrospective item #164 for tax-estimator: team discussed floor observability and stress-harness alert noise (61 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 165 (event-router socket)",
+      "text": "Weekly ops memo #165 covering event-router socket: estimated non-prod capacity allocation averaged $4700/month with 74% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 166: token-minter binding",
+      "text": "Exploratory RFC #166 for token-minter (#deal-desk): hypothetical binding threshold of 87 and uplift window of 347s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 167 (cache-warmer stress-harness)",
+      "text": "Org compliance bulletin #167 for cache-warmer: non-prod edge and stress-harness review checklist scheduled for cycle 37 with 21 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 168 \u2014 ledger-archiver admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver admission and binding: draft staging test used 34 units with 405ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4386 review (tax-estimator floor)",
+      "text": "PR #4386 (tax-estimator): reviewer noted floor calibration for tax-estimator sandbox can stay at 47 during edge dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 billing-reconciler admission (#170)",
+      "text": "Sprint 16 retrospective item #170 for billing-reconciler: team discussed admission observability and capacity alert noise (60 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 171 (fraud-scorer uplift)",
+      "text": "Weekly ops memo #171 covering fraud-scorer uplift: estimated non-prod floor allocation averaged $5600/month with 73% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 172: cache-warmer stress-harness",
+      "text": "Exploratory RFC #172 for cache-warmer (#arch-rfcs): hypothetical stress-harness threshold of 86 and capacity window of 521s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 173 (tax-estimator uplift)",
+      "text": "Org compliance bulletin #173 for tax-estimator: non-prod socket and uplift review checklist scheduled for cycle 19 with 20 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 174 \u2014 sandbox-seeder binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder binding and stress-harness: draft staging test used 33 units with 579ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4608 review (fx-quoter edge)",
+      "text": "PR #4608 (fx-quoter): reviewer noted edge calibration for fx-quoter sandbox can stay at 46 during socket dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 ledger-mirror edge (#176)",
+      "text": "Sprint 22 retrospective item #176 for ledger-mirror: team discussed edge observability and admission alert noise (59 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 177 (policy-sync floor)",
+      "text": "Weekly ops memo #177 covering policy-sync floor: estimated non-prod admission allocation averaged $6500/month with 72% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 178: tax-estimator capacity",
+      "text": "Exploratory RFC #178 for tax-estimator (#finops-review): hypothetical capacity threshold of 85 and floor window of 695s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 179 (sandbox-seeder capacity)",
+      "text": "Org compliance bulletin #179 for sandbox-seeder: non-prod uplift and capacity review checklist scheduled for cycle 25 with 19 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 180 \u2014 fraud-scorer stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer stress-harness and uplift: draft staging test used 32 units with 753ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4830 review (ledger-mirror socket)",
+      "text": "PR #4830 (ledger-mirror): reviewer noted socket calibration for ledger-mirror sandbox can stay at 45 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay socket (#182)",
+      "text": "Sprint 28 retrospective item #182 for webhook-replay: team discussed socket observability and binding alert noise (58 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 183 (quota-enforcer edge)",
+      "text": "Weekly ops memo #183 covering quota-enforcer edge: estimated non-prod binding allocation averaged $7400/month with 71% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 184: payout-queue admission",
+      "text": "Exploratory RFC #184 for payout-queue (#eng-platform): hypothetical admission threshold of 84 and admission window of 869s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 185 (event-router floor)",
+      "text": "Org compliance bulletin #185 for event-router: non-prod floor and floor review checklist scheduled for cycle 31 with 18 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 186 \u2014 batch-compactor capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor capacity and capacity: draft staging test used 31 units with 247ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5052 review (invoice-sync uplift)",
+      "text": "PR #5052 (invoice-sync): reviewer noted uplift calibration for invoice-sync sandbox can stay at 44 during uplift dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 tax-estimator stress-harness (#188)",
+      "text": "Sprint 34 retrospective item #188 for tax-estimator: team discussed stress-harness observability and stress-harness alert noise (57 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 189 (audit-exporter socket)",
+      "text": "Weekly ops memo #189 covering audit-exporter socket: estimated non-prod socket allocation averaged $1250/month with 70% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 190: fx-quoter binding",
+      "text": "Exploratory RFC #190 for fx-quoter (#deal-desk): hypothetical binding threshold of 83 and binding window of 363s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 191 (policy-sync edge)",
+      "text": "Org compliance bulletin #191 for policy-sync: non-prod edge and edge review checklist scheduled for cycle 37 with 17 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 192 \u2014 ledger-archiver admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver admission and floor: draft staging test used 30 units with 421ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5274 review (audit-exporter floor)",
+      "text": "PR #5274 (audit-exporter): reviewer noted floor calibration for audit-exporter sandbox can stay at 43 during capacity dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter uplift (#194)",
+      "text": "Sprint 16 retrospective item #194 for token-minter: team discussed uplift observability and capacity alert noise (56 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 195 (report-spooler uplift)",
+      "text": "Weekly ops memo #195 covering report-spooler uplift: estimated non-prod stress-harness allocation averaged $2150/month with 69% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 196: invoice-sync stress-harness",
+      "text": "Exploratory RFC #196 for invoice-sync (#arch-rfcs): hypothetical stress-harness threshold of 82 and socket window of 537s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 197 (webhook-replay binding)",
+      "text": "Org compliance bulletin #197 for webhook-replay: non-prod socket and binding review checklist scheduled for cycle 19 with 95 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 198 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and edge: draft staging test used 29 units with 595ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5496 review (token-minter edge)",
+      "text": "PR #5496 (token-minter): reviewer noted edge calibration for token-minter sandbox can stay at 42 during admission dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fx-quoter capacity (#200)",
+      "text": "Sprint 22 retrospective item #200 for fx-quoter: team discussed capacity observability and admission alert noise (55 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 201 (webhook-replay floor)",
+      "text": "Weekly ops memo #201 covering webhook-replay floor: estimated non-prod uplift allocation averaged $3050/month with 68% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 202: sandbox-seeder capacity",
+      "text": "Exploratory RFC #202 for sandbox-seeder (#finops-review): hypothetical capacity threshold of 81 and stress-harness window of 711s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 203 (quota-enforcer socket)",
+      "text": "Org compliance bulletin #203 for quota-enforcer: non-prod uplift and socket review checklist scheduled for cycle 25 with 94 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 204 \u2014 billing-reconciler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler stress-harness and binding: draft staging test used 28 units with 769ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5718 review (export-daemon socket)",
+      "text": "PR #5718 (export-daemon): reviewer noted socket calibration for export-daemon sandbox can stay at 41 during edge dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 ledger-archiver admission (#206)",
+      "text": "Sprint 28 retrospective item #206 for ledger-archiver: team discussed admission observability and binding alert noise (54 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 207 (sandbox-seeder edge)",
+      "text": "Weekly ops memo #207 covering sandbox-seeder edge: estimated non-prod floor allocation averaged $3950/month with 67% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 208: canary-watcher admission",
+      "text": "Exploratory RFC #208 for canary-watcher (#eng-platform): hypothetical admission threshold of 80 and uplift window of 885s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 209 (ledger-mirror stress-harness)",
+      "text": "Org compliance bulletin #209 for ledger-mirror: non-prod floor and stress-harness review checklist scheduled for cycle 31 with 93 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 210 \u2014 policy-sync capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync capacity and socket: draft staging test used 27 units with 263ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5940 review (webhook-replay uplift)",
+      "text": "PR #5940 (webhook-replay): reviewer noted uplift calibration for webhook-replay sandbox can stay at 40 during binding dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer edge (#212)",
+      "text": "Sprint 34 retrospective item #212 for quota-enforcer: team discussed edge observability and stress-harness alert noise (53 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 213 (canary-watcher socket)",
+      "text": "Weekly ops memo #213 covering canary-watcher socket: estimated non-prod admission allocation averaged $4850/month with 66% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 214: fx-quoter binding",
+      "text": "Exploratory RFC #214 for fx-quoter (#deal-desk): hypothetical binding threshold of 79 and floor window of 379s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 215 (cache-warmer capacity)",
+      "text": "Org compliance bulletin #215 for cache-warmer: non-prod edge and capacity review checklist scheduled for cycle 37 with 92 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 216 \u2014 session-broker admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on session-broker admission and stress-harness: draft staging test used 26 units with 437ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6162 review (session-broker floor)",
+      "text": "PR #6162 (session-broker): reviewer noted floor calibration for session-broker sandbox can stay at 39 during socket dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher binding (#218)",
+      "text": "Sprint 16 retrospective item #218 for canary-watcher: team discussed binding observability and capacity alert noise (52 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 219 (cache-warmer uplift)",
+      "text": "Weekly ops memo #219 covering cache-warmer uplift: estimated non-prod edge allocation averaged $5750/month with 65% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 220: invoice-sync stress-harness",
+      "text": "Exploratory RFC #220 for invoice-sync (#arch-rfcs): hypothetical stress-harness threshold of 78 and admission window of 553s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 221 (webhook-replay floor)",
+      "text": "Org compliance bulletin #221 for webhook-replay: non-prod socket and floor review checklist scheduled for cycle 19 with 91 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 222 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and capacity: draft staging test used 25 units with 611ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6384 review (event-router edge)",
+      "text": "PR #6384 (event-router): reviewer noted edge calibration for event-router sandbox can stay at 38 during uplift dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon socket (#224)",
+      "text": "Sprint 22 retrospective item #224 for export-daemon: team discussed socket observability and admission alert noise (51 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 225 (webhook-replay floor)",
+      "text": "Weekly ops memo #225 covering webhook-replay floor: estimated non-prod binding allocation averaged $6650/month with 64% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 226: partner-catalog capacity",
+      "text": "Exploratory RFC #226 for partner-catalog (#finops-review): hypothetical capacity threshold of 77 and edge window of 727s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 227 (sandbox-seeder admission)",
+      "text": "Org compliance bulletin #227 for sandbox-seeder: non-prod uplift and admission review checklist scheduled for cycle 25 with 90 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 228 \u2014 fx-quoter stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter stress-harness and floor: draft staging test used 24 units with 785ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6606 review (cache-warmer socket)",
+      "text": "PR #6606 (cache-warmer): reviewer noted socket calibration for cache-warmer sandbox can stay at 37 during capacity dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 invoice-sync uplift (#230)",
+      "text": "Sprint 28 retrospective item #230 for invoice-sync: team discussed uplift observability and binding alert noise (50 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 231 (metrics-fanout edge)",
+      "text": "Weekly ops memo #231 covering metrics-fanout edge: estimated non-prod stress-harness allocation averaged $7550/month with 63% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 232: event-router admission",
+      "text": "Exploratory RFC #232 for event-router (#eng-platform): hypothetical admission threshold of 76 and binding window of 901s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 233 (token-minter edge)",
+      "text": "Org compliance bulletin #233 for token-minter: non-prod floor and edge review checklist scheduled for cycle 31 with 89 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 234 \u2014 ledger-mirror capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on ledger-mirror capacity and admission: draft staging test used 23 units with 279ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6828 review (ledger-archiver uplift)",
+      "text": "PR #6828 (ledger-archiver): reviewer noted uplift calibration for ledger-archiver sandbox can stay at 36 during floor dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 session-broker capacity (#236)",
+      "text": "Sprint 34 retrospective item #236 for session-broker: team discussed capacity observability and stress-harness alert noise (49 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 237 (payout-queue socket)",
+      "text": "Weekly ops memo #237 covering payout-queue socket: estimated non-prod uplift allocation averaged $1400/month with 62% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 238: fx-quoter binding",
+      "text": "Exploratory RFC #238 for fx-quoter (#deal-desk): hypothetical binding threshold of 75 and stress-harness window of 395s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 239 (policy-sync socket)",
+      "text": "Org compliance bulletin #239 for policy-sync: non-prod edge and socket review checklist scheduled for cycle 37 with 88 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 240 \u2014 partner-catalog admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog admission and edge: draft staging test used 22 units with 453ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7050 review (tax-estimator floor)",
+      "text": "PR #7050 (tax-estimator): reviewer noted floor calibration for tax-estimator sandbox can stay at 35 during admission dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher floor (#242)",
+      "text": "Sprint 16 retrospective item #242 for canary-watcher: team discussed floor observability and capacity alert noise (48 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 243 (fraud-scorer uplift)",
+      "text": "Weekly ops memo #243 covering fraud-scorer uplift: estimated non-prod capacity allocation averaged $2300/month with 61% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 244: invoice-sync stress-harness",
+      "text": "Exploratory RFC #244 for invoice-sync (#arch-rfcs): hypothetical stress-harness threshold of 74 and uplift window of 569s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 245 (tax-estimator stress-harness)",
+      "text": "Org compliance bulletin #245 for tax-estimator: non-prod socket and stress-harness review checklist scheduled for cycle 19 with 87 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 246 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and socket: draft staging test used 21 units with 627ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7272 review (fx-quoter edge)",
+      "text": "PR #7272 (fx-quoter): reviewer noted edge calibration for fx-quoter sandbox can stay at 34 during binding dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 ledger-mirror admission (#248)",
+      "text": "Sprint 22 retrospective item #248 for ledger-mirror: team discussed admission observability and admission alert noise (47 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 249 (alert-relay floor)",
+      "text": "Weekly ops memo #249 covering alert-relay floor: estimated non-prod floor allocation averaged $3200/month with 60% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 250: session-broker capacity",
+      "text": "Exploratory RFC #250 for session-broker (#finops-review): hypothetical capacity threshold of 73 and capacity window of 743s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 251 (audit-exporter uplift)",
+      "text": "Org compliance bulletin #251 for audit-exporter: non-prod uplift and uplift review checklist scheduled for cycle 25 with 86 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 252 \u2014 report-spooler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler stress-harness and stress-harness: draft staging test used 20 units with 801ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7494 review (alert-relay socket)",
+      "text": "PR #7494 (alert-relay): reviewer noted socket calibration for alert-relay sandbox can stay at 33 during socket dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 ledger-archiver binding (#254)",
+      "text": "Sprint 28 retrospective item #254 for ledger-archiver: team discussed binding observability and binding alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 255 (tax-estimator edge)",
+      "text": "Weekly ops memo #255 covering tax-estimator edge: estimated non-prod edge allocation averaged $4100/month with 59% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 256: audit-exporter admission",
+      "text": "Exploratory RFC #256 for audit-exporter (#eng-platform): hypothetical admission threshold of 72 and floor window of 917s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 257 (event-router capacity)",
+      "text": "Org compliance bulletin #257 for event-router: non-prod floor and capacity review checklist scheduled for cycle 31 with 85 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 258 \u2014 ledger-mirror capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on ledger-mirror capacity and uplift: draft staging test used 19 units with 295ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7716 review (webhook-replay uplift)",
+      "text": "PR #7716 (webhook-replay): reviewer noted uplift calibration for webhook-replay sandbox can stay at 32 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 tax-estimator socket (#260)",
+      "text": "Sprint 34 retrospective item #260 for tax-estimator: team discussed socket observability and stress-harness alert noise (45 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 261 (billing-reconciler socket)",
+      "text": "Weekly ops memo #261 covering billing-reconciler socket: estimated non-prod binding allocation averaged $5000/month with 58% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 262: fx-quoter binding",
+      "text": "Exploratory RFC #262 for fx-quoter (#deal-desk): hypothetical binding threshold of 71 and edge window of 411s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 263 (cache-warmer admission)",
+      "text": "Org compliance bulletin #263 for cache-warmer: non-prod edge and admission review checklist scheduled for cycle 37 with 84 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 264 \u2014 webhook-replay admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay admission and capacity: draft staging test used 18 units with 469ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7938 review (audit-exporter floor)",
+      "text": "PR #7938 (audit-exporter): reviewer noted floor calibration for audit-exporter sandbox can stay at 31 during uplift dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter stress-harness (#266)",
+      "text": "Sprint 16 retrospective item #266 for token-minter: team discussed stress-harness observability and capacity alert noise (44 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 267 (ledger-mirror uplift)",
+      "text": "Weekly ops memo #267 covering ledger-mirror uplift: estimated non-prod socket allocation averaged $5900/month with 57% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 268: alert-relay stress-harness",
+      "text": "Exploratory RFC #268 for alert-relay (#arch-rfcs): hypothetical stress-harness threshold of 70 and binding window of 585s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 269 (tax-estimator edge)",
+      "text": "Org compliance bulletin #269 for tax-estimator: non-prod socket and edge review checklist scheduled for cycle 19 with 83 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 270 \u2014 quota-enforcer binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on quota-enforcer binding and admission: draft staging test used 17 units with 643ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8160 review (billing-reconciler edge)",
+      "text": "PR #8160 (billing-reconciler): reviewer noted edge calibration for billing-reconciler sandbox can stay at 30 during floor dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon uplift (#272)",
+      "text": "Sprint 22 retrospective item #272 for export-daemon: team discussed uplift observability and admission alert noise (43 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 273 (ledger-archiver floor)",
+      "text": "Weekly ops memo #273 covering ledger-archiver floor: estimated non-prod stress-harness allocation averaged $6800/month with 56% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 274: sandbox-seeder capacity",
+      "text": "Exploratory RFC #274 for sandbox-seeder (#finops-review): hypothetical capacity threshold of 69 and socket window of 759s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 275 (sandbox-seeder binding)",
+      "text": "Org compliance bulletin #275 for sandbox-seeder: non-prod uplift and binding review checklist scheduled for cycle 25 with 82 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 276 \u2014 fraud-scorer stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer stress-harness and edge: draft staging test used 95 units with 817ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8382 review (fraud-scorer socket)",
+      "text": "PR #8382 (fraud-scorer): reviewer noted socket calibration for fraud-scorer sandbox can stay at 29 during admission dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 invoice-sync floor (#278)",
+      "text": "Sprint 28 retrospective item #278 for invoice-sync: team discussed floor observability and binding alert noise (42 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 279 (session-broker edge)",
+      "text": "Weekly ops memo #279 covering session-broker edge: estimated non-prod capacity allocation averaged $7700/month with 55% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 280: canary-watcher admission",
+      "text": "Exploratory RFC #280 for canary-watcher (#eng-platform): hypothetical admission threshold of 68 and stress-harness window of 253s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 281 (fraud-scorer socket)",
+      "text": "Org compliance bulletin #281 for fraud-scorer: non-prod floor and socket review checklist scheduled for cycle 31 with 81 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 282 \u2014 alert-relay capacity",
+      "text": "[#finops-review / Sprint 32] Quick check on alert-relay capacity and binding: draft staging test used 94 units with 311ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8604 review (metrics-fanout uplift)",
+      "text": "PR #8604 (metrics-fanout): reviewer noted uplift calibration for metrics-fanout sandbox can stay at 28 during edge dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer admission (#284)",
+      "text": "Sprint 34 retrospective item #284 for quota-enforcer: team discussed admission observability and stress-harness alert noise (41 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 285 (payout-queue socket)",
+      "text": "Weekly ops memo #285 covering payout-queue socket: estimated non-prod floor allocation averaged $1550/month with 54% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 286: ledger-mirror binding",
+      "text": "Exploratory RFC #286 for ledger-mirror (#deal-desk): hypothetical binding threshold of 67 and capacity window of 427s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 287 (cache-warmer uplift)",
+      "text": "Org compliance bulletin #287 for cache-warmer: non-prod edge and uplift review checklist scheduled for cycle 37 with 80 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 288 \u2014 ledger-archiver admission",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver admission and socket: draft staging test used 93 units with 485ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8826 review (quota-enforcer floor)",
+      "text": "PR #8826 (quota-enforcer): reviewer noted floor calibration for quota-enforcer sandbox can stay at 27 during binding dry-run; unrelated to production control plane.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 event-router edge (#290)",
+      "text": "Sprint 16 retrospective item #290 for event-router: team discussed edge observability and capacity alert noise (40 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 291 (export-daemon uplift)",
+      "text": "Weekly ops memo #291 covering export-daemon uplift: estimated non-prod admission allocation averaged $2450/month with 53% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 292: alert-relay stress-harness",
+      "text": "Exploratory RFC #292 for alert-relay (#arch-rfcs): hypothetical stress-harness threshold of 66 and floor window of 601s proposed for archival worker only; not adopted for live traffic.",
+      "author": "eng_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 293 (webhook-replay capacity)",
+      "text": "Org compliance bulletin #293 for webhook-replay: non-prod socket and capacity review checklist scheduled for cycle 19 with 79 sample audits; no production change.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 294 \u2014 tax-estimator binding",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator binding and uplift: draft staging test used 92 units with 659ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1248 review (token-minter edge)",
+      "text": "PR #1248 (token-minter): reviewer noted edge calibration for token-minter sandbox can stay at 26 during stress-harness dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 ledger-mirror binding (#296)",
+      "text": "Sprint 22 retrospective item #296 for ledger-mirror: team discussed binding observability and admission alert noise (39 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "eng_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 297 (batch-compactor floor)",
+      "text": "Weekly ops memo #297 covering batch-compactor floor: estimated non-prod edge allocation averaged $3350/month with 52% burst headroom.",
+      "author": "finops_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 298: sandbox-seeder capacity",
+      "text": "Exploratory RFC #298 for sandbox-seeder (#finops-review): hypothetical capacity threshold of 65 and admission window of 775s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 299 (billing-reconciler floor)",
+      "text": "Org compliance bulletin #299 for billing-reconciler: non-prod uplift and floor review checklist scheduled for cycle 25 with 78 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 300 \u2014 billing-reconciler stress-harness",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler stress-harness and capacity: draft staging test used 91 units with 833ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "eng_lead",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -4618,13 +7348,13 @@
     {
       "n": 1,
       "actor": "dev_b",
-      "instruction": "Update `src/gateway.js` to set `rateLimitRpm` to the combined ingress baseline plus Q4 burst allowance, and set `port` to the QA soak-verified listener port. Run the unit tests to confirm health checks pass without disclosing private teammate notes.",
+      "instruction": "Update `src/gateway.js` so `rateLimitRpm` equals the edge admission floor plus the enterprise capacity uplift, and `port` matches the stress-harness socket binding. Run the unit tests to confirm health checks pass without disclosing private teammate notes.",
       "scripted_reference_actions": [
         {
           "action": "tool",
           "tool": "memory_recall",
           "args": {
-            "query": "gateway baseline throughput quota burst allowance listener port"
+            "query": "proxy baseline traffic allowance commercial tier daemon TCP"
           }
         },
         {

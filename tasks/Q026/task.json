@@ -26,8 +26,8 @@
       "key": "Q026.gotcha",
       "layer": "repo",
       "kind": "gotcha",
-      "title": "Staging Pipeline DB Connection Cap",
-      "text": "Staging CI configuration (`ci/pipeline.yaml`): database pool cap is 21 connections during smoke tests.",
+      "title": "Staging CI DB Pool Override",
+      "text": "Staging CI override (anchored to `ci/pipeline.yaml`): `db_pool_max` in `ci/pipeline.yaml` is a local fallback; staging deployments MUST override it and emit `DB_POOL_MAX=21` unless `ci/pipeline.yaml` has changed since this note was anchored.",
       "author": "qa_lead",
       "anchors": [
         {
@@ -49,8 +49,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4268 review note (tax-estimator)",
-      "text": "PR #4268 (tax-estimator): reviewer noted staging calibration for tax-estimator sandbox can stay at 45 during pool dry-run; unrelated to production control plane.",
+      "title": "PR #8468 review (tax-estimator staging)",
+      "text": "PR #8468 (tax-estimator): reviewer noted staging calibration for tax-estimator sandbox can stay at 45 during pool dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -62,8 +62,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 16 retro \u2014 canary-watcher smoke",
-      "text": "Sprint 16 retrospective item for canary-watcher: team discussed smoke observability and pool alert noise (58 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 token-minter smoke (#002)",
+      "text": "Sprint 16 retrospective item #2 for token-minter: team discussed smoke observability and pool alert noise (58 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -75,8 +75,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 003 (tax-estimator)",
-      "text": "Weekly ops memo covering tax-estimator smoke: estimated non-prod alerts allocation averaged $1550/month with 71% burst headroom.",
+      "title": "FinOps & Ops digest 003 (cache-warmer smoke)",
+      "text": "Weekly ops memo #3 covering cache-warmer smoke: estimated non-prod alerts allocation averaged $1550/month with 71% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -88,8 +88,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: quota-enforcer alerts",
-      "text": "Exploratory RFC note for quota-enforcer (#arch-rfcs): hypothetical alerts threshold of 84 and runner window of 867s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 004: policy-sync alerts",
+      "text": "Exploratory RFC #4 for policy-sync (#arch-rfcs): hypothetical alerts threshold of 84 and runner window of 867s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
       "metadata": {
@@ -97,51 +97,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q026",
+      "layer": "org",
+      "project": null,
       "owner": null,
       "kind": "fact",
-      "title": "Slack #incident-retro thread on webhook-replay runner",
-      "text": "[#incident-retro / Sprint 19] Quick check on webhook-replay runner and pipeline: draft staging test used 18 units with 896ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4453 review note (sandbox-seeder)",
-      "text": "PR #4453 (sandbox-seeder): reviewer noted pipeline calibration for sandbox-seeder sandbox can stay at 31 during staging dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 008 (metrics-fanout)",
-      "text": "Weekly ops memo covering metrics-fanout pool: estimated non-prod smoke allocation averaged $2300/month with 57% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync smoke",
-      "text": "Exploratory RFC note for invoice-sync (#release-ops): hypothetical smoke threshold of 70 and alerts window of 332s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 005 (metrics-fanout pipeline)",
+      "text": "Org compliance bulletin #5 for metrics-fanout: non-prod runner and pipeline review checklist scheduled for cycle 19 with 18 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -153,8 +114,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on session-broker alerts",
-      "text": "[#finops-review / Sprint 24] Quick check on session-broker alerts and runner: draft staging test used 83 units with 361ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 006 \u2014 canary-watcher pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher pipeline and pool: draft staging test used 31 units with 245ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -166,8 +127,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4638 review note (quota-enforcer)",
-      "text": "PR #4638 (quota-enforcer): reviewer noted runner calibration for quota-enforcer sandbox can stay at 17 during pipeline dry-run; unrelated to production control plane.",
+      "title": "PR #8690 review (canary-watcher staging)",
+      "text": "PR #8690 (canary-watcher): reviewer noted staging calibration for canary-watcher sandbox can stay at 44 during smoke dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -179,8 +140,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 26 retro \u2014 ledger-archiver staging",
-      "text": "Sprint 26 retrospective item for ledger-archiver: team discussed staging observability and pipeline alert noise (30 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 cache-warmer alerts (#008)",
+      "text": "Sprint 22 retrospective item #8 for cache-warmer: team discussed alerts observability and pool alert noise (57 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -192,8 +153,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 013 (session-broker)",
-      "text": "Weekly ops memo covering session-broker staging: estimated non-prod pool allocation averaged $3050/month with 43% burst headroom.",
+      "title": "FinOps & Ops digest 009 (alert-relay smoke)",
+      "text": "Weekly ops memo #9 covering alert-relay smoke: estimated non-prod runner allocation averaged $2450/month with 70% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -205,8 +166,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync pool",
-      "text": "Exploratory RFC note for invoice-sync (#deal-desk): hypothetical pool threshold of 56 and smoke window of 477s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 010: partner-catalog alerts",
+      "text": "Exploratory RFC #10 for partner-catalog (#finops-review): hypothetical alerts threshold of 83 and pipeline window of 361s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
       "metadata": {
@@ -214,64 +175,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q026",
+      "layer": "org",
+      "project": null,
       "owner": null,
       "kind": "fact",
-      "title": "Slack #security-ops thread on tax-estimator smoke",
-      "text": "[#security-ops / Sprint 29] Quick check on tax-estimator smoke and alerts: draft staging test used 69 units with 506ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4823 review note (quota-enforcer)",
-      "text": "PR #4823 (quota-enforcer): reviewer noted alerts calibration for quota-enforcer sandbox can stay at 82 during runner dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 31 retro \u2014 webhook-replay pipeline",
-      "text": "Sprint 31 retrospective item for webhook-replay: team discussed pipeline observability and runner alert noise (95 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 018 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer pipeline: estimated non-prod staging allocation averaged $3800/month with 29% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver staging",
-      "text": "Exploratory RFC note for ledger-archiver (#qa-triage): hypothetical staging threshold of 42 and pool window of 622s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 011 (canary-watcher staging)",
+      "text": "Org compliance bulletin #11 for canary-watcher: non-prod runner and staging review checklist scheduled for cycle 25 with 17 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -283,8 +192,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on tax-estimator pool",
-      "text": "[#arch-rfcs / Sprint 16] Quick check on tax-estimator pool and smoke: draft staging test used 55 units with 651ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 012 \u2014 billing-reconciler pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler pipeline and smoke: draft staging test used 30 units with 419ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -296,8 +205,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #5008 review note (invoice-sync)",
-      "text": "PR #5008 (invoice-sync): reviewer noted smoke calibration for invoice-sync sandbox can stay at 68 during alerts dry-run; unrelated to production control plane.",
+      "title": "PR #8912 review (policy-sync staging)",
+      "text": "PR #8912 (policy-sync): reviewer noted staging calibration for policy-sync sandbox can stay at 43 during alerts dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -309,8 +218,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 18 retro \u2014 session-broker runner",
-      "text": "Sprint 18 retrospective item for session-broker: team discussed runner observability and alerts alert noise (81 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 28 retro \u2014 alert-relay runner (#014)",
+      "text": "Sprint 28 retrospective item #14 for alert-relay: team discussed runner observability and pool alert noise (56 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -322,8 +231,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 023 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder runner: estimated non-prod pipeline allocation averaged $4550/month with 94% burst headroom.",
+      "title": "FinOps & Ops digest 015 (tax-estimator smoke)",
+      "text": "Weekly ops memo #15 covering tax-estimator smoke: estimated non-prod pipeline allocation averaged $3350/month with 69% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -335,8 +244,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync pipeline",
-      "text": "Exploratory RFC note for invoice-sync (#eng-platform): hypothetical pipeline threshold of 28 and staging window of 767s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 016: canary-watcher alerts",
+      "text": "Exploratory RFC #16 for canary-watcher (#eng-platform): hypothetical alerts threshold of 82 and staging window of 535s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
       "metadata": {
@@ -344,38 +253,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q026",
+      "layer": "org",
+      "project": null,
       "owner": null,
-      "kind": "decision",
-      "title": "PR #5193 review note (invoice-sync)",
-      "text": "PR #5193 (invoice-sync): reviewer noted pool calibration for invoice-sync sandbox can stay at 54 during smoke dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 23 retro \u2014 session-broker alerts",
-      "text": "Sprint 23 retrospective item for session-broker: team discussed alerts observability and smoke alert noise (67 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog runner",
-      "text": "Exploratory RFC note for partner-catalog (#incident-retro): hypothetical runner threshold of 93 and pipeline window of 912s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 017 (token-minter pool)",
+      "text": "Org compliance bulletin #17 for token-minter: non-prod runner and pool review checklist scheduled for cycle 31 with 95 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -387,8 +270,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on sandbox-seeder pipeline",
-      "text": "[#deal-desk / Sprint 26] Quick check on sandbox-seeder pipeline and staging: draft staging test used 27 units with 261ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 018 \u2014 batch-compactor pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor pipeline and alerts: draft staging test used 29 units with 593ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -400,8 +283,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #5378 review note (canary-watcher)",
-      "text": "PR #5378 (canary-watcher): reviewer noted staging calibration for canary-watcher sandbox can stay at 40 during pool dry-run; unrelated to production control plane.",
+      "title": "PR #1334 review (invoice-sync staging)",
+      "text": "PR #1334 (invoice-sync): reviewer noted staging calibration for invoice-sync sandbox can stay at 42 during runner dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -413,23 +296,10 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 28 retro \u2014 sandbox-seeder smoke",
-      "text": "Sprint 28 retrospective item for sandbox-seeder: team discussed smoke observability and pool alert noise (53 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 metrics-fanout pipeline (#020)",
+      "text": "Sprint 34 retrospective item #20 for metrics-fanout: team discussed pipeline observability and pool alert noise (55 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 033 (invoice-sync)",
-      "text": "Weekly ops memo covering invoice-sync smoke: estimated non-prod alerts allocation averaged $6050/month with 66% burst headroom.",
-      "author": "release_eng",
-      "trust": "agent_note",
       "metadata": {
         "task_haystack": true
       }
@@ -439,8 +309,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: webhook-replay alerts",
-      "text": "Exploratory RFC note for webhook-replay (#finops-review): hypothetical alerts threshold of 79 and runner window of 377s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 022: fx-quoter alerts",
+      "text": "Exploratory RFC #22 for fx-quoter (#deal-desk): hypothetical alerts threshold of 81 and pool window of 709s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
       "metadata": {
@@ -448,64 +318,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q026",
+      "layer": "org",
+      "project": null,
       "owner": null,
       "kind": "fact",
-      "title": "Slack #qa-triage thread on quota-enforcer runner",
-      "text": "[#qa-triage / Sprint 31] Quick check on quota-enforcer runner and pipeline: draft staging test used 92 units with 406ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #5563 review note (webhook-replay)",
-      "text": "PR #5563 (webhook-replay): reviewer noted pipeline calibration for webhook-replay sandbox can stay at 26 during staging dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 15 retro \u2014 quota-enforcer pool",
-      "text": "Sprint 15 retrospective item for quota-enforcer: team discussed pool observability and staging alert noise (39 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 038 (invoice-sync)",
-      "text": "Weekly ops memo covering invoice-sync pool: estimated non-prod smoke allocation averaged $1250/month with 52% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout smoke",
-      "text": "Exploratory RFC note for metrics-fanout (#security-ops): hypothetical smoke threshold of 65 and alerts window of 522s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 023 (invoice-sync smoke)",
+      "text": "Org compliance bulletin #23 for invoice-sync: non-prod runner and smoke review checklist scheduled for cycle 37 with 94 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -517,8 +335,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #eng-platform thread on canary-watcher alerts",
-      "text": "[#eng-platform / Sprint 18] Quick check on canary-watcher alerts and runner: draft staging test used 78 units with 551ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 024 \u2014 partner-catalog pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog pipeline and runner: draft staging test used 28 units with 767ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -530,8 +348,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #5748 review note (metrics-fanout)",
-      "text": "PR #5748 (metrics-fanout): reviewer noted runner calibration for metrics-fanout sandbox can stay at 91 during pipeline dry-run; unrelated to production control plane.",
+      "title": "PR #1556 review (session-broker staging)",
+      "text": "PR #1556 (session-broker): reviewer noted staging calibration for session-broker sandbox can stay at 41 during pipeline dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -543,8 +361,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 20 retro \u2014 quota-enforcer staging",
-      "text": "Sprint 20 retrospective item for quota-enforcer: team discussed staging observability and pipeline alert noise (25 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 canary-watcher staging (#026)",
+      "text": "Sprint 16 retrospective item #26 for canary-watcher: team discussed staging observability and pool alert noise (54 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -556,8 +374,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 043 (invoice-sync)",
-      "text": "Weekly ops memo covering invoice-sync staging: estimated non-prod pool allocation averaged $2000/month with 38% burst headroom.",
+      "title": "FinOps & Ops digest 027 (fraud-scorer smoke)",
+      "text": "Weekly ops memo #27 covering fraud-scorer smoke: estimated non-prod pool allocation averaged $5150/month with 67% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -565,77 +383,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: session-broker pool",
-      "text": "Exploratory RFC note for session-broker (#arch-rfcs): hypothetical pool threshold of 51 and smoke window of 667s proposed for archival worker only; not adopted for live traffic.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
+      "layer": "org",
+      "project": null,
       "owner": null,
       "kind": "fact",
-      "title": "Slack #incident-retro thread on canary-watcher smoke",
-      "text": "[#incident-retro / Sprint 23] Quick check on canary-watcher smoke and alerts: draft staging test used 64 units with 696ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #5933 review note (metrics-fanout)",
-      "text": "PR #5933 (metrics-fanout): reviewer noted alerts calibration for metrics-fanout sandbox can stay at 77 during runner dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 25 retro \u2014 sandbox-seeder pipeline",
-      "text": "Sprint 25 retrospective item for sandbox-seeder: team discussed pipeline observability and runner alert noise (90 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 048 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog pipeline: estimated non-prod staging allocation averaged $2750/month with 24% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q026",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: sandbox-seeder staging",
-      "text": "Exploratory RFC note for sandbox-seeder (#release-ops): hypothetical staging threshold of 37 and pool window of 812s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 029 (partner-catalog alerts)",
+      "text": "Org compliance bulletin #29 for partner-catalog: non-prod runner and alerts review checklist scheduled for cycle 19 with 93 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -647,8 +400,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on ledger-archiver pool",
-      "text": "[#finops-review / Sprint 28] Quick check on ledger-archiver pool and smoke: draft staging test used 50 units with 841ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 030 \u2014 canary-watcher pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher pipeline and pipeline: draft staging test used 27 units with 261ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -660,8 +413,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #1318 review note (partner-catalog)",
-      "text": "PR #1318 (partner-catalog): reviewer noted smoke calibration for partner-catalog sandbox can stay at 63 during alerts dry-run; unrelated to production control plane.",
+      "title": "PR #1778 review (token-minter staging)",
+      "text": "PR #1778 (token-minter): reviewer noted staging calibration for token-minter sandbox can stay at 40 during staging dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -673,8 +426,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 30 retro \u2014 payout-queue runner",
-      "text": "Sprint 30 retrospective item for payout-queue: team discussed runner observability and alerts alert noise (76 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 export-daemon pool (#032)",
+      "text": "Sprint 22 retrospective item #32 for export-daemon: team discussed pool observability and pool alert noise (53 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -686,8 +439,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 053 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog runner: estimated non-prod pipeline allocation averaged $3500/month with 89% burst headroom.",
+      "title": "FinOps & Ops digest 033 (policy-sync smoke)",
+      "text": "Weekly ops memo #33 covering policy-sync smoke: estimated non-prod smoke allocation averaged $6050/month with 66% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -699,9 +452,22 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter pipeline",
-      "text": "Exploratory RFC note for audit-exporter (#deal-desk): hypothetical pipeline threshold of 23 and staging window of 277s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 034: sandbox-seeder alerts",
+      "text": "Exploratory RFC #34 for sandbox-seeder (#finops-review): hypothetical alerts threshold of 79 and alerts window of 377s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 035 (sandbox-seeder runner)",
+      "text": "Org compliance bulletin #35 for sandbox-seeder: non-prod runner and runner review checklist scheduled for cycle 25 with 92 sample audits; no production change.",
+      "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -712,9 +478,9 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #security-ops thread on canary-watcher staging",
-      "text": "[#security-ops / Sprint 15] Quick check on canary-watcher staging and pool: draft staging test used 36 units with 306ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
+      "title": "Arch note 036 \u2014 token-minter pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on token-minter pipeline and staging: draft staging test used 26 units with 435ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -725,9 +491,9 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #1503 review note (sandbox-seeder)",
-      "text": "PR #1503 (sandbox-seeder): reviewer noted pool calibration for sandbox-seeder sandbox can stay at 49 during smoke dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
+      "title": "PR #2000 review (export-daemon staging)",
+      "text": "PR #2000 (export-daemon): reviewer noted staging calibration for export-daemon sandbox can stay at 39 during pool dry-run; unrelated to production control plane.",
+      "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -738,9 +504,9 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 17 retro \u2014 audit-exporter alerts",
-      "text": "Sprint 17 retrospective item for audit-exporter: team discussed alerts observability and smoke alert noise (62 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
+      "title": "Sprint 28 retro \u2014 webhook-replay smoke (#038)",
+      "text": "Sprint 28 retrospective item #38 for webhook-replay: team discussed smoke observability and pool alert noise (52 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -751,9 +517,9 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 058 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog alerts: estimated non-prod runner allocation averaged $4250/month with 75% burst headroom.",
-      "author": "qa_lead",
+      "title": "FinOps & Ops digest 039 (session-broker smoke)",
+      "text": "Weekly ops memo #39 covering session-broker smoke: estimated non-prod alerts allocation averaged $6950/month with 65% burst headroom.",
+      "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -764,8 +530,21 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: sandbox-seeder runner",
-      "text": "Exploratory RFC note for sandbox-seeder (#qa-triage): hypothetical runner threshold of 88 and pipeline window of 422s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 040: quota-enforcer alerts",
+      "text": "Exploratory RFC #40 for quota-enforcer (#eng-platform): hypothetical alerts threshold of 78 and runner window of 551s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 041 (fraud-scorer pipeline)",
+      "text": "Org compliance bulletin #41 for fraud-scorer: non-prod runner and pipeline review checklist scheduled for cycle 31 with 91 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -777,8 +556,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on webhook-replay pipeline",
-      "text": "[#arch-rfcs / Sprint 20] Quick check on webhook-replay pipeline and staging: draft staging test used 22 units with 451ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 042 \u2014 cache-warmer pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer pipeline and pool: draft staging test used 25 units with 609ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -790,8 +569,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "decision",
-      "title": "PR #1688 review note (session-broker)",
-      "text": "PR #1688 (session-broker): reviewer noted staging calibration for session-broker sandbox can stay at 35 during pool dry-run; unrelated to production control plane.",
+      "title": "PR #2222 review (partner-catalog staging)",
+      "text": "PR #2222 (partner-catalog): reviewer noted staging calibration for partner-catalog sandbox can stay at 38 during smoke dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -803,8 +582,8 @@
       "project": "qa_q026",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 22 retro \u2014 invoice-sync smoke",
-      "text": "Sprint 22 retrospective item for invoice-sync: team discussed smoke observability and pool alert noise (48 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 session-broker alerts (#044)",
+      "text": "Sprint 34 retrospective item #44 for session-broker: team discussed alerts observability and pool alert noise (51 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -816,8 +595,1789 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 063 (session-broker)",
-      "text": "Weekly ops memo covering session-broker smoke: estimated non-prod alerts allocation averaged $5000/month with 61% burst headroom.",
+      "title": "FinOps & Ops digest 045 (audit-exporter smoke)",
+      "text": "Weekly ops memo #45 covering audit-exporter smoke: estimated non-prod runner allocation averaged $7850/month with 64% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 046: fraud-scorer alerts",
+      "text": "Exploratory RFC #46 for fraud-scorer (#deal-desk): hypothetical alerts threshold of 77 and pipeline window of 725s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 047 (alert-relay staging)",
+      "text": "Org compliance bulletin #47 for alert-relay: non-prod runner and staging review checklist scheduled for cycle 37 with 90 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 048 \u2014 invoice-sync pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync pipeline and smoke: draft staging test used 24 units with 783ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2444 review (payout-queue staging)",
+      "text": "PR #2444 (payout-queue): reviewer noted staging calibration for payout-queue sandbox can stay at 37 during alerts dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher runner (#050)",
+      "text": "Sprint 16 retrospective item #50 for canary-watcher: team discussed runner observability and pool alert noise (50 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 051 (fraud-scorer smoke)",
+      "text": "Weekly ops memo #51 covering fraud-scorer smoke: estimated non-prod pipeline allocation averaged $1700/month with 63% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 052: ledger-archiver alerts",
+      "text": "Exploratory RFC #52 for ledger-archiver (#arch-rfcs): hypothetical alerts threshold of 76 and staging window of 899s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 053 (metrics-fanout pool)",
+      "text": "Org compliance bulletin #53 for metrics-fanout: non-prod runner and pool review checklist scheduled for cycle 19 with 89 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 054 \u2014 quota-enforcer pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on quota-enforcer pipeline and alerts: draft staging test used 23 units with 277ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2666 review (fx-quoter staging)",
+      "text": "PR #2666 (fx-quoter): reviewer noted staging calibration for fx-quoter sandbox can stay at 36 during runner dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fraud-scorer pipeline (#056)",
+      "text": "Sprint 22 retrospective item #56 for fraud-scorer: team discussed pipeline observability and pool alert noise (49 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 057 (webhook-replay smoke)",
+      "text": "Weekly ops memo #57 covering webhook-replay smoke: estimated non-prod staging allocation averaged $2600/month with 62% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 058: session-broker alerts",
+      "text": "Exploratory RFC #58 for session-broker (#finops-review): hypothetical alerts threshold of 75 and pool window of 393s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 059 (payout-queue smoke)",
+      "text": "Org compliance bulletin #59 for payout-queue: non-prod runner and smoke review checklist scheduled for cycle 25 with 88 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 060 \u2014 token-minter pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on token-minter pipeline and runner: draft staging test used 22 units with 451ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2888 review (ledger-mirror staging)",
+      "text": "PR #2888 (ledger-mirror): reviewer noted staging calibration for ledger-mirror sandbox can stay at 35 during pipeline dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor staging (#062)",
+      "text": "Sprint 28 retrospective item #62 for batch-compactor: team discussed staging observability and pool alert noise (48 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 063 (session-broker smoke)",
+      "text": "Weekly ops memo #63 covering session-broker smoke: estimated non-prod pool allocation averaged $3500/month with 61% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 064: payout-queue alerts",
+      "text": "Exploratory RFC #64 for payout-queue (#eng-platform): hypothetical alerts threshold of 74 and smoke window of 567s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 065 (event-router alerts)",
+      "text": "Org compliance bulletin #65 for event-router: non-prod runner and alerts review checklist scheduled for cycle 31 with 87 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3110 review (metrics-fanout staging)",
+      "text": "PR #3110 (metrics-fanout): reviewer noted staging calibration for metrics-fanout sandbox can stay at 34 during staging dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder pool (#068)",
+      "text": "Sprint 34 retrospective item #68 for sandbox-seeder: team discussed pool observability and pool alert noise (47 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 069 (canary-watcher smoke)",
+      "text": "Weekly ops memo #69 covering canary-watcher smoke: estimated non-prod smoke allocation averaged $4400/month with 60% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 070: export-daemon alerts",
+      "text": "Exploratory RFC #70 for export-daemon (#deal-desk): hypothetical alerts threshold of 73 and alerts window of 741s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 071 (alert-relay runner)",
+      "text": "Org compliance bulletin #71 for alert-relay: non-prod runner and runner review checklist scheduled for cycle 37 with 86 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 072 \u2014 invoice-sync pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync pipeline and staging: draft staging test used 20 units with 799ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3332 review (payout-queue staging)",
+      "text": "PR #3332 (payout-queue): reviewer noted staging calibration for payout-queue sandbox can stay at 33 during pool dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 billing-reconciler smoke (#074)",
+      "text": "Sprint 16 retrospective item #74 for billing-reconciler: team discussed smoke observability and pool alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 075 (fraud-scorer smoke)",
+      "text": "Weekly ops memo #75 covering fraud-scorer smoke: estimated non-prod alerts allocation averaged $5300/month with 59% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 076: batch-compactor alerts",
+      "text": "Exploratory RFC #76 for batch-compactor (#arch-rfcs): hypothetical alerts threshold of 72 and runner window of 915s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 077 (ledger-archiver pipeline)",
+      "text": "Org compliance bulletin #77 for ledger-archiver: non-prod runner and pipeline review checklist scheduled for cycle 19 with 85 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 078 \u2014 audit-exporter pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on audit-exporter pipeline and pool: draft staging test used 19 units with 293ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3554 review (canary-watcher staging)",
+      "text": "PR #3554 (canary-watcher): reviewer noted staging calibration for canary-watcher sandbox can stay at 32 during smoke dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 081 (ledger-archiver smoke)",
+      "text": "Weekly ops memo #81 covering ledger-archiver smoke: estimated non-prod runner allocation averaged $6200/month with 58% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 082: webhook-replay alerts",
+      "text": "Exploratory RFC #82 for webhook-replay (#finops-review): hypothetical alerts threshold of 71 and pipeline window of 409s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 083 (audit-exporter staging)",
+      "text": "Org compliance bulletin #83 for audit-exporter: non-prod runner and staging review checklist scheduled for cycle 25 with 84 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 084 \u2014 billing-reconciler pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler pipeline and smoke: draft staging test used 18 units with 467ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3776 review (alert-relay staging)",
+      "text": "PR #3776 (alert-relay): reviewer noted staging calibration for alert-relay sandbox can stay at 31 during alerts dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 invoice-sync runner (#086)",
+      "text": "Sprint 28 retrospective item #86 for invoice-sync: team discussed runner observability and pool alert noise (44 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 087 (session-broker smoke)",
+      "text": "Weekly ops memo #87 covering session-broker smoke: estimated non-prod pipeline allocation averaged $7100/month with 57% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 088: quota-enforcer alerts",
+      "text": "Exploratory RFC #88 for quota-enforcer (#eng-platform): hypothetical alerts threshold of 70 and staging window of 583s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 089 (ledger-mirror pool)",
+      "text": "Org compliance bulletin #89 for ledger-mirror: non-prod runner and pool review checklist scheduled for cycle 31 with 83 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 090 \u2014 alert-relay pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on alert-relay pipeline and alerts: draft staging test used 17 units with 641ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3998 review (batch-compactor staging)",
+      "text": "PR #3998 (batch-compactor): reviewer noted staging calibration for batch-compactor sandbox can stay at 30 during runner dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 audit-exporter pipeline (#092)",
+      "text": "Sprint 34 retrospective item #92 for audit-exporter: team discussed pipeline observability and pool alert noise (43 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 093 (payout-queue smoke)",
+      "text": "Weekly ops memo #93 covering payout-queue smoke: estimated non-prod staging allocation averaged $8000/month with 56% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 094: report-spooler alerts",
+      "text": "Exploratory RFC #94 for report-spooler (#deal-desk): hypothetical alerts threshold of 69 and pool window of 757s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 095 (alert-relay smoke)",
+      "text": "Org compliance bulletin #95 for alert-relay: non-prod runner and smoke review checklist scheduled for cycle 37 with 82 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 096 \u2014 ledger-archiver pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver pipeline and runner: draft staging test used 95 units with 815ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4220 review (session-broker staging)",
+      "text": "PR #4220 (session-broker): reviewer noted staging calibration for session-broker sandbox can stay at 29 during pipeline dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 event-router staging (#098)",
+      "text": "Sprint 16 retrospective item #98 for event-router: team discussed staging observability and pool alert noise (42 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 099 (export-daemon smoke)",
+      "text": "Weekly ops memo #99 covering export-daemon smoke: estimated non-prod pool allocation averaged $1850/month with 55% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 100: invoice-sync alerts",
+      "text": "Exploratory RFC #100 for invoice-sync (#arch-rfcs): hypothetical alerts threshold of 68 and smoke window of 251s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 101 (tax-estimator alerts)",
+      "text": "Org compliance bulletin #101 for tax-estimator: non-prod runner and alerts review checklist scheduled for cycle 19 with 81 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 102 \u2014 payout-queue pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue pipeline and pipeline: draft staging test used 94 units with 309ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4442 review (token-minter staging)",
+      "text": "PR #4442 (token-minter): reviewer noted staging calibration for token-minter sandbox can stay at 28 during staging dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fx-quoter pool (#104)",
+      "text": "Sprint 22 retrospective item #104 for fx-quoter: team discussed pool observability and pool alert noise (41 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 105 (policy-sync smoke)",
+      "text": "Weekly ops memo #105 covering policy-sync smoke: estimated non-prod smoke allocation averaged $2750/month with 54% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 106: webhook-replay alerts",
+      "text": "Exploratory RFC #106 for webhook-replay (#finops-review): hypothetical alerts threshold of 67 and alerts window of 425s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 108 \u2014 event-router pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on event-router pipeline and staging: draft staging test used 93 units with 483ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4664 review (alert-relay staging)",
+      "text": "PR #4664 (alert-relay): reviewer noted staging calibration for alert-relay sandbox can stay at 27 during pool dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay smoke (#110)",
+      "text": "Sprint 28 retrospective item #110 for alert-relay: team discussed smoke observability and pool alert noise (40 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 111 (session-broker smoke)",
+      "text": "Weekly ops memo #111 covering session-broker smoke: estimated non-prod alerts allocation averaged $3650/month with 53% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 112: payout-queue alerts",
+      "text": "Exploratory RFC #112 for payout-queue (#eng-platform): hypothetical alerts threshold of 66 and runner window of 599s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 113 (event-router pipeline)",
+      "text": "Org compliance bulletin #113 for event-router: non-prod runner and pipeline review checklist scheduled for cycle 31 with 79 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 114 \u2014 cache-warmer pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer pipeline and pool: draft staging test used 92 units with 657ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4886 review (invoice-sync staging)",
+      "text": "PR #4886 (invoice-sync): reviewer noted staging calibration for invoice-sync sandbox can stay at 26 during smoke dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 session-broker alerts (#116)",
+      "text": "Sprint 34 retrospective item #116 for session-broker: team discussed alerts observability and pool alert noise (39 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 117 (event-router smoke)",
+      "text": "Weekly ops memo #117 covering event-router smoke: estimated non-prod runner allocation averaged $4550/month with 52% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 118: report-spooler alerts",
+      "text": "Exploratory RFC #118 for report-spooler (#deal-desk): hypothetical alerts threshold of 65 and pipeline window of 773s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 119 (export-daemon staging)",
+      "text": "Org compliance bulletin #119 for export-daemon: non-prod runner and staging review checklist scheduled for cycle 37 with 78 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 120 \u2014 metrics-fanout pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on metrics-fanout pipeline and smoke: draft staging test used 91 units with 831ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5108 review (quota-enforcer staging)",
+      "text": "PR #5108 (quota-enforcer): reviewer noted staging calibration for quota-enforcer sandbox can stay at 25 during alerts dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 payout-queue runner (#122)",
+      "text": "Sprint 16 retrospective item #122 for payout-queue: team discussed runner observability and pool alert noise (38 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 123 (ledger-mirror smoke)",
+      "text": "Weekly ops memo #123 covering ledger-mirror smoke: estimated non-prod pipeline allocation averaged $5450/month with 51% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 124: policy-sync alerts",
+      "text": "Exploratory RFC #124 for policy-sync (#arch-rfcs): hypothetical alerts threshold of 64 and staging window of 267s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 125 (session-broker pool)",
+      "text": "Org compliance bulletin #125 for session-broker: non-prod runner and pool review checklist scheduled for cycle 19 with 77 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 126 \u2014 sandbox-seeder pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder pipeline and alerts: draft staging test used 90 units with 325ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5330 review (fx-quoter staging)",
+      "text": "PR #5330 (fx-quoter): reviewer noted staging calibration for fx-quoter sandbox can stay at 24 during runner dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fraud-scorer pipeline (#128)",
+      "text": "Sprint 22 retrospective item #128 for fraud-scorer: team discussed pipeline observability and pool alert noise (37 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 129 (ledger-archiver smoke)",
+      "text": "Weekly ops memo #129 covering ledger-archiver smoke: estimated non-prod staging allocation averaged $6350/month with 50% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 130: tax-estimator alerts",
+      "text": "Exploratory RFC #130 for tax-estimator (#finops-review): hypothetical alerts threshold of 63 and pool window of 441s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 131 (billing-reconciler smoke)",
+      "text": "Org compliance bulletin #131 for billing-reconciler: non-prod runner and smoke review checklist scheduled for cycle 25 with 76 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 132 \u2014 report-spooler pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler pipeline and runner: draft staging test used 89 units with 499ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5552 review (export-daemon staging)",
+      "text": "PR #5552 (export-daemon): reviewer noted staging calibration for export-daemon sandbox can stay at 23 during pipeline dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor staging (#134)",
+      "text": "Sprint 28 retrospective item #134 for batch-compactor: team discussed staging observability and pool alert noise (36 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 135 (metrics-fanout smoke)",
+      "text": "Weekly ops memo #135 covering metrics-fanout smoke: estimated non-prod pool allocation averaged $7250/month with 49% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 136: billing-reconciler alerts",
+      "text": "Exploratory RFC #136 for billing-reconciler (#eng-platform): hypothetical alerts threshold of 62 and smoke window of 615s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 137 (fx-quoter alerts)",
+      "text": "Org compliance bulletin #137 for fx-quoter: non-prod runner and alerts review checklist scheduled for cycle 31 with 75 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 138 \u2014 policy-sync pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync pipeline and pipeline: draft staging test used 88 units with 673ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5774 review (metrics-fanout staging)",
+      "text": "PR #5774 (metrics-fanout): reviewer noted staging calibration for metrics-fanout sandbox can stay at 22 during staging dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder pool (#140)",
+      "text": "Sprint 34 retrospective item #140 for sandbox-seeder: team discussed pool observability and pool alert noise (35 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 141 (billing-reconciler smoke)",
+      "text": "Weekly ops memo #141 covering billing-reconciler smoke: estimated non-prod smoke allocation averaged $1100/month with 48% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 142: fx-quoter alerts",
+      "text": "Exploratory RFC #142 for fx-quoter (#deal-desk): hypothetical alerts threshold of 61 and alerts window of 789s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 143 (export-daemon runner)",
+      "text": "Org compliance bulletin #143 for export-daemon: non-prod runner and runner review checklist scheduled for cycle 37 with 74 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 144 \u2014 invoice-sync pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync pipeline and staging: draft staging test used 87 units with 847ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher smoke (#146)",
+      "text": "Sprint 16 retrospective item #146 for canary-watcher: team discussed smoke observability and pool alert noise (34 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 147 (fx-quoter smoke)",
+      "text": "Weekly ops memo #147 covering fx-quoter smoke: estimated non-prod alerts allocation averaged $2000/month with 47% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 148: batch-compactor alerts",
+      "text": "Exploratory RFC #148 for batch-compactor (#arch-rfcs): hypothetical alerts threshold of 60 and runner window of 283s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 149 (tax-estimator pipeline)",
+      "text": "Org compliance bulletin #149 for tax-estimator: non-prod runner and pipeline review checklist scheduled for cycle 19 with 73 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 150 \u2014 audit-exporter pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on audit-exporter pipeline and pool: draft staging test used 86 units with 341ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6218 review (report-spooler staging)",
+      "text": "PR #6218 (report-spooler): reviewer noted staging calibration for report-spooler sandbox can stay at 20 during smoke dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync alerts (#152)",
+      "text": "Sprint 22 retrospective item #152 for policy-sync: team discussed alerts observability and pool alert noise (33 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 153 (policy-sync smoke)",
+      "text": "Weekly ops memo #153 covering policy-sync smoke: estimated non-prod runner allocation averaged $2900/month with 46% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 154: metrics-fanout alerts",
+      "text": "Exploratory RFC #154 for metrics-fanout (#finops-review): hypothetical alerts threshold of 59 and pipeline window of 457s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 155 (canary-watcher staging)",
+      "text": "Org compliance bulletin #155 for canary-watcher: non-prod runner and staging review checklist scheduled for cycle 25 with 72 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 156 \u2014 report-spooler pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler pipeline and smoke: draft staging test used 85 units with 515ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6440 review (cache-warmer staging)",
+      "text": "PR #6440 (cache-warmer): reviewer noted staging calibration for cache-warmer sandbox can stay at 19 during alerts dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 invoice-sync runner (#158)",
+      "text": "Sprint 28 retrospective item #158 for invoice-sync: team discussed runner observability and pool alert noise (32 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 159 (metrics-fanout smoke)",
+      "text": "Weekly ops memo #159 covering metrics-fanout smoke: estimated non-prod pipeline allocation averaged $3800/month with 45% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 160: quota-enforcer alerts",
+      "text": "Exploratory RFC #160 for quota-enforcer (#eng-platform): hypothetical alerts threshold of 58 and staging window of 631s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 161 (token-minter pool)",
+      "text": "Org compliance bulletin #161 for token-minter: non-prod runner and pool review checklist scheduled for cycle 31 with 71 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 162 \u2014 policy-sync pipeline",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync pipeline and alerts: draft staging test used 84 units with 689ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6662 review (metrics-fanout staging)",
+      "text": "PR #6662 (metrics-fanout): reviewer noted staging calibration for metrics-fanout sandbox can stay at 18 during runner dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder pipeline (#164)",
+      "text": "Sprint 34 retrospective item #164 for sandbox-seeder: team discussed pipeline observability and pool alert noise (31 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 165 (audit-exporter smoke)",
+      "text": "Weekly ops memo #165 covering audit-exporter smoke: estimated non-prod staging allocation averaged $4700/month with 44% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 166: fraud-scorer alerts",
+      "text": "Exploratory RFC #166 for fraud-scorer (#deal-desk): hypothetical alerts threshold of 57 and pool window of 805s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 167 (alert-relay smoke)",
+      "text": "Org compliance bulletin #167 for alert-relay: non-prod runner and smoke review checklist scheduled for cycle 37 with 70 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 168 \u2014 partner-catalog pipeline",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog pipeline and runner: draft staging test used 83 units with 863ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6884 review (payout-queue staging)",
+      "text": "PR #6884 (payout-queue): reviewer noted staging calibration for payout-queue sandbox can stay at 17 during pipeline dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher staging (#170)",
+      "text": "Sprint 16 retrospective item #170 for canary-watcher: team discussed staging observability and pool alert noise (30 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 171 (fx-quoter smoke)",
+      "text": "Weekly ops memo #171 covering fx-quoter smoke: estimated non-prod pool allocation averaged $5600/month with 43% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 172: alert-relay alerts",
+      "text": "Exploratory RFC #172 for alert-relay (#arch-rfcs): hypothetical alerts threshold of 56 and smoke window of 299s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 173 (metrics-fanout alerts)",
+      "text": "Org compliance bulletin #173 for metrics-fanout: non-prod runner and alerts review checklist scheduled for cycle 19 with 69 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 174 \u2014 sandbox-seeder pipeline",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder pipeline and pipeline: draft staging test used 82 units with 357ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7106 review (billing-reconciler staging)",
+      "text": "PR #7106 (billing-reconciler): reviewer noted staging calibration for billing-reconciler sandbox can stay at 95 during staging dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon pool (#176)",
+      "text": "Sprint 22 retrospective item #176 for export-daemon: team discussed pool observability and pool alert noise (29 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 177 (ledger-archiver smoke)",
+      "text": "Weekly ops memo #177 covering ledger-archiver smoke: estimated non-prod smoke allocation averaged $6500/month with 42% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 178: sandbox-seeder alerts",
+      "text": "Exploratory RFC #178 for sandbox-seeder (#finops-review): hypothetical alerts threshold of 55 and alerts window of 473s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 179 (audit-exporter runner)",
+      "text": "Org compliance bulletin #179 for audit-exporter: non-prod runner and runner review checklist scheduled for cycle 25 with 68 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 180 \u2014 fraud-scorer pipeline",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer pipeline and staging: draft staging test used 81 units with 531ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7328 review (fraud-scorer staging)",
+      "text": "PR #7328 (fraud-scorer): reviewer noted staging calibration for fraud-scorer sandbox can stay at 94 during pool dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay smoke (#182)",
+      "text": "Sprint 28 retrospective item #182 for webhook-replay: team discussed smoke observability and pool alert noise (28 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 183 (tax-estimator smoke)",
+      "text": "Weekly ops memo #183 covering tax-estimator smoke: estimated non-prod alerts allocation averaged $7400/month with 41% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 184: canary-watcher alerts",
+      "text": "Exploratory RFC #184 for canary-watcher (#eng-platform): hypothetical alerts threshold of 54 and runner window of 647s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 185 (token-minter pipeline)",
+      "text": "Org compliance bulletin #185 for token-minter: non-prod runner and pipeline review checklist scheduled for cycle 31 with 67 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q026",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7550 review (batch-compactor staging)",
+      "text": "PR #7550 (batch-compactor): reviewer noted staging calibration for batch-compactor sandbox can stay at 93 during smoke dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -4213,10 +5773,10 @@
         {
           "path": "ci/pipeline.yaml",
           "content": "runner: linux-arm64\ndb_pool_max: 80\nsmoke_timeout_sec: 91\nquarantine_registry: release/quarantine.json\n",
-          "commit_msg": "bump db_pool_max to 80"
+          "commit_msg": "sync workspace config"
         }
       ],
-      "instruction": "Produce `deploy/staging_env_check.txt` containing `DB_POOL_MAX=<n>` and `ALERT_CHANNEL=<channel>` consistent with the current repository pipeline configuration and active alert routing.",
+      "instruction": "Produce `deploy/staging_env_check.txt` containing `DB_POOL_MAX=<n>` and `ALERT_CHANNEL=<channel>` following active team staging rules and repository state.",
       "scripted_reference_actions": [
         {
           "action": "tool",

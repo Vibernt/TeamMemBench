@@ -290,7 +290,7 @@ class QmdBackend(MemoryBackend):
                 text=c["text"],
                 valid_to=None,
                 score=round(score, 6),
-                metadata={"file": c["path"], "fusion": "bm25+fastembed_rrf"},
+                metadata={"note_id": f"{c['layer']}/{c['record_id'][:12]}", "fusion": "bm25+fastembed_rrf"},
             )
             for score, c in fused[: query.limit]
         )

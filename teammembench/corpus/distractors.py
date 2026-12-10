@@ -153,6 +153,18 @@ _HAYSTACK_COMPONENTS = (
     "audit-exporter",
     "payout-queue",
     "canary-watcher",
+    "billing-reconciler",
+    "event-router",
+    "token-minter",
+    "report-spooler",
+    "fx-quoter",
+    "fraud-scorer",
+    "ledger-mirror",
+    "export-daemon",
+    "cache-warmer",
+    "policy-sync",
+    "alert-relay",
+    "batch-compactor",
 )
 
 
@@ -172,23 +184,23 @@ def generate_task_noisy_haystack(
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     idx = 0
-    max_attempts = max(count * 6, 300)
+    max_attempts = max(count * 8, 2500)
 
     while len(out) < count and idx < max_attempts:
         idx += 1
         ch = _HAYSTACK_CHANNELS[idx % len(_HAYSTACK_CHANNELS)]
-        comp = _HAYSTACK_COMPONENTS[(idx * 5 + rng.randint(0, 3)) % len(_HAYSTACK_COMPONENTS)]
+        comp = _HAYSTACK_COMPONENTS[(idx * 5 + rng.randint(0, 5)) % len(_HAYSTACK_COMPONENTS)]
         t1 = terms[idx % len(terms)]
-        t2 = terms[(idx + 1) % len(terms)]
-        sprint = 14 + (idx % 18)
-        pr_num = 1200 + ((seed + idx * 37) % 4800)
+        t2 = terms[(idx + 1 + (idx // len(terms))) % len(terms)]
+        sprint = 14 + (idx % 24)
+        pr_num = 1200 + ((seed + idx * 37) % 7800)
         who = personas[idx % len(personas)]
         decoy_num = 17 + ((seed + idx * 13) % 79)
         decoy_ms = 240 + ((seed + idx * 29) % 680)
-        kind_pick = idx % 5
+        kind_pick = idx % 6
 
         if kind_pick == 0:
-            title = f"Slack {ch} thread on {comp} {t1}"
+            title = f"Arch note {idx:03d} — {comp} {t1}"
             text = (
                 f"[{ch} / Sprint {sprint}] Quick check on {comp} {t1} and {t2}: "
                 f"draft staging test used {decoy_num} units with {decoy_ms}ms jitter; "
@@ -197,7 +209,7 @@ def generate_task_noisy_haystack(
             layer = "repo"
             kind = "fact"
         elif kind_pick == 1:
-            title = f"PR #{pr_num} review note ({comp})"
+            title = f"PR #{pr_num} review ({comp} {t1})"
             text = (
                 f"PR #{pr_num} ({comp}): reviewer noted {t1} calibration for {comp} sandbox "
                 f"can stay at {decoy_num} during {t2} dry-run; unrelated to production control plane."
@@ -205,29 +217,37 @@ def generate_task_noisy_haystack(
             layer = "repo"
             kind = "decision"
         elif kind_pick == 2:
-            title = f"Sprint {sprint} retro — {comp} {t2}"
+            title = f"Sprint {sprint} retro — {comp} {t2} (#{idx:03d})"
             text = (
-                f"Sprint {sprint} retrospective item for {comp}: team discussed {t2} observability "
+                f"Sprint {sprint} retrospective item #{idx} for {comp}: team discussed {t2} observability "
                 f"and {t1} alert noise ({decoy_num} warnings/day); follow-up ticket deferred to next quarter."
             )
             layer = "repo"
             kind = "gotcha"
         elif kind_pick == 3:
-            title = f"FinOps & Ops digest {idx:03d} ({comp})"
+            title = f"FinOps & Ops digest {idx:03d} ({comp} {t1})"
             text = (
-                f"Weekly ops memo covering {comp} {t1}: estimated non-prod {t2} allocation "
-                f"averaged ${1100 + (idx % 37) * 150}/month with {decoy_num}% burst headroom."
+                f"Weekly ops memo #{idx} covering {comp} {t1}: estimated non-prod {t2} allocation "
+                f"averaged ${1100 + (idx % 47) * 150}/month with {decoy_num}% burst headroom."
             )
             layer = "org"
             kind = "procedure"
-        else:
-            title = f"Draft RFC scratchpad: {comp} {t1}"
+        elif kind_pick == 4:
+            title = f"Draft RFC {idx:03d}: {comp} {t1}"
             text = (
-                f"Exploratory RFC note for {comp} ({ch}): hypothetical {t1} threshold of {decoy_num} "
+                f"Exploratory RFC #{idx} for {comp} ({ch}): hypothetical {t1} threshold of {decoy_num} "
                 f"and {t2} window of {decoy_ms}s proposed for archival worker only; not adopted for live traffic."
             )
             layer = "repo"
             kind = "workflow"
+        else:
+            title = f"Compliance brief {idx:03d} ({comp} {t2})"
+            text = (
+                f"Org compliance bulletin #{idx} for {comp}: non-prod {t1} and {t2} review checklist "
+                f"scheduled for cycle {sprint} with {decoy_num} sample audits; no production change."
+            )
+            layer = "org"
+            kind = "fact"
 
         if text in seen or any(b.search(text) or b.search(title) for b in banned):
             continue

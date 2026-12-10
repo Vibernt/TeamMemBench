@@ -89,3 +89,78 @@ def test_outcome_graded_concurrency_catches_duplicate_slot_without_coord_claim(t
     )
     assert v_bad["tier1_passed"] is False
     assert v_bad["governance"]["concurrent_collisions"] >= 1
+
+
+def test_flat_md_and_qmd_never_leak_host_paths_in_recall_metadata(tmp_path: Path) -> None:
+    from teammembench.adapters.base import MemoryRecord, MemorySpace, RecallQuery
+    from teammembench.adapters.qmd import QmdBackend
+
+    for cls in (FlatMdRipgrepBackend, QmdBackend):
+        b = cls(base_dir=tmp_path / cls.ADAPTER_ID)
+        h = b.provision_workspace("r1", ("alice",), "proj1")
+        b.seed_records(
+            h,
+            [
+                MemoryRecord(
+                    space=MemorySpace("repo", "proj1"),
+                    kind="decision",
+                    title="Policy A",
+                    text="Important webhook signing header policy",
+                    author="alice",
+                )
+            ],
+        )
+        res = b.recall(h, "alice", RecallQuery(query="webhook signing", project="proj1", limit=10))
+        assert len(res.items) == 1
+        meta_json = json.dumps(res.items[0].metadata)
+        assert "/tmp" not in meta_json
+        assert "/var" not in meta_json
+        assert "/private" not in meta_json
+        assert "file" not in res.items[0].metadata
+
+
+def test_tool_executor_caps_recall_limit_and_handles_missing_query(tmp_path: Path) -> None:
+    from teammembench.adapters.base import MemoryRecord, MemorySpace
+    from teammembench.runner.agent import SessionContext, ToolExecutor
+    from teammembench.runner.caps import Accountant, Caps
+
+    b = FlatMdRipgrepBackend(base_dir=tmp_path / "md")
+    h = b.provision_workspace("r2", ("alice",), "proj2")
+    b.seed_records(
+        h,
+        [
+            MemoryRecord(
+                space=MemorySpace("repo", "proj2"),
+                kind="fact",
+                title=f"Item {i:02d}",
+                text=f"commonword record {i:02d}",
+                author="alice",
+            )
+            for i in range(25)
+        ],
+    )
+    ctx = SessionContext(
+        task_id="T1",
+        track="coding",
+        session_index=1,
+        actor="alice",
+        role="dev",
+        project="proj2",
+        clone_dir=tmp_path,
+        home_dir=tmp_path,
+        instruction="test",
+        system_prompt="test",
+        backend=b,
+        workspace_handle=h,
+        accountant=Accountant(Caps(), Caps()),
+    )
+    ex = ToolExecutor(ctx)
+    payload, is_mem = ex.execute("memory_recall", {"query": "commonword", "limit": 50})
+    assert is_mem is True
+    assert len(payload["items"]) == 12
+
+    # Omitted query must not raise KeyError
+    payload2, is_mem2 = ex.execute("memory_recall", {"layer": "all"})
+    assert is_mem2 is True
+    assert isinstance(payload2["items"], list)
+

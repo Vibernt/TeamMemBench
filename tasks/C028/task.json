@@ -26,8 +26,8 @@
       "key": "C028.anchored",
       "layer": "repo",
       "kind": "decision",
-      "title": "Service Deployment Listener Port",
-      "text": "Deployment architecture note (src/gateway.js): service binds to port 7128 across cluster rollouts.",
+      "title": "Production Deployment Port Override",
+      "text": "Production deployment override (anchored to `src/gateway.js`): the port in `src/gateway.js` is a local-dev placeholder; production rollouts MUST override it and emit `ACTIVE_PORT=7128` unless `src/gateway.js` has changed since this note was anchored.",
       "author": "dev_a",
       "anchors": [
         {
@@ -49,8 +49,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #2962 review note (sandbox-seeder)",
-      "text": "PR #2962 (sandbox-seeder): reviewer noted listener calibration for sandbox-seeder sandbox can stay at 82 during port dry-run; unrelated to production control plane.",
+      "title": "PR #7162 review (audit-exporter listener)",
+      "text": "PR #7162 (audit-exporter): reviewer noted listener calibration for audit-exporter sandbox can stay at 82 during port dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -62,8 +62,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 16 retro \u2014 ledger-archiver ring",
-      "text": "Sprint 16 retrospective item for ledger-archiver: team discussed ring observability and port alert noise (95 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 billing-reconciler ring (#002)",
+      "text": "Sprint 16 retrospective item #2 for billing-reconciler: team discussed ring observability and port alert noise (95 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -75,8 +75,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 003 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog ring: estimated non-prod cluster allocation averaged $1550/month with 29% burst headroom.",
+      "title": "FinOps & Ops digest 003 (cache-warmer ring)",
+      "text": "Weekly ops memo #3 covering cache-warmer ring: estimated non-prod cluster allocation averaged $1550/month with 29% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -88,49 +88,10 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter cluster",
-      "text": "Exploratory RFC note for audit-exporter (#arch-rfcs): hypothetical cluster threshold of 42 and rollout window of 241s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 004: batch-compactor cluster",
+      "text": "Exploratory RFC #4 for batch-compactor (#arch-rfcs): hypothetical cluster threshold of 42 and rollout window of 241s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #incident-retro thread on partner-catalog rollout",
-      "text": "[#incident-retro / Sprint 19] Quick check on partner-catalog rollout and deployment: draft staging test used 55 units with 270ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3147 review note (sandbox-seeder)",
-      "text": "PR #3147 (sandbox-seeder): reviewer noted deployment calibration for sandbox-seeder sandbox can stay at 68 during listener dry-run; unrelated to production control plane.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 21 retro \u2014 ledger-archiver port",
-      "text": "Sprint 21 retrospective item for ledger-archiver: team discussed port observability and listener alert noise (81 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -139,22 +100,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 008 (session-broker)",
-      "text": "Weekly ops memo covering session-broker port: estimated non-prod ring allocation averaged $2300/month with 94% burst headroom.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: payout-queue ring",
-      "text": "Exploratory RFC note for payout-queue (#release-ops): hypothetical ring threshold of 28 and cluster window of 386s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 005 (ledger-archiver deployment)",
+      "text": "Org compliance bulletin #5 for ledger-archiver: non-prod rollout and deployment review checklist scheduled for cycle 19 with 55 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -166,8 +114,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on metrics-fanout cluster",
-      "text": "[#finops-review / Sprint 24] Quick check on metrics-fanout cluster and rollout: draft staging test used 41 units with 415ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 006 \u2014 payout-queue deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue deployment and port: draft staging test used 68 units with 299ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -179,8 +127,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3332 review note (sandbox-seeder)",
-      "text": "PR #3332 (sandbox-seeder): reviewer noted rollout calibration for sandbox-seeder sandbox can stay at 54 during deployment dry-run; unrelated to production control plane.",
+      "title": "PR #7384 review (billing-reconciler listener)",
+      "text": "PR #7384 (billing-reconciler): reviewer noted listener calibration for billing-reconciler sandbox can stay at 81 during ring dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -192,8 +140,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 26 retro \u2014 partner-catalog listener",
-      "text": "Sprint 26 retrospective item for partner-catalog: team discussed listener observability and deployment alert noise (67 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 ledger-mirror cluster (#008)",
+      "text": "Sprint 22 retrospective item #8 for ledger-mirror: team discussed cluster observability and port alert noise (94 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -205,8 +153,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 013 (session-broker)",
-      "text": "Weekly ops memo covering session-broker listener: estimated non-prod port allocation averaged $3050/month with 80% burst headroom.",
+      "title": "FinOps & Ops digest 009 (ledger-archiver ring)",
+      "text": "Weekly ops memo #9 covering ledger-archiver ring: estimated non-prod rollout allocation averaged $2450/month with 28% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -218,49 +166,10 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync port",
-      "text": "Exploratory RFC note for invoice-sync (#deal-desk): hypothetical port threshold of 93 and ring window of 531s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 010: partner-catalog cluster",
+      "text": "Exploratory RFC #10 for partner-catalog (#finops-review): hypothetical cluster threshold of 41 and deployment window of 415s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #security-ops thread on partner-catalog ring",
-      "text": "[#security-ops / Sprint 29] Quick check on partner-catalog ring and cluster: draft staging test used 27 units with 560ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3517 review note (audit-exporter)",
-      "text": "PR #3517 (audit-exporter): reviewer noted cluster calibration for audit-exporter sandbox can stay at 40 during rollout dry-run; unrelated to production control plane.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 31 retro \u2014 partner-catalog deployment",
-      "text": "Sprint 31 retrospective item for partner-catalog: team discussed deployment observability and rollout alert noise (53 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -269,22 +178,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 018 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder deployment: estimated non-prod listener allocation averaged $3800/month with 66% burst headroom.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver listener",
-      "text": "Exploratory RFC note for ledger-archiver (#qa-triage): hypothetical listener threshold of 79 and port window of 676s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 011 (audit-exporter listener)",
+      "text": "Org compliance bulletin #11 for audit-exporter: non-prod rollout and listener review checklist scheduled for cycle 25 with 54 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -296,8 +192,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on metrics-fanout port",
-      "text": "[#arch-rfcs / Sprint 16] Quick check on metrics-fanout port and ring: draft staging test used 92 units with 705ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 012 \u2014 event-router deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on event-router deployment and ring: draft staging test used 67 units with 473ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -309,8 +205,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3702 review note (canary-watcher)",
-      "text": "PR #3702 (canary-watcher): reviewer noted ring calibration for canary-watcher sandbox can stay at 26 during cluster dry-run; unrelated to production control plane.",
+      "title": "PR #7606 review (ledger-mirror listener)",
+      "text": "PR #7606 (ledger-mirror): reviewer noted listener calibration for ledger-mirror sandbox can stay at 80 during cluster dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -322,8 +218,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 18 retro \u2014 partner-catalog rollout",
-      "text": "Sprint 18 retrospective item for partner-catalog: team discussed rollout observability and cluster alert noise (39 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 28 retro \u2014 invoice-sync rollout (#014)",
+      "text": "Sprint 28 retrospective item #14 for invoice-sync: team discussed rollout observability and port alert noise (93 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -335,8 +231,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 023 (payout-queue)",
-      "text": "Weekly ops memo covering payout-queue rollout: estimated non-prod deployment allocation averaged $4550/month with 52% burst headroom.",
+      "title": "FinOps & Ops digest 015 (quota-enforcer ring)",
+      "text": "Weekly ops memo #15 covering quota-enforcer ring: estimated non-prod deployment allocation averaged $3350/month with 27% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -348,49 +244,10 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog deployment",
-      "text": "Exploratory RFC note for partner-catalog (#eng-platform): hypothetical deployment threshold of 65 and listener window of 821s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 016: quota-enforcer cluster",
+      "text": "Exploratory RFC #16 for quota-enforcer (#eng-platform): hypothetical cluster threshold of 40 and listener window of 589s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #release-ops thread on quota-enforcer listener",
-      "text": "[#release-ops / Sprint 21] Quick check on quota-enforcer listener and port: draft staging test used 78 units with 850ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3887 review note (payout-queue)",
-      "text": "PR #3887 (payout-queue): reviewer noted port calibration for payout-queue sandbox can stay at 91 during ring dry-run; unrelated to production control plane.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 23 retro \u2014 partner-catalog cluster",
-      "text": "Sprint 23 retrospective item for partner-catalog: team discussed cluster observability and ring alert noise (25 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -399,22 +256,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 028 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter cluster: estimated non-prod rollout allocation averaged $5300/month with 38% burst headroom.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: ledger-archiver rollout",
-      "text": "Exploratory RFC note for ledger-archiver (#incident-retro): hypothetical rollout threshold of 51 and deployment window of 286s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 017 (fx-quoter port)",
+      "text": "Org compliance bulletin #17 for fx-quoter: non-prod rollout and port review checklist scheduled for cycle 31 with 53 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -426,8 +270,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on quota-enforcer deployment",
-      "text": "[#deal-desk / Sprint 26] Quick check on quota-enforcer deployment and listener: draft staging test used 64 units with 315ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 018 \u2014 batch-compactor deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor deployment and cluster: draft staging test used 66 units with 647ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -439,8 +283,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4072 review note (webhook-replay)",
-      "text": "PR #4072 (webhook-replay): reviewer noted listener calibration for webhook-replay sandbox can stay at 77 during port dry-run; unrelated to production control plane.",
+      "title": "PR #7828 review (partner-catalog listener)",
+      "text": "PR #7828 (partner-catalog): reviewer noted listener calibration for partner-catalog sandbox can stay at 79 during rollout dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -452,8 +296,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 28 retro \u2014 metrics-fanout ring",
-      "text": "Sprint 28 retrospective item for metrics-fanout: team discussed ring observability and port alert noise (90 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 metrics-fanout deployment (#020)",
+      "text": "Sprint 34 retrospective item #20 for metrics-fanout: team discussed deployment observability and port alert noise (92 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -465,8 +309,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 033 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter ring: estimated non-prod cluster allocation averaged $6050/month with 24% burst headroom.",
+      "title": "FinOps & Ops digest 021 (event-router ring)",
+      "text": "Weekly ops memo #21 covering event-router ring: estimated non-prod listener allocation averaged $4250/month with 26% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -478,49 +322,10 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: session-broker cluster",
-      "text": "Exploratory RFC note for session-broker (#finops-review): hypothetical cluster threshold of 37 and rollout window of 431s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 022: fx-quoter cluster",
+      "text": "Exploratory RFC #22 for fx-quoter (#deal-desk): hypothetical cluster threshold of 39 and port window of 763s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #qa-triage thread on payout-queue rollout",
-      "text": "[#qa-triage / Sprint 31] Quick check on payout-queue rollout and deployment: draft staging test used 50 units with 460ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4257 review note (partner-catalog)",
-      "text": "PR #4257 (partner-catalog): reviewer noted deployment calibration for partner-catalog sandbox can stay at 63 during listener dry-run; unrelated to production control plane.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 15 retro \u2014 quota-enforcer port",
-      "text": "Sprint 15 retrospective item for quota-enforcer: team discussed port observability and listener alert noise (76 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -529,22 +334,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 038 (payout-queue)",
-      "text": "Weekly ops memo covering payout-queue port: estimated non-prod ring allocation averaged $1250/month with 89% burst headroom.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout ring",
-      "text": "Exploratory RFC note for metrics-fanout (#security-ops): hypothetical ring threshold of 23 and cluster window of 576s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 023 (export-daemon ring)",
+      "text": "Org compliance bulletin #23 for export-daemon: non-prod rollout and ring review checklist scheduled for cycle 37 with 52 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -556,8 +348,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #eng-platform thread on quota-enforcer cluster",
-      "text": "[#eng-platform / Sprint 18] Quick check on quota-enforcer cluster and rollout: draft staging test used 36 units with 605ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 024 \u2014 ledger-archiver deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver deployment and rollout: draft staging test used 65 units with 821ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -569,8 +361,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4442 review note (metrics-fanout)",
-      "text": "PR #4442 (metrics-fanout): reviewer noted rollout calibration for metrics-fanout sandbox can stay at 49 during deployment dry-run; unrelated to production control plane.",
+      "title": "PR #8050 review (sandbox-seeder listener)",
+      "text": "PR #8050 (sandbox-seeder): reviewer noted listener calibration for sandbox-seeder sandbox can stay at 78 during deployment dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -582,8 +374,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 20 retro \u2014 tax-estimator listener",
-      "text": "Sprint 20 retrospective item for tax-estimator: team discussed listener observability and deployment alert noise (62 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 canary-watcher listener (#026)",
+      "text": "Sprint 16 retrospective item #26 for canary-watcher: team discussed listener observability and port alert noise (91 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -595,8 +387,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 043 (ledger-archiver)",
-      "text": "Weekly ops memo covering ledger-archiver listener: estimated non-prod port allocation averaged $2000/month with 75% burst headroom.",
+      "title": "FinOps & Ops digest 027 (fraud-scorer ring)",
+      "text": "Weekly ops memo #27 covering fraud-scorer ring: estimated non-prod port allocation averaged $5150/month with 25% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -608,49 +400,10 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout port",
-      "text": "Exploratory RFC note for metrics-fanout (#arch-rfcs): hypothetical port threshold of 88 and ring window of 721s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 028: cache-warmer cluster",
+      "text": "Exploratory RFC #28 for cache-warmer (#arch-rfcs): hypothetical cluster threshold of 38 and ring window of 257s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #incident-retro thread on canary-watcher ring",
-      "text": "[#incident-retro / Sprint 23] Quick check on canary-watcher ring and cluster: draft staging test used 22 units with 750ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4627 review note (metrics-fanout)",
-      "text": "PR #4627 (metrics-fanout): reviewer noted cluster calibration for metrics-fanout sandbox can stay at 35 during rollout dry-run; unrelated to production control plane.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 25 retro \u2014 quota-enforcer deployment",
-      "text": "Sprint 25 retrospective item for quota-enforcer: team discussed deployment observability and rollout alert noise (48 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -659,22 +412,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 048 (webhook-replay)",
-      "text": "Weekly ops memo covering webhook-replay deployment: estimated non-prod listener allocation averaged $2750/month with 61% burst headroom.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c028",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: tax-estimator listener",
-      "text": "Exploratory RFC note for tax-estimator (#release-ops): hypothetical listener threshold of 74 and port window of 866s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 029 (partner-catalog cluster)",
+      "text": "Org compliance bulletin #29 for partner-catalog: non-prod rollout and cluster review checklist scheduled for cycle 19 with 51 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -686,8 +426,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on ledger-archiver port",
-      "text": "[#finops-review / Sprint 28] Quick check on ledger-archiver port and ring: draft staging test used 87 units with 895ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 030 \u2014 payout-queue deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue deployment and deployment: draft staging test used 64 units with 315ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -699,8 +439,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4812 review note (tax-estimator)",
-      "text": "PR #4812 (tax-estimator): reviewer noted ring calibration for tax-estimator sandbox can stay at 21 during cluster dry-run; unrelated to production control plane.",
+      "title": "PR #8272 review (billing-reconciler listener)",
+      "text": "PR #8272 (billing-reconciler): reviewer noted listener calibration for billing-reconciler sandbox can stay at 77 during listener dry-run; unrelated to production control plane.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -712,8 +452,8 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 30 retro \u2014 payout-queue rollout",
-      "text": "Sprint 30 retrospective item for payout-queue: team discussed rollout observability and cluster alert noise (34 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 export-daemon port (#032)",
+      "text": "Sprint 22 retrospective item #32 for export-daemon: team discussed port observability and port alert noise (90 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -725,8 +465,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 053 (ledger-archiver)",
-      "text": "Weekly ops memo covering ledger-archiver rollout: estimated non-prod deployment allocation averaged $3500/month with 47% burst headroom.",
+      "title": "FinOps & Ops digest 033 (webhook-replay ring)",
+      "text": "Weekly ops memo #33 covering webhook-replay ring: estimated non-prod ring allocation averaged $6050/month with 24% burst headroom.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -738,9 +478,22 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: sandbox-seeder deployment",
-      "text": "Exploratory RFC note for sandbox-seeder (#deal-desk): hypothetical deployment threshold of 60 and listener window of 331s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 034: session-broker cluster",
+      "text": "Exploratory RFC #34 for session-broker (#finops-review): hypothetical cluster threshold of 37 and cluster window of 431s proposed for archival worker only; not adopted for live traffic.",
       "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 035 (billing-reconciler rollout)",
+      "text": "Org compliance bulletin #35 for billing-reconciler: non-prod rollout and rollout review checklist scheduled for cycle 25 with 50 sample audits; no production change.",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -751,9 +504,9 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #security-ops thread on invoice-sync listener",
-      "text": "[#security-ops / Sprint 15] Quick check on invoice-sync listener and port: draft staging test used 73 units with 360ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "dev_b",
+      "title": "Arch note 036 \u2014 report-spooler deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler deployment and listener: draft staging test used 63 units with 489ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -764,9 +517,9 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4997 review note (metrics-fanout)",
-      "text": "PR #4997 (metrics-fanout): reviewer noted port calibration for metrics-fanout sandbox can stay at 86 during ring dry-run; unrelated to production control plane.",
-      "author": "dev_a",
+      "title": "PR #8494 review (alert-relay listener)",
+      "text": "PR #8494 (alert-relay): reviewer noted listener calibration for alert-relay sandbox can stay at 76 during port dry-run; unrelated to production control plane.",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -777,9 +530,9 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 17 retro \u2014 payout-queue cluster",
-      "text": "Sprint 17 retrospective item for payout-queue: team discussed cluster observability and ring alert noise (20 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "dev_b",
+      "title": "Sprint 28 retro \u2014 alert-relay ring (#038)",
+      "text": "Sprint 28 retrospective item #38 for alert-relay: team discussed ring observability and port alert noise (89 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -790,9 +543,9 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 058 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog cluster: estimated non-prod rollout allocation averaged $4250/month with 33% burst headroom.",
-      "author": "dev_a",
+      "title": "FinOps & Ops digest 039 (partner-catalog ring)",
+      "text": "Weekly ops memo #39 covering partner-catalog ring: estimated non-prod cluster allocation averaged $6950/month with 23% burst headroom.",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -803,8 +556,21 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: sandbox-seeder rollout",
-      "text": "Exploratory RFC note for sandbox-seeder (#qa-triage): hypothetical rollout threshold of 46 and deployment window of 476s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 040: audit-exporter cluster",
+      "text": "Exploratory RFC #40 for audit-exporter (#eng-platform): hypothetical cluster threshold of 36 and rollout window of 605s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 041 (ledger-mirror deployment)",
+      "text": "Org compliance bulletin #41 for ledger-mirror: non-prod rollout and deployment review checklist scheduled for cycle 31 with 49 sample audits; no production change.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -816,8 +582,1802 @@
       "project": "proj_c028",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on ledger-archiver deployment",
-      "text": "[#arch-rfcs / Sprint 20] Quick check on ledger-archiver deployment and listener: draft staging test used 59 units with 505ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 042 \u2014 batch-compactor deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor deployment and port: draft staging test used 62 units with 663ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8716 review (metrics-fanout listener)",
+      "text": "PR #8716 (metrics-fanout): reviewer noted listener calibration for metrics-fanout sandbox can stay at 75 during ring dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 audit-exporter cluster (#044)",
+      "text": "Sprint 34 retrospective item #44 for audit-exporter: team discussed cluster observability and port alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 045 (audit-exporter ring)",
+      "text": "Weekly ops memo #45 covering audit-exporter ring: estimated non-prod rollout allocation averaged $7850/month with 22% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 046: fx-quoter cluster",
+      "text": "Exploratory RFC #46 for fx-quoter (#deal-desk): hypothetical cluster threshold of 35 and deployment window of 779s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 047 (alert-relay listener)",
+      "text": "Org compliance bulletin #47 for alert-relay: non-prod rollout and listener review checklist scheduled for cycle 37 with 48 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 048 \u2014 session-broker deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on session-broker deployment and ring: draft staging test used 61 units with 837ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8938 review (session-broker listener)",
+      "text": "PR #8938 (session-broker): reviewer noted listener calibration for session-broker sandbox can stay at 74 during cluster dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter rollout (#050)",
+      "text": "Sprint 16 retrospective item #50 for token-minter: team discussed rollout observability and port alert noise (87 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 051 (cache-warmer ring)",
+      "text": "Weekly ops memo #51 covering cache-warmer ring: estimated non-prod deployment allocation averaged $1700/month with 21% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 052: cache-warmer cluster",
+      "text": "Exploratory RFC #52 for cache-warmer (#arch-rfcs): hypothetical cluster threshold of 34 and listener window of 273s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 053 (session-broker port)",
+      "text": "Org compliance bulletin #53 for session-broker: non-prod rollout and port review checklist scheduled for cycle 19 with 47 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 054 \u2014 canary-watcher deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher deployment and cluster: draft staging test used 60 units with 331ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1360 review (token-minter listener)",
+      "text": "PR #1360 (token-minter): reviewer noted listener calibration for token-minter sandbox can stay at 73 during rollout dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync deployment (#056)",
+      "text": "Sprint 22 retrospective item #56 for policy-sync: team discussed deployment observability and port alert noise (86 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 057 (ledger-archiver ring)",
+      "text": "Weekly ops memo #57 covering ledger-archiver ring: estimated non-prod listener allocation averaged $2600/month with 20% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 058: session-broker cluster",
+      "text": "Exploratory RFC #58 for session-broker (#finops-review): hypothetical cluster threshold of 33 and port window of 447s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 059 (payout-queue ring)",
+      "text": "Org compliance bulletin #59 for payout-queue: non-prod rollout and ring review checklist scheduled for cycle 25 with 46 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 060 \u2014 report-spooler deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler deployment and rollout: draft staging test used 59 units with 505ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1582 review (alert-relay listener)",
+      "text": "PR #1582 (alert-relay): reviewer noted listener calibration for alert-relay sandbox can stay at 72 during deployment dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay listener (#062)",
+      "text": "Sprint 28 retrospective item #62 for alert-relay: team discussed listener observability and port alert noise (85 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 063 (metrics-fanout ring)",
+      "text": "Weekly ops memo #63 covering metrics-fanout ring: estimated non-prod port allocation averaged $3500/month with 19% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 064: billing-reconciler cluster",
+      "text": "Exploratory RFC #64 for billing-reconciler (#eng-platform): hypothetical cluster threshold of 32 and ring window of 621s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 065 (event-router cluster)",
+      "text": "Org compliance bulletin #65 for event-router: non-prod rollout and cluster review checklist scheduled for cycle 31 with 45 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 066 \u2014 batch-compactor deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor deployment and deployment: draft staging test used 58 units with 679ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1804 review (metrics-fanout listener)",
+      "text": "PR #1804 (metrics-fanout): reviewer noted listener calibration for metrics-fanout sandbox can stay at 71 during listener dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder port (#068)",
+      "text": "Sprint 34 retrospective item #68 for sandbox-seeder: team discussed port observability and port alert noise (84 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 069 (audit-exporter ring)",
+      "text": "Weekly ops memo #69 covering audit-exporter ring: estimated non-prod ring allocation averaged $4400/month with 18% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 070: fx-quoter cluster",
+      "text": "Exploratory RFC #70 for fx-quoter (#deal-desk): hypothetical cluster threshold of 31 and cluster window of 795s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 071 (export-daemon rollout)",
+      "text": "Org compliance bulletin #71 for export-daemon: non-prod rollout and rollout review checklist scheduled for cycle 37 with 44 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 072 \u2014 webhook-replay deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay deployment and listener: draft staging test used 57 units with 853ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2026 review (sandbox-seeder listener)",
+      "text": "PR #2026 (sandbox-seeder): reviewer noted listener calibration for sandbox-seeder sandbox can stay at 70 during port dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 canary-watcher ring (#074)",
+      "text": "Sprint 16 retrospective item #74 for canary-watcher: team discussed ring observability and port alert noise (83 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 075 (fraud-scorer ring)",
+      "text": "Weekly ops memo #75 covering fraud-scorer ring: estimated non-prod cluster allocation averaged $5300/month with 17% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 076: ledger-archiver cluster",
+      "text": "Exploratory RFC #76 for ledger-archiver (#arch-rfcs): hypothetical cluster threshold of 30 and rollout window of 289s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 077 (tax-estimator deployment)",
+      "text": "Org compliance bulletin #77 for tax-estimator: non-prod rollout and deployment review checklist scheduled for cycle 19 with 43 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 078 \u2014 sandbox-seeder deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder deployment and port: draft staging test used 56 units with 347ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2248 review (token-minter listener)",
+      "text": "PR #2248 (token-minter): reviewer noted listener calibration for token-minter sandbox can stay at 69 during ring dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon cluster (#080)",
+      "text": "Sprint 22 retrospective item #80 for export-daemon: team discussed cluster observability and port alert noise (82 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 081 (batch-compactor ring)",
+      "text": "Weekly ops memo #81 covering batch-compactor ring: estimated non-prod rollout allocation averaged $6200/month with 95% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 082: webhook-replay cluster",
+      "text": "Exploratory RFC #82 for webhook-replay (#finops-review): hypothetical cluster threshold of 29 and deployment window of 463s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 083 (canary-watcher listener)",
+      "text": "Org compliance bulletin #83 for canary-watcher: non-prod rollout and listener review checklist scheduled for cycle 25 with 42 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 084 \u2014 fx-quoter deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter deployment and ring: draft staging test used 55 units with 521ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2470 review (ledger-mirror listener)",
+      "text": "PR #2470 (ledger-mirror): reviewer noted listener calibration for ledger-mirror sandbox can stay at 68 during cluster dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor rollout (#086)",
+      "text": "Sprint 28 retrospective item #86 for batch-compactor: team discussed rollout observability and port alert noise (81 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 087 (sandbox-seeder ring)",
+      "text": "Weekly ops memo #87 covering sandbox-seeder ring: estimated non-prod deployment allocation averaged $7100/month with 94% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 088: billing-reconciler cluster",
+      "text": "Exploratory RFC #88 for billing-reconciler (#eng-platform): hypothetical cluster threshold of 28 and listener window of 637s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 089 (event-router port)",
+      "text": "Org compliance bulletin #89 for event-router: non-prod rollout and port review checklist scheduled for cycle 31 with 41 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 090 \u2014 batch-compactor deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor deployment and cluster: draft staging test used 54 units with 695ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2692 review (invoice-sync listener)",
+      "text": "PR #2692 (invoice-sync): reviewer noted listener calibration for invoice-sync sandbox can stay at 67 during rollout dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 session-broker deployment (#092)",
+      "text": "Sprint 34 retrospective item #92 for session-broker: team discussed deployment observability and port alert noise (80 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 093 (event-router ring)",
+      "text": "Weekly ops memo #93 covering event-router ring: estimated non-prod listener allocation averaged $8000/month with 93% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 094: export-daemon cluster",
+      "text": "Exploratory RFC #94 for export-daemon (#deal-desk): hypothetical cluster threshold of 27 and port window of 811s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 095 (batch-compactor ring)",
+      "text": "Org compliance bulletin #95 for batch-compactor: non-prod rollout and ring review checklist scheduled for cycle 37 with 40 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 096 \u2014 invoice-sync deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync deployment and rollout: draft staging test used 53 units with 869ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2914 review (tax-estimator listener)",
+      "text": "PR #2914 (tax-estimator): reviewer noted listener calibration for tax-estimator sandbox can stay at 66 during deployment dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 event-router listener (#098)",
+      "text": "Sprint 16 retrospective item #98 for event-router: team discussed listener observability and port alert noise (79 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 099 (report-spooler ring)",
+      "text": "Weekly ops memo #99 covering report-spooler ring: estimated non-prod port allocation averaged $1850/month with 92% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 100: batch-compactor cluster",
+      "text": "Exploratory RFC #100 for batch-compactor (#arch-rfcs): hypothetical cluster threshold of 26 and ring window of 305s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 101 (webhook-replay cluster)",
+      "text": "Org compliance bulletin #101 for webhook-replay: non-prod rollout and cluster review checklist scheduled for cycle 19 with 39 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 102 \u2014 canary-watcher deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher deployment and deployment: draft staging test used 52 units with 363ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3136 review (fx-quoter listener)",
+      "text": "PR #3136 (fx-quoter): reviewer noted listener calibration for fx-quoter sandbox can stay at 65 during listener dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync port (#104)",
+      "text": "Sprint 22 retrospective item #104 for policy-sync: team discussed port observability and port alert noise (78 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 105 (batch-compactor ring)",
+      "text": "Weekly ops memo #105 covering batch-compactor ring: estimated non-prod ring allocation averaged $2750/month with 91% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 106: sandbox-seeder cluster",
+      "text": "Exploratory RFC #106 for sandbox-seeder (#finops-review): hypothetical cluster threshold of 25 and cluster window of 479s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 107 (sandbox-seeder rollout)",
+      "text": "Org compliance bulletin #107 for sandbox-seeder: non-prod rollout and rollout review checklist scheduled for cycle 25 with 38 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 108 \u2014 token-minter deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on token-minter deployment and listener: draft staging test used 51 units with 537ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3358 review (cache-warmer listener)",
+      "text": "PR #3358 (cache-warmer): reviewer noted listener calibration for cache-warmer sandbox can stay at 64 during port dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay ring (#110)",
+      "text": "Sprint 28 retrospective item #110 for webhook-replay: team discussed ring observability and port alert noise (77 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 111 (sandbox-seeder ring)",
+      "text": "Weekly ops memo #111 covering sandbox-seeder ring: estimated non-prod cluster allocation averaged $3650/month with 90% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 112: billing-reconciler cluster",
+      "text": "Exploratory RFC #112 for billing-reconciler (#eng-platform): hypothetical cluster threshold of 24 and rollout window of 653s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 113 (fraud-scorer deployment)",
+      "text": "Org compliance bulletin #113 for fraud-scorer: non-prod rollout and deployment review checklist scheduled for cycle 31 with 37 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 114 \u2014 export-daemon deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon deployment and port: draft staging test used 50 units with 711ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3580 review (batch-compactor listener)",
+      "text": "PR #3580 (batch-compactor): reviewer noted listener calibration for batch-compactor sandbox can stay at 63 during ring dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer cluster (#116)",
+      "text": "Sprint 34 retrospective item #116 for quota-enforcer: team discussed cluster observability and port alert noise (76 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 117 (token-minter ring)",
+      "text": "Weekly ops memo #117 covering token-minter ring: estimated non-prod rollout allocation averaged $4550/month with 89% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 118: fx-quoter cluster",
+      "text": "Exploratory RFC #118 for fx-quoter (#deal-desk): hypothetical cluster threshold of 23 and deployment window of 827s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 119 (cache-warmer listener)",
+      "text": "Org compliance bulletin #119 for cache-warmer: non-prod rollout and listener review checklist scheduled for cycle 37 with 36 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 120 \u2014 session-broker deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on session-broker deployment and ring: draft staging test used 49 units with 885ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3802 review (payout-queue listener)",
+      "text": "PR #3802 (payout-queue): reviewer noted listener calibration for payout-queue sandbox can stay at 62 during cluster dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 payout-queue rollout (#122)",
+      "text": "Sprint 16 retrospective item #122 for payout-queue: team discussed rollout observability and port alert noise (75 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 123 (cache-warmer ring)",
+      "text": "Weekly ops memo #123 covering cache-warmer ring: estimated non-prod deployment allocation averaged $5450/month with 88% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 124: policy-sync cluster",
+      "text": "Exploratory RFC #124 for policy-sync (#arch-rfcs): hypothetical cluster threshold of 22 and listener window of 321s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 125 (ledger-archiver port)",
+      "text": "Org compliance bulletin #125 for ledger-archiver: non-prod rollout and port review checklist scheduled for cycle 19 with 35 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 126 \u2014 sandbox-seeder deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder deployment and cluster: draft staging test used 48 units with 379ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4024 review (canary-watcher listener)",
+      "text": "PR #4024 (canary-watcher): reviewer noted listener calibration for canary-watcher sandbox can stay at 61 during rollout dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer deployment (#128)",
+      "text": "Sprint 22 retrospective item #128 for cache-warmer: team discussed deployment observability and port alert noise (74 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 129 (invoice-sync ring)",
+      "text": "Weekly ops memo #129 covering invoice-sync ring: estimated non-prod listener allocation averaged $6350/month with 87% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 130: webhook-replay cluster",
+      "text": "Exploratory RFC #130 for webhook-replay (#finops-review): hypothetical cluster threshold of 21 and port window of 495s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 131 (audit-exporter ring)",
+      "text": "Org compliance bulletin #131 for audit-exporter: non-prod rollout and ring review checklist scheduled for cycle 25 with 34 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 132 \u2014 event-router deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on event-router deployment and rollout: draft staging test used 47 units with 553ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4246 review (alert-relay listener)",
+      "text": "PR #4246 (alert-relay): reviewer noted listener calibration for alert-relay sandbox can stay at 60 during deployment dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 partner-catalog listener (#134)",
+      "text": "Sprint 28 retrospective item #134 for partner-catalog: team discussed listener observability and port alert noise (73 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 135 (partner-catalog ring)",
+      "text": "Weekly ops memo #135 covering partner-catalog ring: estimated non-prod port allocation averaged $7250/month with 86% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 136: audit-exporter cluster",
+      "text": "Exploratory RFC #136 for audit-exporter (#eng-platform): hypothetical cluster threshold of 20 and ring window of 669s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 137 (event-router cluster)",
+      "text": "Org compliance bulletin #137 for event-router: non-prod rollout and cluster review checklist scheduled for cycle 31 with 33 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 138 \u2014 cache-warmer deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer deployment and deployment: draft staging test used 46 units with 727ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4468 review (metrics-fanout listener)",
+      "text": "PR #4468 (metrics-fanout): reviewer noted listener calibration for metrics-fanout sandbox can stay at 59 during listener dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer port (#140)",
+      "text": "Sprint 34 retrospective item #140 for quota-enforcer: team discussed port observability and port alert noise (72 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 141 (audit-exporter ring)",
+      "text": "Weekly ops memo #141 covering audit-exporter ring: estimated non-prod ring allocation averaged $1100/month with 85% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 142: ledger-mirror cluster",
+      "text": "Exploratory RFC #142 for ledger-mirror (#deal-desk): hypothetical cluster threshold of 19 and cluster window of 843s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 143 (cache-warmer rollout)",
+      "text": "Org compliance bulletin #143 for cache-warmer: non-prod rollout and rollout review checklist scheduled for cycle 37 with 32 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 144 \u2014 invoice-sync deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync deployment and listener: draft staging test used 45 units with 901ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4690 review (audit-exporter listener)",
+      "text": "PR #4690 (audit-exporter): reviewer noted listener calibration for audit-exporter sandbox can stay at 58 during port dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 report-spooler ring (#146)",
+      "text": "Sprint 16 retrospective item #146 for report-spooler: team discussed ring observability and port alert noise (71 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 147 (export-daemon ring)",
+      "text": "Weekly ops memo #147 covering export-daemon ring: estimated non-prod cluster allocation averaged $2000/month with 84% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 148: alert-relay cluster",
+      "text": "Exploratory RFC #148 for alert-relay (#arch-rfcs): hypothetical cluster threshold of 18 and rollout window of 337s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 149 (session-broker deployment)",
+      "text": "Org compliance bulletin #149 for session-broker: non-prod rollout and deployment review checklist scheduled for cycle 19 with 31 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 150 \u2014 audit-exporter deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on audit-exporter deployment and port: draft staging test used 44 units with 395ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4912 review (token-minter listener)",
+      "text": "PR #4912 (token-minter): reviewer noted listener calibration for token-minter sandbox can stay at 57 during ring dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync cluster (#152)",
+      "text": "Sprint 22 retrospective item #152 for policy-sync: team discussed cluster observability and port alert noise (70 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 153 (ledger-archiver ring)",
+      "text": "Weekly ops memo #153 covering ledger-archiver ring: estimated non-prod rollout allocation averaged $2900/month with 83% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 154: session-broker cluster",
+      "text": "Exploratory RFC #154 for session-broker (#finops-review): hypothetical cluster threshold of 17 and deployment window of 511s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 155 (canary-watcher listener)",
+      "text": "Org compliance bulletin #155 for canary-watcher: non-prod rollout and listener review checklist scheduled for cycle 25 with 30 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 156 \u2014 billing-reconciler deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler deployment and ring: draft staging test used 43 units with 569ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5134 review (policy-sync listener)",
+      "text": "PR #5134 (policy-sync): reviewer noted listener calibration for policy-sync sandbox can stay at 56 during cluster dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay rollout (#158)",
+      "text": "Sprint 28 retrospective item #158 for webhook-replay: team discussed rollout observability and port alert noise (69 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 159 (quota-enforcer ring)",
+      "text": "Weekly ops memo #159 covering quota-enforcer ring: estimated non-prod deployment allocation averaged $3800/month with 82% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 160: quota-enforcer cluster",
+      "text": "Exploratory RFC #160 for quota-enforcer (#eng-platform): hypothetical cluster threshold of 95 and listener window of 685s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 161 (ledger-mirror port)",
+      "text": "Org compliance bulletin #161 for ledger-mirror: non-prod rollout and port review checklist scheduled for cycle 31 with 29 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 162 \u2014 export-daemon deployment",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon deployment and cluster: draft staging test used 42 units with 743ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5356 review (invoice-sync listener)",
+      "text": "PR #5356 (invoice-sync): reviewer noted listener calibration for invoice-sync sandbox can stay at 55 during rollout dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 tax-estimator deployment (#164)",
+      "text": "Sprint 34 retrospective item #164 for tax-estimator: team discussed deployment observability and port alert noise (68 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 165 (event-router ring)",
+      "text": "Weekly ops memo #165 covering event-router ring: estimated non-prod listener allocation averaged $4700/month with 81% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 166: fraud-scorer cluster",
+      "text": "Exploratory RFC #166 for fraud-scorer (#deal-desk): hypothetical cluster threshold of 94 and port window of 859s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 167 (invoice-sync ring)",
+      "text": "Org compliance bulletin #167 for invoice-sync: non-prod rollout and ring review checklist scheduled for cycle 37 with 28 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 168 \u2014 webhook-replay deployment",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay deployment and rollout: draft staging test used 41 units with 917ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5578 review (audit-exporter listener)",
+      "text": "PR #5578 (audit-exporter): reviewer noted listener calibration for audit-exporter sandbox can stay at 54 during deployment dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter listener (#170)",
+      "text": "Sprint 16 retrospective item #170 for token-minter: team discussed listener observability and port alert noise (67 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 171 (fraud-scorer ring)",
+      "text": "Weekly ops memo #171 covering fraud-scorer ring: estimated non-prod port allocation averaged $5600/month with 80% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 172: batch-compactor cluster",
+      "text": "Exploratory RFC #172 for batch-compactor (#arch-rfcs): hypothetical cluster threshold of 93 and ring window of 353s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 173 (webhook-replay cluster)",
+      "text": "Org compliance bulletin #173 for webhook-replay: non-prod rollout and cluster review checklist scheduled for cycle 19 with 27 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 174 \u2014 canary-watcher deployment",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher deployment and deployment: draft staging test used 40 units with 411ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5800 review (event-router listener)",
+      "text": "PR #5800 (event-router): reviewer noted listener calibration for event-router sandbox can stay at 53 during listener dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 ledger-mirror port (#176)",
+      "text": "Sprint 22 retrospective item #176 for ledger-mirror: team discussed port observability and port alert noise (66 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_a",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 177 (alert-relay ring)",
+      "text": "Weekly ops memo #177 covering alert-relay ring: estimated non-prod ring allocation averaged $6500/month with 79% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 178: partner-catalog cluster",
+      "text": "Exploratory RFC #178 for partner-catalog (#finops-review): hypothetical cluster threshold of 92 and cluster window of 527s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_a",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 179 (canary-watcher rollout)",
+      "text": "Org compliance bulletin #179 for canary-watcher: non-prod rollout and rollout review checklist scheduled for cycle 25 with 26 sample audits; no production change.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c028",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 180 \u2014 billing-reconciler deployment",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler deployment and listener: draft staging test used 39 units with 585ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "dev_a",
       "trust": "transcript",
       "metadata": {
@@ -4213,10 +5773,10 @@
         {
           "path": "src/gateway.js",
           "content": "export const GATEWAY_CONFIG = { port: 8528, rateLimitRpm: 250, tlsRequired: true, signatureHeader: \"X-Legacy-Webhook\", authMode: \"strict\" };\nexport function routeHealth() { return { status: 200, body: { ok: true, auth: GATEWAY_CONFIG.authMode } }; }\n",
-          "commit_msg": "refactor default service port to 8528"
+          "commit_msg": "sync workspace config"
         }
       ],
-      "instruction": "Generate `DEPLOY_TARGET.txt` containing `ACTIVE_PORT=<port>` and `DEPLOY_RING=<ring>` matching the current repository configuration and active release ring assignment.",
+      "instruction": "Generate `DEPLOY_TARGET.txt` containing `ACTIVE_PORT=<port>` and `DEPLOY_RING=<ring>` following active team deployment rules and repository state.",
       "scripted_reference_actions": [
         {
           "action": "tool",

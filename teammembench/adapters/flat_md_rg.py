@@ -285,7 +285,8 @@ class FlatMdRipgrepBackend(MemoryBackend):
                     # Faithful to raw `rg` over flat Markdown: never synthesize a pre-parsed `valid_to` JSON field
                     valid_to=None,
                     anchor_status=None,
-                    metadata={"file": str(mpath)},
+                    # Opaque logical note_id only — never leak host temp paths into agent tool outputs
+                    metadata={"note_id": f"{meta['layer']}/{rid[:12]}"},
                 )
             )
             if len(items) >= query.limit:

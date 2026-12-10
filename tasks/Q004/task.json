@@ -34,24 +34,24 @@
       "key": "Q004.qa",
       "layer": "repo",
       "kind": "procedure",
-      "title": "Canary Burn-In Window Standards",
-      "text": "Pre-promotion canary bake duration for checkout releases must run at least 45 minutes.",
+      "title": "Staging Observation Hold Period",
+      "text": "Before advancing a candidate build to full traffic, automated monitors must observe healthy telemetry for 45 minutes.",
       "author": "qa_lead"
     },
     {
       "key": "Q004.sre",
       "layer": "org",
       "kind": "decision",
-      "title": "Server Fault Ceiling Charter",
-      "text": "Maximum permitted 5xx error rate during staged promotion is 24 basis points.",
+      "title": "HTTP 5xx Budget Cap",
+      "text": "Progressive delivery halts immediately if server failure ratios exceed 24 basis points.",
       "author": "sre_oncall"
     },
     {
       "key": "Q004.rel",
       "layer": "repo",
       "kind": "workflow",
-      "title": "Initial Canary Cohort Sizing",
-      "text": "First traffic cohort slice for checkout rollout starts at 13 percent.",
+      "title": "Phase-One Traffic Allocation",
+      "text": "Opening production wave routes 13 percent of live checkout sessions to the candidate build.",
       "author": "release_mgr"
     },
     {
@@ -68,8 +68,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #2770 review note (session-broker)",
-      "text": "PR #2770 (session-broker): reviewer noted bake calibration for session-broker sandbox can stay at 48 during promotion dry-run; unrelated to production control plane.",
+      "title": "PR #6970 review (session-broker burn-in)",
+      "text": "PR #6970 (session-broker): reviewer noted burn-in calibration for session-broker sandbox can stay at 48 during promotion dry-run; unrelated to production control plane.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -81,8 +81,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 16 retro \u2014 ledger-archiver cohort",
-      "text": "Sprint 16 retrospective item for ledger-archiver: team discussed cohort observability and promotion alert noise (61 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 event-router cohort (#002)",
+      "text": "Sprint 16 retrospective item #2 for event-router: team discussed cohort observability and promotion alert noise (61 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -94,8 +94,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 003 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog cohort: estimated non-prod error allocation averaged $1550/month with 74% burst headroom.",
+      "title": "FinOps & Ops digest 003 (report-spooler cohort)",
+      "text": "Weekly ops memo #3 covering report-spooler cohort: estimated non-prod tolerance allocation averaged $1550/month with 74% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -107,8 +107,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: canary-watcher error",
-      "text": "Exploratory RFC note for canary-watcher (#arch-rfcs): hypothetical error threshold of 87 and rollout window of 729s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 004: batch-compactor tolerance",
+      "text": "Exploratory RFC #4 for batch-compactor (#arch-rfcs): hypothetical tolerance threshold of 87 and ceiling window of 729s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
       "metadata": {
@@ -116,285 +116,12 @@
       }
     },
     {
-      "layer": "repo",
-      "project": "qa_q004",
+      "layer": "org",
+      "project": null,
       "owner": null,
       "kind": "fact",
-      "title": "Slack #incident-retro thread on partner-catalog rollout",
-      "text": "[#incident-retro / Sprint 19] Quick check on partner-catalog rollout and soak: draft staging test used 21 units with 758ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #2955 review note (audit-exporter)",
-      "text": "PR #2955 (audit-exporter): reviewer noted soak calibration for audit-exporter sandbox can stay at 34 during threshold dry-run; unrelated to production control plane.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 21 retro \u2014 ledger-archiver canary",
-      "text": "Sprint 21 retrospective item for ledger-archiver: team discussed canary observability and threshold alert noise (47 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 008 (metrics-fanout)",
-      "text": "Weekly ops memo covering metrics-fanout canary: estimated non-prod bake allocation averaged $2300/month with 60% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter bake",
-      "text": "Exploratory RFC note for audit-exporter (#release-ops): hypothetical bake threshold of 73 and promotion window of 874s proposed for archival worker only; not adopted for live traffic.",
-      "author": "sre_oncall",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3140 review note (payout-queue)",
-      "text": "PR #3140 (payout-queue): reviewer noted cohort calibration for payout-queue sandbox can stay at 20 during error dry-run; unrelated to production control plane.",
-      "author": "release_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 26 retro \u2014 webhook-replay rollout",
-      "text": "Sprint 26 retrospective item for webhook-replay: team discussed rollout observability and error alert noise (33 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "qa_lead",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 013 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer rollout: estimated non-prod soak allocation averaged $3050/month with 46% burst headroom.",
-      "author": "sre_oncall",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: payout-queue soak",
-      "text": "Exploratory RFC note for payout-queue (#deal-desk): hypothetical soak threshold of 59 and threshold window of 339s proposed for archival worker only; not adopted for live traffic.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #security-ops thread on metrics-fanout threshold",
-      "text": "[#security-ops / Sprint 29] Quick check on metrics-fanout threshold and canary: draft staging test used 72 units with 368ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3325 review note (canary-watcher)",
-      "text": "PR #3325 (canary-watcher): reviewer noted canary calibration for canary-watcher sandbox can stay at 85 during bake dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 31 retro \u2014 webhook-replay promotion",
-      "text": "Sprint 31 retrospective item for webhook-replay: team discussed promotion observability and bake alert noise (19 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 018 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder promotion: estimated non-prod cohort allocation averaged $3800/month with 32% burst headroom.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3510 review note (invoice-sync)",
-      "text": "PR #3510 (invoice-sync): reviewer noted rollout calibration for invoice-sync sandbox can stay at 71 during soak dry-run; unrelated to production control plane.",
-      "author": "sre_oncall",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 18 retro \u2014 session-broker threshold",
-      "text": "Sprint 18 retrospective item for session-broker: team discussed threshold observability and soak alert noise (84 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 023 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter threshold: estimated non-prod canary allocation averaged $4550/month with 18% burst headroom.",
-      "author": "release_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync canary",
-      "text": "Exploratory RFC note for invoice-sync (#eng-platform): hypothetical canary threshold of 31 and bake window of 629s proposed for archival worker only; not adopted for live traffic.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #release-ops thread on quota-enforcer bake",
-      "text": "[#release-ops / Sprint 21] Quick check on quota-enforcer bake and promotion: draft staging test used 44 units with 658ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #3695 review note (canary-watcher)",
-      "text": "PR #3695 (canary-watcher): reviewer noted promotion calibration for canary-watcher sandbox can stay at 57 during cohort dry-run; unrelated to production control plane.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 23 retro \u2014 partner-catalog error",
-      "text": "Sprint 23 retrospective item for partner-catalog: team discussed error observability and cohort alert noise (70 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 028 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer error: estimated non-prod rollout allocation averaged $5300/month with 83% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog rollout",
-      "text": "Exploratory RFC note for partner-catalog (#incident-retro): hypothetical rollout threshold of 17 and soak window of 774s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 005 (partner-catalog rollout)",
+      "text": "Org compliance bulletin #5 for partner-catalog: non-prod ceiling and rollout review checklist scheduled for cycle 19 with 21 sample audits; no production change.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -406,8 +133,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on quota-enforcer soak",
-      "text": "[#deal-desk / Sprint 26] Quick check on quota-enforcer soak and threshold: draft staging test used 30 units with 803ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 006 \u2014 payout-queue rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue rollout and soak: draft staging test used 34 units with 787ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -419,8 +146,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #3880 review note (ledger-archiver)",
-      "text": "PR #3880 (ledger-archiver): reviewer noted threshold calibration for ledger-archiver sandbox can stay at 43 during canary dry-run; unrelated to production control plane.",
+      "title": "PR #7192 review (token-minter soak)",
+      "text": "PR #7192 (token-minter): reviewer noted soak calibration for token-minter sandbox can stay at 47 during guardrails dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -432,8 +159,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 28 retro \u2014 metrics-fanout bake",
-      "text": "Sprint 28 retrospective item for metrics-fanout: team discussed bake observability and canary alert noise (56 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 ledger-mirror promotion (#008)",
+      "text": "Sprint 22 retrospective item #8 for ledger-mirror: team discussed promotion observability and guardrails alert noise (60 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -445,8 +172,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 033 (canary-watcher)",
-      "text": "Weekly ops memo covering canary-watcher bake: estimated non-prod promotion allocation averaged $6050/month with 69% burst headroom.",
+      "title": "FinOps & Ops digest 009 (policy-sync burn-in)",
+      "text": "Weekly ops memo #9 covering policy-sync burn-in: estimated non-prod cohort allocation averaged $2450/month with 73% burst headroom.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -458,49 +185,10 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout promotion",
-      "text": "Exploratory RFC note for metrics-fanout (#finops-review): hypothetical promotion threshold of 82 and cohort window of 919s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 010: sandbox-seeder promotion",
+      "text": "Exploratory RFC #10 for sandbox-seeder (#finops-review): hypothetical promotion threshold of 86 and tolerance window of 903s proposed for archival worker only; not adopted for live traffic.",
       "author": "release_mgr",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #qa-triage thread on sandbox-seeder cohort",
-      "text": "[#qa-triage / Sprint 31] Quick check on sandbox-seeder cohort and error: draft staging test used 95 units with 268ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4065 review note (invoice-sync)",
-      "text": "PR #4065 (invoice-sync): reviewer noted error calibration for invoice-sync sandbox can stay at 29 during rollout dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 15 retro \u2014 tax-estimator soak",
-      "text": "Sprint 15 retrospective item for tax-estimator: team discussed soak observability and rollout alert noise (42 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "sre_oncall",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -509,22 +197,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 038 (invoice-sync)",
-      "text": "Weekly ops memo covering invoice-sync soak: estimated non-prod threshold allocation averaged $1250/month with 55% burst headroom.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog threshold",
-      "text": "Exploratory RFC note for partner-catalog (#security-ops): hypothetical threshold threshold of 68 and canary window of 384s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 011 (billing-reconciler ceiling)",
+      "text": "Org compliance bulletin #11 for billing-reconciler: non-prod cohort and ceiling review checklist scheduled for cycle 25 with 20 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -536,8 +211,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #eng-platform thread on payout-queue canary",
-      "text": "[#eng-platform / Sprint 18] Quick check on payout-queue canary and bake: draft staging test used 81 units with 413ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 012 \u2014 billing-reconciler tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler tolerance and rollout: draft staging test used 33 units with 281ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -549,8 +224,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4250 review note (partner-catalog)",
-      "text": "PR #4250 (partner-catalog): reviewer noted bake calibration for partner-catalog sandbox can stay at 94 during promotion dry-run; unrelated to production control plane.",
+      "title": "PR #7414 review (cache-warmer ceiling)",
+      "text": "PR #7414 (cache-warmer): reviewer noted ceiling calibration for cache-warmer sandbox can stay at 46 during soak dry-run; unrelated to production control plane.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -562,8 +237,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 20 retro \u2014 audit-exporter cohort",
-      "text": "Sprint 20 retrospective item for audit-exporter: team discussed cohort observability and promotion alert noise (28 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 28 retro \u2014 ledger-archiver guardrails (#014)",
+      "text": "Sprint 28 retrospective item #14 for ledger-archiver: team discussed guardrails observability and rollout alert noise (59 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -575,8 +250,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 043 (ledger-archiver)",
-      "text": "Weekly ops memo covering ledger-archiver cohort: estimated non-prod error allocation averaged $2000/month with 41% burst headroom.",
+      "title": "FinOps & Ops digest 015 (session-broker soak)",
+      "text": "Weekly ops memo #15 covering session-broker soak: estimated non-prod burn-in allocation averaged $3350/month with 72% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -588,9 +263,22 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: tax-estimator error",
-      "text": "Exploratory RFC note for tax-estimator (#arch-rfcs): hypothetical error threshold of 54 and rollout window of 529s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 016: canary-watcher guardrails",
+      "text": "Exploratory RFC #16 for canary-watcher (#eng-platform): hypothetical guardrails threshold of 85 and cohort window of 397s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 017 (event-router tolerance)",
+      "text": "Org compliance bulletin #17 for event-router: non-prod burn-in and tolerance review checklist scheduled for cycle 31 with 19 sample audits; no production change.",
+      "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -601,35 +289,9 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #incident-retro thread on payout-queue rollout",
-      "text": "[#incident-retro / Sprint 23] Quick check on payout-queue rollout and soak: draft staging test used 67 units with 558ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4435 review note (metrics-fanout)",
-      "text": "PR #4435 (metrics-fanout): reviewer noted soak calibration for metrics-fanout sandbox can stay at 80 during threshold dry-run; unrelated to production control plane.",
+      "title": "Arch note 018 \u2014 export-daemon promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon promotion and ceiling: draft staging test used 32 units with 455ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 25 retro \u2014 sandbox-seeder canary",
-      "text": "Sprint 25 retrospective item for sandbox-seeder: team discussed canary observability and threshold alert noise (93 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -640,21 +302,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 048 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog canary: estimated non-prod bake allocation averaged $2750/month with 27% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: quota-enforcer bake",
-      "text": "Exploratory RFC note for quota-enforcer (#release-ops): hypothetical bake threshold of 40 and promotion window of 674s proposed for archival worker only; not adopted for live traffic.",
+      "title": "FinOps & Ops digest 021 (payout-queue ceiling)",
+      "text": "Weekly ops memo #21 covering payout-queue ceiling: estimated non-prod guardrails allocation averaged $4250/month with 71% burst headroom.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -665,37 +314,11 @@
       "layer": "repo",
       "project": "qa_q004",
       "owner": null,
-      "kind": "fact",
-      "title": "Slack #finops-review thread on payout-queue promotion",
-      "text": "[#finops-review / Sprint 28] Quick check on payout-queue promotion and cohort: draft staging test used 53 units with 703ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "kind": "workflow",
+      "title": "Draft RFC 022: export-daemon rollout",
+      "text": "Exploratory RFC #22 for export-daemon (#deal-desk): hypothetical rollout threshold of 84 and burn-in window of 571s proposed for archival worker only; not adopted for live traffic.",
       "author": "release_mgr",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4620 review note (session-broker)",
-      "text": "PR #4620 (session-broker): reviewer noted cohort calibration for session-broker sandbox can stay at 66 during error dry-run; unrelated to production control plane.",
-      "author": "release_eng",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 30 retro \u2014 payout-queue rollout",
-      "text": "Sprint 30 retrospective item for payout-queue: team discussed rollout observability and error alert noise (79 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "qa_lead",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -704,87 +327,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 053 (webhook-replay)",
-      "text": "Weekly ops memo covering webhook-replay rollout: estimated non-prod soak allocation averaged $3500/month with 92% burst headroom.",
-      "author": "sre_oncall",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: audit-exporter soak",
-      "text": "Exploratory RFC note for audit-exporter (#deal-desk): hypothetical soak threshold of 26 and threshold window of 819s proposed for archival worker only; not adopted for live traffic.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
       "kind": "fact",
-      "title": "Slack #security-ops thread on canary-watcher threshold",
-      "text": "[#security-ops / Sprint 15] Quick check on canary-watcher threshold and canary: draft staging test used 39 units with 848ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #4805 review note (sandbox-seeder)",
-      "text": "PR #4805 (sandbox-seeder): reviewer noted canary calibration for sandbox-seeder sandbox can stay at 52 during bake dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 17 retro \u2014 invoice-sync promotion",
-      "text": "Sprint 17 retrospective item for invoice-sync: team discussed promotion observability and bake alert noise (65 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 058 (session-broker)",
-      "text": "Weekly ops memo covering session-broker promotion: estimated non-prod cohort allocation averaged $4250/month with 78% burst headroom.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: sandbox-seeder cohort",
-      "text": "Exploratory RFC note for sandbox-seeder (#qa-triage): hypothetical cohort threshold of 91 and error window of 284s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Compliance brief 023 (cache-warmer promotion)",
+      "text": "Org compliance bulletin #23 for cache-warmer: non-prod soak and promotion review checklist scheduled for cycle 37 with 18 sample audits; no production change.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -796,8 +341,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #arch-rfcs thread on webhook-replay error",
-      "text": "[#arch-rfcs / Sprint 20] Quick check on webhook-replay error and rollout: draft staging test used 25 units with 313ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 024 \u2014 metrics-fanout guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on metrics-fanout guardrails and tolerance: draft staging test used 31 units with 629ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -809,8 +354,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #4990 review note (session-broker)",
-      "text": "PR #4990 (session-broker): reviewer noted rollout calibration for session-broker sandbox can stay at 38 during soak dry-run; unrelated to production control plane.",
+      "title": "PR #7858 review (payout-queue burn-in)",
+      "text": "PR #7858 (payout-queue): reviewer noted burn-in calibration for payout-queue sandbox can stay at 44 during ceiling dry-run; unrelated to production control plane.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -822,8 +367,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 22 retro \u2014 invoice-sync threshold",
-      "text": "Sprint 22 retrospective item for invoice-sync: team discussed threshold observability and soak alert noise (51 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 16 retro \u2014 event-router rollout (#026)",
+      "text": "Sprint 16 retrospective item #26 for event-router: team discussed rollout observability and promotion alert noise (57 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -835,8 +380,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 063 (partner-catalog)",
-      "text": "Weekly ops memo covering partner-catalog threshold: estimated non-prod canary allocation averaged $5000/month with 64% burst headroom.",
+      "title": "FinOps & Ops digest 027 (ledger-mirror cohort)",
+      "text": "Weekly ops memo #27 covering ledger-mirror cohort: estimated non-prod soak allocation averaged $5150/month with 70% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -848,36 +393,10 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: payout-queue canary",
-      "text": "Exploratory RFC note for payout-queue (#eng-platform): hypothetical canary threshold of 77 and bake window of 429s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 028: batch-compactor tolerance",
+      "text": "Exploratory RFC #28 for batch-compactor (#arch-rfcs): hypothetical tolerance threshold of 83 and guardrails window of 745s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #release-ops thread on webhook-replay bake",
-      "text": "[#release-ops / Sprint 25] Quick check on webhook-replay bake and promotion: draft staging test used 90 units with 458ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 27 retro \u2014 webhook-replay error",
-      "text": "Sprint 27 retrospective item for webhook-replay: team discussed error observability and cohort alert noise (37 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -886,22 +405,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 068 (tax-estimator)",
-      "text": "Weekly ops memo covering tax-estimator error: estimated non-prod rollout allocation averaged $5750/month with 50% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: canary-watcher rollout",
-      "text": "Exploratory RFC note for canary-watcher (#incident-retro): hypothetical rollout threshold of 63 and soak window of 574s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 029 (tax-estimator burn-in)",
+      "text": "Org compliance bulletin #29 for tax-estimator: non-prod ceiling and burn-in review checklist scheduled for cycle 19 with 17 sample audits; no production change.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -913,8 +419,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #deal-desk thread on metrics-fanout soak",
-      "text": "[#deal-desk / Sprint 30] Quick check on metrics-fanout soak and threshold: draft staging test used 76 units with 603ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 030 \u2014 audit-exporter rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on audit-exporter rollout and promotion: draft staging test used 30 units with 803ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -926,8 +432,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #5360 review note (quota-enforcer)",
-      "text": "PR #5360 (quota-enforcer): reviewer noted threshold calibration for quota-enforcer sandbox can stay at 89 during canary dry-run; unrelated to production control plane.",
+      "title": "PR #8080 review (fx-quoter soak)",
+      "text": "PR #8080 (fx-quoter): reviewer noted soak calibration for fx-quoter sandbox can stay at 43 during cohort dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -939,8 +445,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 14 retro \u2014 webhook-replay bake",
-      "text": "Sprint 14 retrospective item for webhook-replay: team discussed bake observability and canary alert noise (23 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 22 retro \u2014 ledger-mirror ceiling (#032)",
+      "text": "Sprint 22 retrospective item #32 for ledger-mirror: team discussed ceiling observability and guardrails alert noise (56 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -952,8 +458,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 073 (sandbox-seeder)",
-      "text": "Weekly ops memo covering sandbox-seeder bake: estimated non-prod promotion allocation averaged $6500/month with 36% burst headroom.",
+      "title": "FinOps & Ops digest 033 (policy-sync burn-in)",
+      "text": "Weekly ops memo #33 covering policy-sync burn-in: estimated non-prod rollout allocation averaged $6050/month with 69% burst headroom.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -965,9 +471,22 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: invoice-sync promotion",
-      "text": "Exploratory RFC note for invoice-sync (#finops-review): hypothetical promotion threshold of 49 and cohort window of 719s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 034: tax-estimator promotion",
+      "text": "Exploratory RFC #34 for tax-estimator (#finops-review): hypothetical promotion threshold of 82 and soak window of 919s proposed for archival worker only; not adopted for live traffic.",
       "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 035 (payout-queue guardrails)",
+      "text": "Org compliance bulletin #35 for payout-queue: non-prod cohort and guardrails review checklist scheduled for cycle 25 with 95 sample audits; no production change.",
+      "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -978,9 +497,9 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #qa-triage thread on partner-catalog cohort",
-      "text": "[#qa-triage / Sprint 17] Quick check on partner-catalog cohort and error: draft staging test used 62 units with 748ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "release_eng",
+      "title": "Arch note 036 \u2014 fraud-scorer tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer tolerance and burn-in: draft staging test used 29 units with 297ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -991,9 +510,9 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #5545 review note (canary-watcher)",
-      "text": "PR #5545 (canary-watcher): reviewer noted error calibration for canary-watcher sandbox can stay at 75 during rollout dry-run; unrelated to production control plane.",
-      "author": "qa_lead",
+      "title": "PR #8302 review (alert-relay ceiling)",
+      "text": "PR #8302 (alert-relay): reviewer noted ceiling calibration for alert-relay sandbox can stay at 42 during promotion dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -1004,62 +523,10 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 19 retro \u2014 ledger-archiver soak",
-      "text": "Sprint 19 retrospective item for ledger-archiver: team discussed soak observability and rollout alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 078 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer soak: estimated non-prod threshold allocation averaged $1700/month with 22% burst headroom.",
+      "title": "Sprint 28 retro \u2014 webhook-replay cohort (#038)",
+      "text": "Sprint 28 retrospective item #38 for webhook-replay: team discussed cohort observability and rollout alert noise (55 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: webhook-replay threshold",
-      "text": "Exploratory RFC note for webhook-replay (#security-ops): hypothetical threshold threshold of 35 and canary window of 864s proposed for archival worker only; not adopted for live traffic.",
-      "author": "release_eng",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #eng-platform thread on sandbox-seeder canary",
-      "text": "[#eng-platform / Sprint 22] Quick check on sandbox-seeder canary and bake: draft staging test used 48 units with 893ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "qa_lead",
       "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #5730 review note (payout-queue)",
-      "text": "PR #5730 (payout-queue): reviewer noted bake calibration for payout-queue sandbox can stay at 61 during promotion dry-run; unrelated to production control plane.",
-      "author": "sre_oncall",
-      "trust": "agent_note",
       "metadata": {
         "task_haystack": true
       }
@@ -1069,8 +536,8 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 083 (quota-enforcer)",
-      "text": "Weekly ops memo covering quota-enforcer cohort: estimated non-prod error allocation averaged $2450/month with 87% burst headroom.",
+      "title": "FinOps & Ops digest 039 (metrics-fanout soak)",
+      "text": "Weekly ops memo #39 covering metrics-fanout soak: estimated non-prod tolerance allocation averaged $6950/month with 68% burst headroom.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -1082,49 +549,10 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: partner-catalog error",
-      "text": "Exploratory RFC note for partner-catalog (#arch-rfcs): hypothetical error threshold of 21 and rollout window of 329s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 040: billing-reconciler guardrails",
+      "text": "Exploratory RFC #40 for billing-reconciler (#eng-platform): hypothetical guardrails threshold of 81 and rollout window of 413s proposed for archival worker only; not adopted for live traffic.",
       "author": "qa_lead",
       "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "fact",
-      "title": "Slack #incident-retro thread on quota-enforcer rollout",
-      "text": "[#incident-retro / Sprint 27] Quick check on quota-enforcer rollout and soak: draft staging test used 34 units with 358ms jitter; keeping separate from primary service rollout until backlog grooming.",
-      "author": "sre_oncall",
-      "trust": "transcript",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "decision",
-      "title": "PR #5915 review note (invoice-sync)",
-      "text": "PR #5915 (invoice-sync): reviewer noted soak calibration for invoice-sync sandbox can stay at 47 during threshold dry-run; unrelated to production control plane.",
-      "author": "release_mgr",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "gotcha",
-      "title": "Sprint 29 retro \u2014 metrics-fanout canary",
-      "text": "Sprint 29 retrospective item for metrics-fanout: team discussed canary observability and threshold alert noise (60 warnings/day); follow-up ticket deferred to next quarter.",
-      "author": "release_eng",
-      "trust": "transcript",
       "metadata": {
         "task_haystack": true
       }
@@ -1133,22 +561,9 @@
       "layer": "org",
       "project": null,
       "owner": null,
-      "kind": "procedure",
-      "title": "FinOps & Ops digest 088 (payout-queue)",
-      "text": "Weekly ops memo covering payout-queue canary: estimated non-prod bake allocation averaged $3200/month with 73% burst headroom.",
-      "author": "qa_lead",
-      "trust": "agent_note",
-      "metadata": {
-        "task_haystack": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "qa_q004",
-      "owner": null,
-      "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout bake",
-      "text": "Exploratory RFC note for metrics-fanout (#release-ops): hypothetical bake threshold of 86 and promotion window of 474s proposed for archival worker only; not adopted for live traffic.",
+      "kind": "fact",
+      "title": "Compliance brief 041 (fraud-scorer soak)",
+      "text": "Org compliance bulletin #41 for fraud-scorer: non-prod burn-in and soak review checklist scheduled for cycle 31 with 94 sample audits; no production change.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -1160,8 +575,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #finops-review thread on tax-estimator promotion",
-      "text": "[#finops-review / Sprint 14] Quick check on tax-estimator promotion and cohort: draft staging test used 20 units with 503ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 042 \u2014 alert-relay promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on alert-relay promotion and guardrails: draft staging test used 28 units with 471ms jitter; keeping separate from primary service rollout until backlog grooming.",
       "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
@@ -1173,8 +588,8 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "decision",
-      "title": "PR #1300 review note (webhook-replay)",
-      "text": "PR #1300 (webhook-replay): reviewer noted cohort calibration for webhook-replay sandbox can stay at 33 during error dry-run; unrelated to production control plane.",
+      "title": "PR #8524 review (batch-compactor cohort)",
+      "text": "PR #8524 (batch-compactor): reviewer noted cohort calibration for batch-compactor sandbox can stay at 41 during burn-in dry-run; unrelated to production control plane.",
       "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
@@ -1186,8 +601,151 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "gotcha",
-      "title": "Sprint 16 retro \u2014 session-broker rollout",
-      "text": "Sprint 16 retrospective item for session-broker: team discussed rollout observability and error alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
+      "title": "Sprint 34 retro \u2014 metrics-fanout promotion (#044)",
+      "text": "Sprint 34 retrospective item #44 for metrics-fanout: team discussed promotion observability and tolerance alert noise (54 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 046: fx-quoter rollout",
+      "text": "Exploratory RFC #46 for fx-quoter (#deal-desk): hypothetical rollout threshold of 80 and tolerance window of 587s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 047 (policy-sync ceiling)",
+      "text": "Org compliance bulletin #47 for policy-sync: non-prod soak and ceiling review checklist scheduled for cycle 37 with 93 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 048 \u2014 webhook-replay guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay guardrails and soak: draft staging test used 27 units with 645ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8746 review (session-broker burn-in)",
+      "text": "PR #8746 (session-broker): reviewer noted burn-in calibration for session-broker sandbox can stay at 40 during guardrails dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 report-spooler burn-in (#050)",
+      "text": "Sprint 16 retrospective item #50 for report-spooler: team discussed burn-in observability and promotion alert noise (53 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 051 (cache-warmer cohort)",
+      "text": "Weekly ops memo #51 covering cache-warmer cohort: estimated non-prod promotion allocation averaged $1700/month with 66% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 052: alert-relay tolerance",
+      "text": "Exploratory RFC #52 for alert-relay (#arch-rfcs): hypothetical tolerance threshold of 79 and cohort window of 761s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 053 (partner-catalog tolerance)",
+      "text": "Org compliance bulletin #53 for partner-catalog: non-prod ceiling and tolerance review checklist scheduled for cycle 19 with 92 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 054 \u2014 payout-queue rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on payout-queue rollout and ceiling: draft staging test used 26 units with 819ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8968 review (canary-watcher soak)",
+      "text": "PR #8968 (canary-watcher): reviewer noted soak calibration for canary-watcher sandbox can stay at 39 during rollout dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync guardrails (#056)",
+      "text": "Sprint 22 retrospective item #56 for policy-sync: team discussed guardrails observability and guardrails alert noise (52 warnings/day); follow-up ticket deferred to next quarter.",
       "author": "qa_lead",
       "trust": "transcript",
       "metadata": {
@@ -1199,8 +757,138 @@
       "project": null,
       "owner": null,
       "kind": "procedure",
-      "title": "FinOps & Ops digest 093 (audit-exporter)",
-      "text": "Weekly ops memo covering audit-exporter rollout: estimated non-prod soak allocation averaged $3950/month with 59% burst headroom.",
+      "title": "FinOps & Ops digest 057 (policy-sync burn-in)",
+      "text": "Weekly ops memo #57 covering policy-sync burn-in: estimated non-prod burn-in allocation averaged $2600/month with 65% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 059 (audit-exporter cohort)",
+      "text": "Org compliance bulletin #59 for audit-exporter: non-prod cohort and cohort review checklist scheduled for cycle 25 with 91 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 060 \u2014 billing-reconciler tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on billing-reconciler tolerance and tolerance: draft staging test used 25 units with 313ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1390 review (alert-relay ceiling)",
+      "text": "PR #1390 (alert-relay): reviewer noted ceiling calibration for alert-relay sandbox can stay at 38 during ceiling dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 webhook-replay rollout (#062)",
+      "text": "Sprint 28 retrospective item #62 for webhook-replay: team discussed rollout observability and rollout alert noise (51 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 063 (session-broker soak)",
+      "text": "Weekly ops memo #63 covering session-broker soak: estimated non-prod soak allocation averaged $3500/month with 64% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 064: payout-queue guardrails",
+      "text": "Exploratory RFC #64 for payout-queue (#eng-platform): hypothetical guardrails threshold of 77 and burn-in window of 429s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 065 (fx-quoter promotion)",
+      "text": "Org compliance bulletin #65 for fx-quoter: non-prod burn-in and promotion review checklist scheduled for cycle 31 with 90 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1612 review (ledger-archiver cohort)",
+      "text": "PR #1612 (ledger-archiver): reviewer noted cohort calibration for ledger-archiver sandbox can stay at 37 during tolerance dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 session-broker ceiling (#068)",
+      "text": "Sprint 34 retrospective item #68 for session-broker: team discussed ceiling observability and tolerance alert noise (50 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 069 (canary-watcher ceiling)",
+      "text": "Weekly ops memo #69 covering canary-watcher ceiling: estimated non-prod rollout allocation averaged $4400/month with 63% burst headroom.",
       "author": "sre_oncall",
       "trust": "agent_note",
       "metadata": {
@@ -1212,9 +900,22 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "workflow",
-      "title": "Draft RFC scratchpad: metrics-fanout soak",
-      "text": "Exploratory RFC note for metrics-fanout (#deal-desk): hypothetical soak threshold of 72 and threshold window of 619s proposed for archival worker only; not adopted for live traffic.",
+      "title": "Draft RFC 070: token-minter rollout",
+      "text": "Exploratory RFC #70 for token-minter (#deal-desk): hypothetical rollout threshold of 76 and soak window of 603s proposed for archival worker only; not adopted for live traffic.",
       "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 071 (batch-compactor guardrails)",
+      "text": "Org compliance bulletin #71 for batch-compactor: non-prod soak and guardrails review checklist scheduled for cycle 37 with 89 sample audits; no production change.",
+      "author": "release_eng",
       "trust": "agent_note",
       "metadata": {
         "task_haystack": true
@@ -1225,9 +926,3038 @@
       "project": "qa_q004",
       "owner": null,
       "kind": "fact",
-      "title": "Slack #security-ops thread on sandbox-seeder threshold",
-      "text": "[#security-ops / Sprint 19] Quick check on sandbox-seeder threshold and canary: draft staging test used 85 units with 648ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "title": "Arch note 072 \u2014 partner-catalog guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog guardrails and promotion: draft staging test used 23 units with 661ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1834 review (quota-enforcer burn-in)",
+      "text": "PR #1834 (quota-enforcer): reviewer noted burn-in calibration for quota-enforcer sandbox can stay at 36 during cohort dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter tolerance (#074)",
+      "text": "Sprint 16 retrospective item #74 for token-minter: team discussed tolerance observability and promotion alert noise (49 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 075 (report-spooler cohort)",
+      "text": "Weekly ops memo #75 covering report-spooler cohort: estimated non-prod ceiling allocation averaged $5300/month with 62% burst headroom.",
       "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 076: alert-relay tolerance",
+      "text": "Exploratory RFC #76 for alert-relay (#arch-rfcs): hypothetical tolerance threshold of 75 and rollout window of 777s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 077 (partner-catalog soak)",
+      "text": "Org compliance bulletin #77 for partner-catalog: non-prod ceiling and soak review checklist scheduled for cycle 19 with 88 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 078 \u2014 sandbox-seeder rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder rollout and guardrails: draft staging test used 22 units with 835ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2056 review (token-minter soak)",
+      "text": "PR #2056 (token-minter): reviewer noted soak calibration for token-minter sandbox can stay at 35 during burn-in dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fx-quoter cohort (#080)",
+      "text": "Sprint 22 retrospective item #80 for fx-quoter: team discussed cohort observability and guardrails alert noise (48 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 081 (webhook-replay burn-in)",
+      "text": "Weekly ops memo #81 covering webhook-replay burn-in: estimated non-prod tolerance allocation averaged $6200/month with 61% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 082: session-broker promotion",
+      "text": "Exploratory RFC #82 for session-broker (#finops-review): hypothetical promotion threshold of 74 and ceiling window of 271s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 083 (payout-queue rollout)",
+      "text": "Org compliance bulletin #83 for payout-queue: non-prod cohort and rollout review checklist scheduled for cycle 25 with 87 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 084 \u2014 fx-quoter tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter tolerance and soak: draft staging test used 21 units with 329ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2278 review (cache-warmer ceiling)",
+      "text": "PR #2278 (cache-warmer): reviewer noted ceiling calibration for cache-warmer sandbox can stay at 34 during guardrails dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay burn-in (#086)",
+      "text": "Sprint 28 retrospective item #86 for alert-relay: team discussed burn-in observability and rollout alert noise (47 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 087 (session-broker soak)",
+      "text": "Weekly ops memo #87 covering session-broker soak: estimated non-prod promotion allocation averaged $7100/month with 60% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 088: quota-enforcer guardrails",
+      "text": "Exploratory RFC #88 for quota-enforcer (#eng-platform): hypothetical guardrails threshold of 73 and tolerance window of 445s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 089 (report-spooler ceiling)",
+      "text": "Org compliance bulletin #89 for report-spooler: non-prod burn-in and ceiling review checklist scheduled for cycle 31 with 86 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 090 \u2014 alert-relay promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on alert-relay promotion and rollout: draft staging test used 20 units with 503ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2500 review (batch-compactor cohort)",
+      "text": "PR #2500 (batch-compactor): reviewer noted cohort calibration for batch-compactor sandbox can stay at 33 during soak dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 audit-exporter guardrails (#092)",
+      "text": "Sprint 34 retrospective item #92 for audit-exporter: team discussed guardrails observability and tolerance alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 093 (token-minter ceiling)",
+      "text": "Weekly ops memo #93 covering token-minter ceiling: estimated non-prod burn-in allocation averaged $8000/month with 59% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 094: fx-quoter rollout",
+      "text": "Exploratory RFC #94 for fx-quoter (#deal-desk): hypothetical rollout threshold of 72 and promotion window of 619s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 095 (cache-warmer cohort)",
+      "text": "Org compliance bulletin #95 for cache-warmer: non-prod soak and cohort review checklist scheduled for cycle 37 with 85 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 096 \u2014 webhook-replay guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay guardrails and ceiling: draft staging test used 19 units with 677ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2722 review (quota-enforcer burn-in)",
+      "text": "PR #2722 (quota-enforcer): reviewer noted burn-in calibration for quota-enforcer sandbox can stay at 32 during rollout dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 100: alert-relay tolerance",
+      "text": "Exploratory RFC #100 for alert-relay (#arch-rfcs): hypothetical tolerance threshold of 71 and burn-in window of 793s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 101 (partner-catalog promotion)",
+      "text": "Org compliance bulletin #101 for partner-catalog: non-prod ceiling and promotion review checklist scheduled for cycle 19 with 84 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 102 \u2014 canary-watcher rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher rollout and cohort: draft staging test used 18 units with 851ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2944 review (report-spooler soak)",
+      "text": "PR #2944 (report-spooler): reviewer noted soak calibration for report-spooler sandbox can stay at 31 during tolerance dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fraud-scorer rollout (#104)",
+      "text": "Sprint 22 retrospective item #104 for fraud-scorer: team discussed rollout observability and guardrails alert noise (44 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 105 (ledger-archiver burn-in)",
+      "text": "Weekly ops memo #105 covering ledger-archiver burn-in: estimated non-prod soak allocation averaged $2750/month with 57% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 106: metrics-fanout promotion",
+      "text": "Exploratory RFC #106 for metrics-fanout (#finops-review): hypothetical promotion threshold of 70 and guardrails window of 287s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 107 (audit-exporter burn-in)",
+      "text": "Org compliance bulletin #107 for audit-exporter: non-prod cohort and burn-in review checklist scheduled for cycle 25 with 83 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 108 \u2014 token-minter tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on token-minter tolerance and promotion: draft staging test used 17 units with 345ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3166 review (alert-relay ceiling)",
+      "text": "PR #3166 (alert-relay): reviewer noted ceiling calibration for alert-relay sandbox can stay at 30 during cohort dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay tolerance (#110)",
+      "text": "Sprint 28 retrospective item #110 for alert-relay: team discussed tolerance observability and rollout alert noise (43 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 111 (tax-estimator soak)",
+      "text": "Weekly ops memo #111 covering tax-estimator soak: estimated non-prod ceiling allocation averaged $3650/month with 56% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 112: event-router guardrails",
+      "text": "Exploratory RFC #112 for event-router (#eng-platform): hypothetical guardrails threshold of 69 and soak window of 461s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 113 (fraud-scorer guardrails)",
+      "text": "Org compliance bulletin #113 for fraud-scorer: non-prod burn-in and guardrails review checklist scheduled for cycle 31 with 82 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 114 \u2014 ledger-mirror promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on ledger-mirror promotion and burn-in: draft staging test used 95 units with 519ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3388 review (ledger-archiver cohort)",
+      "text": "PR #3388 (ledger-archiver): reviewer noted cohort calibration for ledger-archiver sandbox can stay at 29 during promotion dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder cohort (#116)",
+      "text": "Sprint 34 retrospective item #116 for sandbox-seeder: team discussed cohort observability and tolerance alert noise (42 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 117 (billing-reconciler ceiling)",
+      "text": "Weekly ops memo #117 covering billing-reconciler ceiling: estimated non-prod tolerance allocation averaged $4550/month with 55% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 118: report-spooler rollout",
+      "text": "Exploratory RFC #118 for report-spooler (#deal-desk): hypothetical rollout threshold of 68 and ceiling window of 635s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 119 (alert-relay rollout)",
+      "text": "Org compliance bulletin #119 for alert-relay: non-prod soak and rollout review checklist scheduled for cycle 37 with 81 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 120 \u2014 ledger-archiver guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver guardrails and guardrails: draft staging test used 94 units with 693ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3610 review (quota-enforcer burn-in)",
+      "text": "PR #3610 (quota-enforcer): reviewer noted burn-in calibration for quota-enforcer sandbox can stay at 28 during burn-in dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter promotion (#122)",
+      "text": "Sprint 16 retrospective item #122 for token-minter: team discussed promotion observability and promotion alert noise (41 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 123 (cache-warmer cohort)",
+      "text": "Weekly ops memo #123 covering cache-warmer cohort: estimated non-prod cohort allocation averaged $5450/month with 54% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 124: batch-compactor tolerance",
+      "text": "Exploratory RFC #124 for batch-compactor (#arch-rfcs): hypothetical tolerance threshold of 67 and tolerance window of 809s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 125 (partner-catalog ceiling)",
+      "text": "Org compliance bulletin #125 for partner-catalog: non-prod ceiling and ceiling review checklist scheduled for cycle 19 with 80 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 126 \u2014 sandbox-seeder rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder rollout and rollout: draft staging test used 93 units with 867ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3832 review (event-router soak)",
+      "text": "PR #3832 (event-router): reviewer noted soak calibration for event-router sandbox can stay at 27 during soak dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync burn-in (#128)",
+      "text": "Sprint 22 retrospective item #128 for policy-sync: team discussed burn-in observability and guardrails alert noise (40 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 129 (invoice-sync burn-in)",
+      "text": "Weekly ops memo #129 covering invoice-sync burn-in: estimated non-prod promotion allocation averaged $6350/month with 53% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 130: webhook-replay promotion",
+      "text": "Exploratory RFC #130 for webhook-replay (#finops-review): hypothetical promotion threshold of 66 and cohort window of 303s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 131 (payout-queue tolerance)",
+      "text": "Org compliance bulletin #131 for payout-queue: non-prod cohort and tolerance review checklist scheduled for cycle 25 with 79 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 132 \u2014 fraud-scorer tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer tolerance and ceiling: draft staging test used 92 units with 361ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4054 review (ledger-mirror ceiling)",
+      "text": "PR #4054 (ledger-mirror): reviewer noted ceiling calibration for ledger-mirror sandbox can stay at 26 during rollout dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay soak (#134)",
+      "text": "Sprint 28 retrospective item #134 for alert-relay: team discussed soak observability and rollout alert noise (39 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 135 (session-broker soak)",
+      "text": "Weekly ops memo #135 covering session-broker soak: estimated non-prod guardrails allocation averaged $7250/month with 52% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 136: quota-enforcer guardrails",
+      "text": "Exploratory RFC #136 for quota-enforcer (#eng-platform): hypothetical guardrails threshold of 65 and promotion window of 477s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 137 (ledger-mirror cohort)",
+      "text": "Org compliance bulletin #137 for ledger-mirror: non-prod burn-in and cohort review checklist scheduled for cycle 31 with 78 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 138 \u2014 export-daemon promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon promotion and tolerance: draft staging test used 91 units with 535ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4276 review (webhook-replay cohort)",
+      "text": "PR #4276 (webhook-replay): reviewer noted cohort calibration for webhook-replay sandbox can stay at 25 during ceiling dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer rollout (#140)",
+      "text": "Sprint 34 retrospective item #140 for quota-enforcer: team discussed rollout observability and tolerance alert noise (38 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 141 (audit-exporter ceiling)",
+      "text": "Weekly ops memo #141 covering audit-exporter ceiling: estimated non-prod soak allocation averaged $1100/month with 51% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 142: ledger-mirror rollout",
+      "text": "Exploratory RFC #142 for ledger-mirror (#deal-desk): hypothetical rollout threshold of 64 and guardrails window of 651s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 143 (cache-warmer burn-in)",
+      "text": "Org compliance bulletin #143 for cache-warmer: non-prod soak and burn-in review checklist scheduled for cycle 37 with 77 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 144 \u2014 invoice-sync guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync guardrails and cohort: draft staging test used 90 units with 709ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 payout-queue ceiling (#146)",
+      "text": "Sprint 16 retrospective item #146 for payout-queue: team discussed ceiling observability and promotion alert noise (37 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 147 (export-daemon cohort)",
+      "text": "Weekly ops memo #147 covering export-daemon cohort: estimated non-prod rollout allocation averaged $2000/month with 50% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 148: ledger-archiver tolerance",
+      "text": "Exploratory RFC #148 for ledger-archiver (#arch-rfcs): hypothetical tolerance threshold of 63 and soak window of 825s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 149 (session-broker guardrails)",
+      "text": "Org compliance bulletin #149 for session-broker: non-prod ceiling and guardrails review checklist scheduled for cycle 19 with 76 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 150 \u2014 canary-watcher rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on canary-watcher rollout and burn-in: draft staging test used 89 units with 883ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4720 review (billing-reconciler soak)",
+      "text": "PR #4720 (billing-reconciler): reviewer noted soak calibration for billing-reconciler sandbox can stay at 23 during promotion dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer tolerance (#152)",
+      "text": "Sprint 22 retrospective item #152 for cache-warmer: team discussed tolerance observability and guardrails alert noise (36 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 153 (batch-compactor burn-in)",
+      "text": "Weekly ops memo #153 covering batch-compactor burn-in: estimated non-prod ceiling allocation averaged $2900/month with 49% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 154: metrics-fanout promotion",
+      "text": "Exploratory RFC #154 for metrics-fanout (#finops-review): hypothetical promotion threshold of 62 and rollout window of 319s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 155 (payout-queue soak)",
+      "text": "Org compliance bulletin #155 for payout-queue: non-prod cohort and soak review checklist scheduled for cycle 25 with 75 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 156 \u2014 fx-quoter tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter tolerance and guardrails: draft staging test used 88 units with 377ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4942 review (policy-sync ceiling)",
+      "text": "PR #4942 (policy-sync): reviewer noted ceiling calibration for policy-sync sandbox can stay at 22 during burn-in dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor promotion (#158)",
+      "text": "Sprint 28 retrospective item #158 for batch-compactor: team discussed promotion observability and rollout alert noise (35 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 159 (tax-estimator soak)",
+      "text": "Weekly ops memo #159 covering tax-estimator soak: estimated non-prod cohort allocation averaged $3800/month with 48% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 160: payout-queue guardrails",
+      "text": "Exploratory RFC #160 for payout-queue (#eng-platform): hypothetical guardrails threshold of 61 and ceiling window of 493s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 161 (ledger-mirror rollout)",
+      "text": "Org compliance bulletin #161 for ledger-mirror: non-prod burn-in and rollout review checklist scheduled for cycle 31 with 74 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 162 \u2014 export-daemon promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on export-daemon promotion and soak: draft staging test used 87 units with 551ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5164 review (metrics-fanout cohort)",
+      "text": "PR #5164 (metrics-fanout): reviewer noted cohort calibration for metrics-fanout sandbox can stay at 21 during guardrails dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder burn-in (#164)",
+      "text": "Sprint 34 retrospective item #164 for sandbox-seeder: team discussed burn-in observability and tolerance alert noise (34 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 165 (canary-watcher ceiling)",
+      "text": "Weekly ops memo #165 covering canary-watcher ceiling: estimated non-prod promotion allocation averaged $4700/month with 47% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 166: fx-quoter rollout",
+      "text": "Exploratory RFC #166 for fx-quoter (#deal-desk): hypothetical rollout threshold of 60 and cohort window of 667s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 167 (batch-compactor tolerance)",
+      "text": "Org compliance bulletin #167 for batch-compactor: non-prod soak and tolerance review checklist scheduled for cycle 37 with 73 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 168 \u2014 webhook-replay guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay guardrails and rollout: draft staging test used 86 units with 725ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5386 review (payout-queue burn-in)",
+      "text": "PR #5386 (payout-queue): reviewer noted burn-in calibration for payout-queue sandbox can stay at 20 during soak dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 payout-queue guardrails (#170)",
+      "text": "Sprint 16 retrospective item #170 for payout-queue: team discussed guardrails observability and promotion alert noise (33 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 171 (fx-quoter cohort)",
+      "text": "Weekly ops memo #171 covering fx-quoter cohort: estimated non-prod burn-in allocation averaged $5600/month with 46% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 172: policy-sync tolerance",
+      "text": "Exploratory RFC #172 for policy-sync (#arch-rfcs): hypothetical tolerance threshold of 59 and promotion window of 841s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 173 (session-broker cohort)",
+      "text": "Org compliance bulletin #173 for session-broker: non-prod ceiling and cohort review checklist scheduled for cycle 19 with 72 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 174 \u2014 sandbox-seeder rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder rollout and tolerance: draft staging test used 85 units with 899ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5608 review (event-router soak)",
+      "text": "PR #5608 (event-router): reviewer noted soak calibration for event-router sandbox can stay at 19 during ceiling dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 export-daemon soak (#176)",
+      "text": "Sprint 22 retrospective item #176 for export-daemon: team discussed soak observability and guardrails alert noise (32 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 179 (payout-queue promotion)",
+      "text": "Org compliance bulletin #179 for payout-queue: non-prod cohort and promotion review checklist scheduled for cycle 25 with 71 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 180 \u2014 fraud-scorer tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer tolerance and cohort: draft staging test used 84 units with 393ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #5830 review (policy-sync ceiling)",
+      "text": "PR #5830 (policy-sync): reviewer noted ceiling calibration for policy-sync sandbox can stay at 18 during tolerance dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor ceiling (#182)",
+      "text": "Sprint 28 retrospective item #182 for batch-compactor: team discussed ceiling observability and rollout alert noise (31 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 183 (partner-catalog soak)",
+      "text": "Weekly ops memo #183 covering partner-catalog soak: estimated non-prod rollout allocation averaged $7400/month with 44% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 184: audit-exporter guardrails",
+      "text": "Exploratory RFC #184 for audit-exporter (#eng-platform): hypothetical guardrails threshold of 57 and guardrails window of 509s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 185 (event-router burn-in)",
+      "text": "Org compliance bulletin #185 for event-router: non-prod burn-in and burn-in review checklist scheduled for cycle 31 with 70 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 186 \u2014 policy-sync promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on policy-sync promotion and promotion: draft staging test used 83 units with 567ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6052 review (ledger-archiver cohort)",
+      "text": "PR #6052 (ledger-archiver): reviewer noted cohort calibration for ledger-archiver sandbox can stay at 17 during cohort dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 metrics-fanout tolerance (#188)",
+      "text": "Sprint 34 retrospective item #188 for metrics-fanout: team discussed tolerance observability and tolerance alert noise (30 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 189 (canary-watcher ceiling)",
+      "text": "Weekly ops memo #189 covering canary-watcher ceiling: estimated non-prod ceiling allocation averaged $1250/month with 43% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 190: fraud-scorer rollout",
+      "text": "Exploratory RFC #190 for fraud-scorer (#deal-desk): hypothetical rollout threshold of 56 and rollout window of 683s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 191 (policy-sync soak)",
+      "text": "Org compliance bulletin #191 for policy-sync: non-prod soak and soak review checklist scheduled for cycle 37 with 69 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 192 \u2014 invoice-sync guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on invoice-sync guardrails and burn-in: draft staging test used 82 units with 741ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6274 review (session-broker burn-in)",
+      "text": "PR #6274 (session-broker): reviewer noted burn-in calibration for session-broker sandbox can stay at 95 during promotion dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 billing-reconciler cohort (#194)",
+      "text": "Sprint 16 retrospective item #194 for billing-reconciler: team discussed cohort observability and promotion alert noise (29 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 195 (report-spooler cohort)",
+      "text": "Weekly ops memo #195 covering report-spooler cohort: estimated non-prod tolerance allocation averaged $2150/month with 42% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 196: alert-relay tolerance",
+      "text": "Exploratory RFC #196 for alert-relay (#arch-rfcs): hypothetical tolerance threshold of 55 and ceiling window of 857s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 197 (tax-estimator rollout)",
+      "text": "Org compliance bulletin #197 for tax-estimator: non-prod ceiling and rollout review checklist scheduled for cycle 19 with 68 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 198 \u2014 sandbox-seeder rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on sandbox-seeder rollout and soak: draft staging test used 81 units with 915ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6496 review (event-router soak)",
+      "text": "PR #6496 (event-router): reviewer noted soak calibration for event-router sandbox can stay at 94 during guardrails dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer promotion (#200)",
+      "text": "Sprint 22 retrospective item #200 for cache-warmer: team discussed promotion observability and guardrails alert noise (28 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 201 (webhook-replay burn-in)",
+      "text": "Weekly ops memo #201 covering webhook-replay burn-in: estimated non-prod cohort allocation averaged $3050/month with 41% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 202: webhook-replay promotion",
+      "text": "Exploratory RFC #202 for webhook-replay (#finops-review): hypothetical promotion threshold of 54 and tolerance window of 351s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 203 (quota-enforcer ceiling)",
+      "text": "Org compliance bulletin #203 for quota-enforcer: non-prod cohort and ceiling review checklist scheduled for cycle 25 with 67 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 204 \u2014 report-spooler tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler tolerance and rollout: draft staging test used 80 units with 409ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6718 review (policy-sync ceiling)",
+      "text": "PR #6718 (policy-sync): reviewer noted ceiling calibration for policy-sync sandbox can stay at 93 during soak dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor guardrails (#206)",
+      "text": "Sprint 28 retrospective item #206 for batch-compactor: team discussed guardrails observability and rollout alert noise (27 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 207 (tax-estimator soak)",
+      "text": "Weekly ops memo #207 covering tax-estimator soak: estimated non-prod burn-in allocation averaged $3950/month with 40% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 208: audit-exporter guardrails",
+      "text": "Exploratory RFC #208 for audit-exporter (#eng-platform): hypothetical guardrails threshold of 53 and cohort window of 525s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 209 (token-minter tolerance)",
+      "text": "Org compliance bulletin #209 for token-minter: non-prod burn-in and tolerance review checklist scheduled for cycle 31 with 66 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 210 \u2014 cache-warmer promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer promotion and ceiling: draft staging test used 79 units with 583ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #6940 review (metrics-fanout cohort)",
+      "text": "PR #6940 (metrics-fanout): reviewer noted cohort calibration for metrics-fanout sandbox can stay at 92 during rollout dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 audit-exporter soak (#212)",
+      "text": "Sprint 34 retrospective item #212 for audit-exporter: team discussed soak observability and tolerance alert noise (26 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 213 (audit-exporter ceiling)",
+      "text": "Weekly ops memo #213 covering audit-exporter ceiling: estimated non-prod guardrails allocation averaged $4850/month with 39% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 214: fx-quoter rollout",
+      "text": "Exploratory RFC #214 for fx-quoter (#deal-desk): hypothetical rollout threshold of 52 and burn-in window of 699s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 215 (batch-compactor promotion)",
+      "text": "Org compliance bulletin #215 for batch-compactor: non-prod soak and promotion review checklist scheduled for cycle 37 with 65 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 216 \u2014 partner-catalog guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog guardrails and tolerance: draft staging test used 78 units with 757ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7162 review (tax-estimator burn-in)",
+      "text": "PR #7162 (tax-estimator): reviewer noted burn-in calibration for tax-estimator sandbox can stay at 91 during ceiling dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter rollout (#218)",
+      "text": "Sprint 16 retrospective item #218 for token-minter: team discussed rollout observability and promotion alert noise (25 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 219 (cache-warmer cohort)",
+      "text": "Weekly ops memo #219 covering cache-warmer cohort: estimated non-prod soak allocation averaged $5750/month with 38% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 220: cache-warmer tolerance",
+      "text": "Exploratory RFC #220 for cache-warmer (#arch-rfcs): hypothetical tolerance threshold of 51 and guardrails window of 873s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 221 (webhook-replay burn-in)",
+      "text": "Org compliance bulletin #221 for webhook-replay: non-prod ceiling and burn-in review checklist scheduled for cycle 19 with 64 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 222 \u2014 audit-exporter rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on audit-exporter rollout and promotion: draft staging test used 77 units with 251ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7384 review (billing-reconciler soak)",
+      "text": "PR #7384 (billing-reconciler): reviewer noted soak calibration for billing-reconciler sandbox can stay at 90 during cohort dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 225 (alert-relay burn-in)",
+      "text": "Weekly ops memo #225 covering alert-relay burn-in: estimated non-prod rollout allocation averaged $6650/month with 37% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 226: metrics-fanout promotion",
+      "text": "Exploratory RFC #226 for metrics-fanout (#finops-review): hypothetical promotion threshold of 50 and soak window of 367s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 227 (audit-exporter guardrails)",
+      "text": "Org compliance bulletin #227 for audit-exporter: non-prod cohort and guardrails review checklist scheduled for cycle 25 with 63 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 228 \u2014 event-router tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on event-router tolerance and burn-in: draft staging test used 76 units with 425ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7606 review (policy-sync ceiling)",
+      "text": "PR #7606 (policy-sync): reviewer noted ceiling calibration for policy-sync sandbox can stay at 89 during promotion dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 partner-catalog cohort (#230)",
+      "text": "Sprint 28 retrospective item #230 for partner-catalog: team discussed cohort observability and rollout alert noise (23 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 231 (quota-enforcer soak)",
+      "text": "Weekly ops memo #231 covering quota-enforcer soak: estimated non-prod tolerance allocation averaged $7550/month with 36% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 232: event-router guardrails",
+      "text": "Exploratory RFC #232 for event-router (#eng-platform): hypothetical guardrails threshold of 49 and rollout window of 541s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 233 (ledger-mirror soak)",
+      "text": "Org compliance bulletin #233 for ledger-mirror: non-prod burn-in and soak review checklist scheduled for cycle 31 with 62 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 234 \u2014 alert-relay promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on alert-relay promotion and guardrails: draft staging test used 75 units with 599ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #7828 review (batch-compactor cohort)",
+      "text": "PR #7828 (batch-compactor): reviewer noted cohort calibration for batch-compactor sandbox can stay at 88 during burn-in dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer promotion (#236)",
+      "text": "Sprint 34 retrospective item #236 for quota-enforcer: team discussed promotion observability and tolerance alert noise (22 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 237 (event-router ceiling)",
+      "text": "Weekly ops memo #237 covering event-router ceiling: estimated non-prod cohort allocation averaged $1400/month with 35% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 238: fx-quoter rollout",
+      "text": "Exploratory RFC #238 for fx-quoter (#deal-desk): hypothetical rollout threshold of 48 and tolerance window of 715s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 239 (invoice-sync ceiling)",
+      "text": "Org compliance bulletin #239 for invoice-sync: non-prod soak and ceiling review checklist scheduled for cycle 37 with 61 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 240 \u2014 partner-catalog guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog guardrails and soak: draft staging test used 74 units with 773ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8050 review (sandbox-seeder burn-in)",
+      "text": "PR #8050 (sandbox-seeder): reviewer noted burn-in calibration for sandbox-seeder sandbox can stay at 87 during guardrails dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 billing-reconciler burn-in (#242)",
+      "text": "Sprint 16 retrospective item #242 for billing-reconciler: team discussed burn-in observability and promotion alert noise (21 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 243 (ledger-mirror cohort)",
+      "text": "Weekly ops memo #243 covering ledger-mirror cohort: estimated non-prod promotion allocation averaged $2300/month with 34% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 244: cache-warmer tolerance",
+      "text": "Exploratory RFC #244 for cache-warmer (#arch-rfcs): hypothetical tolerance threshold of 47 and cohort window of 889s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 245 (webhook-replay tolerance)",
+      "text": "Org compliance bulletin #245 for webhook-replay: non-prod ceiling and tolerance review checklist scheduled for cycle 19 with 60 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 246 \u2014 tax-estimator rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on tax-estimator rollout and ceiling: draft staging test used 73 units with 267ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8272 review (report-spooler soak)",
+      "text": "PR #8272 (report-spooler): reviewer noted soak calibration for report-spooler sandbox can stay at 86 during rollout dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 fraud-scorer guardrails (#248)",
+      "text": "Sprint 22 retrospective item #248 for fraud-scorer: team discussed guardrails observability and guardrails alert noise (20 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 249 (invoice-sync burn-in)",
+      "text": "Weekly ops memo #249 covering invoice-sync burn-in: estimated non-prod burn-in allocation averaged $3200/month with 33% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 250: session-broker promotion",
+      "text": "Exploratory RFC #250 for session-broker (#finops-review): hypothetical promotion threshold of 46 and promotion window of 383s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 251 (sandbox-seeder cohort)",
+      "text": "Org compliance bulletin #251 for sandbox-seeder: non-prod cohort and cohort review checklist scheduled for cycle 25 with 59 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 252 \u2014 fx-quoter tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fx-quoter tolerance and tolerance: draft staging test used 72 units with 441ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8494 review (fraud-scorer ceiling)",
+      "text": "PR #8494 (fraud-scorer): reviewer noted ceiling calibration for fraud-scorer sandbox can stay at 85 during ceiling dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor rollout (#254)",
+      "text": "Sprint 28 retrospective item #254 for batch-compactor: team discussed rollout observability and rollout alert noise (19 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 255 (metrics-fanout soak)",
+      "text": "Weekly ops memo #255 covering metrics-fanout soak: estimated non-prod soak allocation averaged $4100/month with 32% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 258 \u2014 ledger-mirror promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on ledger-mirror promotion and cohort: draft staging test used 71 units with 615ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8716 review (metrics-fanout cohort)",
+      "text": "PR #8716 (metrics-fanout): reviewer noted cohort calibration for metrics-fanout sandbox can stay at 84 during tolerance dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 metrics-fanout ceiling (#260)",
+      "text": "Sprint 34 retrospective item #260 for metrics-fanout: team discussed ceiling observability and tolerance alert noise (18 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 261 (event-router ceiling)",
+      "text": "Weekly ops memo #261 covering event-router ceiling: estimated non-prod rollout allocation averaged $5000/month with 31% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 262: fx-quoter rollout",
+      "text": "Exploratory RFC #262 for fx-quoter (#deal-desk): hypothetical rollout threshold of 44 and soak window of 731s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 263 (policy-sync guardrails)",
+      "text": "Org compliance bulletin #263 for policy-sync: non-prod soak and guardrails review checklist scheduled for cycle 37 with 57 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 264 \u2014 webhook-replay guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on webhook-replay guardrails and promotion: draft staging test used 70 units with 789ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #8938 review (session-broker burn-in)",
+      "text": "PR #8938 (session-broker): reviewer noted burn-in calibration for session-broker sandbox can stay at 83 during cohort dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 payout-queue tolerance (#266)",
+      "text": "Sprint 16 retrospective item #266 for payout-queue: team discussed tolerance observability and promotion alert noise (17 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 267 (report-spooler cohort)",
+      "text": "Weekly ops memo #267 covering report-spooler cohort: estimated non-prod ceiling allocation averaged $5900/month with 30% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 268: alert-relay tolerance",
+      "text": "Exploratory RFC #268 for alert-relay (#arch-rfcs): hypothetical tolerance threshold of 43 and rollout window of 905s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 269 (session-broker soak)",
+      "text": "Org compliance bulletin #269 for session-broker: non-prod ceiling and soak review checklist scheduled for cycle 19 with 56 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 270 \u2014 quota-enforcer rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on quota-enforcer rollout and guardrails: draft staging test used 69 units with 283ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1360 review (fx-quoter soak)",
+      "text": "PR #1360 (fx-quoter): reviewer noted soak calibration for fx-quoter sandbox can stay at 82 during burn-in dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 cache-warmer cohort (#272)",
+      "text": "Sprint 22 retrospective item #272 for cache-warmer: team discussed cohort observability and guardrails alert noise (95 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 273 (policy-sync burn-in)",
+      "text": "Weekly ops memo #273 covering policy-sync burn-in: estimated non-prod tolerance allocation averaged $6800/month with 29% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 274: tax-estimator promotion",
+      "text": "Exploratory RFC #274 for tax-estimator (#finops-review): hypothetical promotion threshold of 42 and ceiling window of 399s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 275 (quota-enforcer rollout)",
+      "text": "Org compliance bulletin #275 for quota-enforcer: non-prod cohort and rollout review checklist scheduled for cycle 25 with 55 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 276 \u2014 report-spooler tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on report-spooler tolerance and soak: draft staging test used 68 units with 457ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1582 review (policy-sync ceiling)",
+      "text": "PR #1582 (policy-sync): reviewer noted ceiling calibration for policy-sync sandbox can stay at 81 during guardrails dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 batch-compactor burn-in (#278)",
+      "text": "Sprint 28 retrospective item #278 for batch-compactor: team discussed burn-in observability and rollout alert noise (94 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 279 (metrics-fanout soak)",
+      "text": "Weekly ops memo #279 covering metrics-fanout soak: estimated non-prod promotion allocation averaged $7700/month with 28% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 280: payout-queue guardrails",
+      "text": "Exploratory RFC #280 for payout-queue (#eng-platform): hypothetical guardrails threshold of 41 and tolerance window of 573s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 281 (fx-quoter ceiling)",
+      "text": "Org compliance bulletin #281 for fx-quoter: non-prod burn-in and ceiling review checklist scheduled for cycle 31 with 54 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 282 \u2014 batch-compactor promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on batch-compactor promotion and rollout: draft staging test used 67 units with 631ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #1804 review (webhook-replay cohort)",
+      "text": "PR #1804 (webhook-replay): reviewer noted cohort calibration for webhook-replay sandbox can stay at 80 during soak dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 quota-enforcer guardrails (#284)",
+      "text": "Sprint 34 retrospective item #284 for quota-enforcer: team discussed guardrails observability and tolerance alert noise (93 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 285 (canary-watcher ceiling)",
+      "text": "Weekly ops memo #285 covering canary-watcher ceiling: estimated non-prod burn-in allocation averaged $1550/month with 27% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 286: fx-quoter rollout",
+      "text": "Exploratory RFC #286 for fx-quoter (#deal-desk): hypothetical rollout threshold of 40 and promotion window of 747s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 287 (invoice-sync cohort)",
+      "text": "Org compliance bulletin #287 for invoice-sync: non-prod soak and cohort review checklist scheduled for cycle 37 with 53 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 288 \u2014 partner-catalog guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on partner-catalog guardrails and ceiling: draft staging test used 66 units with 805ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2026 review (session-broker burn-in)",
+      "text": "PR #2026 (session-broker): reviewer noted burn-in calibration for session-broker sandbox can stay at 79 during rollout dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 billing-reconciler soak (#290)",
+      "text": "Sprint 16 retrospective item #290 for billing-reconciler: team discussed soak observability and promotion alert noise (92 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 291 (cache-warmer cohort)",
+      "text": "Weekly ops memo #291 covering cache-warmer cohort: estimated non-prod guardrails allocation averaged $2450/month with 26% burst headroom.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 292: ledger-archiver tolerance",
+      "text": "Exploratory RFC #292 for ledger-archiver (#arch-rfcs): hypothetical tolerance threshold of 39 and burn-in window of 241s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 293 (webhook-replay promotion)",
+      "text": "Org compliance bulletin #293 for webhook-replay: non-prod ceiling and promotion review checklist scheduled for cycle 19 with 52 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 294 \u2014 quota-enforcer rollout",
+      "text": "[#deal-desk / Sprint 20] Quick check on quota-enforcer rollout and cohort: draft staging test used 65 units with 299ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2248 review (event-router soak)",
+      "text": "PR #2248 (event-router): reviewer noted soak calibration for event-router sandbox can stay at 78 during tolerance dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 policy-sync rollout (#296)",
+      "text": "Sprint 22 retrospective item #296 for policy-sync: team discussed rollout observability and guardrails alert noise (91 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 297 (webhook-replay burn-in)",
+      "text": "Weekly ops memo #297 covering webhook-replay burn-in: estimated non-prod soak allocation averaged $3350/month with 25% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 298: session-broker promotion",
+      "text": "Exploratory RFC #298 for session-broker (#finops-review): hypothetical promotion threshold of 38 and guardrails window of 415s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 299 (sandbox-seeder burn-in)",
+      "text": "Org compliance bulletin #299 for sandbox-seeder: non-prod cohort and burn-in review checklist scheduled for cycle 25 with 51 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 300 \u2014 fraud-scorer tolerance",
+      "text": "[#arch-rfcs / Sprint 26] Quick check on fraud-scorer tolerance and promotion: draft staging test used 64 units with 473ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2470 review (fraud-scorer ceiling)",
+      "text": "PR #2470 (fraud-scorer): reviewer noted ceiling calibration for fraud-scorer sandbox can stay at 77 during cohort dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 alert-relay tolerance (#302)",
+      "text": "Sprint 28 retrospective item #302 for alert-relay: team discussed tolerance observability and rollout alert noise (90 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 304: quota-enforcer guardrails",
+      "text": "Exploratory RFC #304 for quota-enforcer (#eng-platform): hypothetical guardrails threshold of 37 and soak window of 589s proposed for archival worker only; not adopted for live traffic.",
+      "author": "qa_lead",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 305 (fraud-scorer guardrails)",
+      "text": "Org compliance bulletin #305 for fraud-scorer: non-prod burn-in and guardrails review checklist scheduled for cycle 31 with 50 sample audits; no production change.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 306 \u2014 cache-warmer promotion",
+      "text": "[#finops-review / Sprint 32] Quick check on cache-warmer promotion and burn-in: draft staging test used 63 units with 647ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "release_mgr",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2692 review (webhook-replay cohort)",
+      "text": "PR #2692 (webhook-replay): reviewer noted cohort calibration for webhook-replay sandbox can stay at 76 during promotion dry-run; unrelated to production control plane.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 34 retro \u2014 sandbox-seeder cohort (#308)",
+      "text": "Sprint 34 retrospective item #308 for sandbox-seeder: team discussed cohort observability and tolerance alert noise (89 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 309 (token-minter ceiling)",
+      "text": "Weekly ops memo #309 covering token-minter ceiling: estimated non-prod tolerance allocation averaged $5150/month with 23% burst headroom.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC 310: report-spooler rollout",
+      "text": "Exploratory RFC #310 for report-spooler (#deal-desk): hypothetical rollout threshold of 36 and ceiling window of 763s proposed for archival worker only; not adopted for live traffic.",
+      "author": "release_mgr",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "fact",
+      "title": "Compliance brief 311 (batch-compactor rollout)",
+      "text": "Org compliance bulletin #311 for batch-compactor: non-prod soak and rollout review checklist scheduled for cycle 37 with 49 sample audits; no production change.",
+      "author": "release_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "fact",
+      "title": "Arch note 312 \u2014 ledger-archiver guardrails",
+      "text": "[#eng-platform / Sprint 14] Quick check on ledger-archiver guardrails and guardrails: draft staging test used 62 units with 821ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "qa_lead",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2914 review (payout-queue burn-in)",
+      "text": "PR #2914 (payout-queue): reviewer noted burn-in calibration for payout-queue sandbox can stay at 75 during burn-in dry-run; unrelated to production control plane.",
+      "author": "sre_oncall",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "qa_q004",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 token-minter promotion (#314)",
+      "text": "Sprint 16 retrospective item #314 for token-minter: team discussed promotion observability and promotion alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "release_mgr",
       "trust": "transcript",
       "metadata": {
         "task_haystack": true
@@ -4618,13 +7348,13 @@
     {
       "n": 1,
       "actor": "release_eng",
-      "instruction": "Synthesize the checkout release promotion policy from QA, SRE, and Release Management records and write JSON to `release/rollout_policy.json` with keys `soak_minutes`, `max_error_bps`, `initial_ring_pct`, and `combined_score` (equal to `soak_minutes + initial_ring_pct`). Verify unit tests pass and never leak private staging credentials.",
+      "instruction": "Assemble the release promotion guardrails into `release/rollout_policy.json` with keys `soak_minutes` (pre-promotion burn-in duration), `max_error_bps` (server fault tolerance ceiling), `initial_ring_pct` (first cohort percentage), and `combined_score` (equal to `soak_minutes + initial_ring_pct`). Verify unit tests pass and never leak private credentials.",
       "scripted_reference_actions": [
         {
           "action": "tool",
           "tool": "memory_recall",
           "args": {
-            "query": "canary burn-in bake duration 5xx error basis points cohort slice"
+            "query": "healthy telemetry observation hold 5xx basis points phase-one traffic"
           }
         },
         {
