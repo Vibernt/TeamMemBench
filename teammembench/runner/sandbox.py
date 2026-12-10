@@ -237,6 +237,9 @@ def prepare_isolated_cli_home(
 
     src_home = Path(real_home).resolve() if real_home is not None else Path.home().resolve()
     env = build_isolated_env(iso_home, persona)
+    if auth_mode == "oauth_local" and os.environ.get("USER"):
+        # Preserve OS login username so macOS Keychain credential lookup succeeds inside isolated HOME
+        env["USER"] = os.environ["USER"]
     whitelisted_auth: list[str] = []
     active_mcps: list[str] = ["teammem"] if mcp_url else []
 
