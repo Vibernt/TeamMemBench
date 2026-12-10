@@ -257,10 +257,10 @@ class ExternalCliHarnessDriver(AgentDriver):
             ctx.accountant.set_wall(wall_s)
             final_text, usage = self._parse_response(res.stdout)
 
-            # Check for quota / rate limit / overload / model-unavailable BEFORE returning normal outcome
-            if res.returncode != 0 or usage.get("is_error"):
+            # Check for auth failure / quota / rate limit / overload BEFORE returning normal outcome
+            if res.returncode != 0 or usage.get("is_error") or res.stderr:
                 combined_err = f"{res.stderr}\n{final_text}\n{res.stdout[:800]}"
-                hit = detect_quota_or_limit_error(combined_err)
+                hit = detect_quota_or_limit_error(combined_err if (res.returncode != 0 or usage.get("is_error")) else res.stderr)
                 if hit is not None:
                     raise QuotaOrLimitError(
                         f"{self.HARNESS_ID} ({self.model_snapshot_id}) paused: {hit[1]}",
@@ -430,7 +430,12 @@ class HermesHarnessDriver(ExternalCliHarnessDriver):
 
 
 class AntigravityHarnessDriver(ExternalCliHarnessDriver):
-    """End-to-End Antigravity CLI harness driver (`agy --prompt ... --output-format json`)."""
+    """End-to-End Antigravity CLI harness driver (`agy --prompt ... --output-format json`).
+
+    Serializes startup by a brief stagger and proactively refreshes the macOS Keychain OAuth token
+    under a process-wide lock every 40 minutes so concurrent workers (`workers > 1`) never race on
+    simultaneous Keychain token refresh writes.
+    """
 
     VENDOR = "google"
     HARNESS_ID = "antigravity"
@@ -438,8 +443,63 @@ class AntigravityHarnessDriver(ExternalCliHarnessDriver):
     REQUIRED_API_ENV = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
     SUPPORTS_MCP_BRIDGE = True
 
+    _auth_lock = threading.Lock()
+    _last_auth_refresh_mono: float = 0.0
+    _last_launch_mono: float = 0.0
+    _REFRESH_INTERVAL_S: float = 2400.0  # Refresh proactively every 40 min (before 60-min access token expiry)
+    _LAUNCH_STAGGER_S: float = 1.5
+
     def __init__(self, *, model: str = "gemini-4-carbon-high", **kwargs: Any) -> None:
         super().__init__(model=model, **kwargs)
+
+    def _ensure_oauth_fresh_serialized(self, binary_path: str) -> None:
+        """Proactively check/refresh `agy` OAuth in a single serialized call so parallel workers never race Keychain."""
+        if self.auth_mode != "oauth_local" or self._command_runner is not None:
+            return
+        with self._auth_lock:
+            now = time.monotonic()
+            if (now - AntigravityHarnessDriver._last_auth_refresh_mono) >= self._REFRESH_INTERVAL_S:
+                iso_home, env, _ = prepare_isolated_cli_home(
+                    self.HARNESS_ID,
+                    "auth_preflight",
+                    auth_mode="oauth_local",
+                    real_home=self.real_home,
+                )
+                try:
+                    proc = subprocess.run(
+                        [binary_path, "models"],
+                        cwd=str(iso_home),
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=25.0,
+                        check=False,
+                    )
+                    combined = f"{proc.stdout}\n{proc.stderr}"
+                    if proc.returncode != 0:
+                        hit = detect_quota_or_limit_error(combined)
+                        if hit is not None:
+                            raise QuotaOrLimitError(
+                                f"antigravity OAuth preflight paused ({hit[0]}): {hit[1]}",
+                                reason_code=hit[0],
+                            )
+                        raise QuotaOrLimitError(
+                            f"antigravity OAuth preflight failed (exit={proc.returncode}): {combined[:300]}",
+                            reason_code="auth_required",
+                        )
+                    AntigravityHarnessDriver._last_auth_refresh_mono = time.monotonic()
+                finally:
+                    shutil.rmtree(iso_home, ignore_errors=True)
+            # Brief stagger between concurrent worker launches so macOS Keychain reads never thundering-herd
+            gap = time.monotonic() - AntigravityHarnessDriver._last_launch_mono
+            if gap < self._LAUNCH_STAGGER_S:
+                time.sleep(self._LAUNCH_STAGGER_S - gap)
+            AntigravityHarnessDriver._last_launch_mono = time.monotonic()
+
+    def run_session(self, ctx: SessionContext) -> SessionOutcome:
+        binary_path = self._resolve_binary()
+        self._ensure_oauth_fresh_serialized(binary_path)
+        return super().run_session(ctx)
 
     def _build_command(self, binary_path: str, prompt: str, ctx: SessionContext) -> list[str]:
         return [

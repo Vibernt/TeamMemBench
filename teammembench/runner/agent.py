@@ -54,6 +54,15 @@ _QUOTA_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     (
+        "auth_required",
+        re.compile(
+            r"(?:authentication\s+required|authentication\s+failed(?:\s+or\s+timed\s+out)?|"
+            r"please\s+visit\s+the\s+url\s+to\s+log\s+in|not\s+logged\s+in|please\s+run\s+/login|"
+            r"please\s+sign\s+in|you\s+are\s+not\s+logged\s+into)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
         "model_unavailable",
         re.compile(
             r"(?:model\s+is\s+not\s+supported|not\s+supported\s+when\s+using|model_not_found|"

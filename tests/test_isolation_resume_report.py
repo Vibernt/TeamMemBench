@@ -282,6 +282,28 @@ def test_auto_pause_on_429_and_atomic_resume_to_verified(tmp_path: Path) -> None
     assert final_ver.verified is True, final_ver.errors
 
 
+def test_auth_timeout_triggers_clean_auto_pause_never_fake_fail(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    tasks = [_make_simple_task("A001"), _make_simple_task("A002")]
+    run_dir = tmp_path / "auth-pause-run"
+
+    def _auth_fail_runner(cmd: list[str], cwd: Path, env: dict[str, str], timeout_s: float) -> CliResult:
+        return CliResult(
+            returncode=1,
+            stdout="",
+            stderr="Authentication required. Please visit the URL to log in: https://accounts.google.com/o/oauth2/auth\nWaiting for authentication (timeout 60s)...\nError: authentication failed or timed out.",
+        )
+
+    drv = AntigravityHarnessDriver(model="gemini-4-carbon-high", auth_mode="oauth_local", command_runner=_auth_fail_runner)
+    res = run_suite(tasks, NoMemoryBackend(), drv, run_dir=run_dir, repo_root=repo_root)
+    assert res["status"] == "paused"
+    assert res["pause_code"] == "auth_required"
+    assert res["completed_task_ids"] == []
+    assert res["remaining_task_ids"] == ["A001", "A002"]
+    assert not (run_dir / "verdicts" / "A001.json").exists()
+    assert not (run_dir / "results.jsonl").exists()
+
+
 def test_cli_resume_exit_75_and_completion(tmp_path: Path, monkeypatch) -> None:
     repo_root = Path(__file__).resolve().parents[1]
     tasks_dir = tmp_path / "tasks"
