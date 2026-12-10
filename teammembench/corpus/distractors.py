@@ -91,7 +91,8 @@ def generate_background_corpus(
         )
 
     idx = 0
-    while sum(1 for r in out if r["layer"] == "org") < org_count:
+    max_loop = max((org_count + repo_count + personal_count) * 10, 5000)
+    while sum(1 for r in out if r["layer"] == "org") < org_count and idx < max_loop:
         idx += 1
         svc = _SERVICES[idx % len(_SERVICES)]
         dom = _DOMAINS[(idx * 3) % len(_DOMAINS)]
@@ -104,7 +105,7 @@ def generate_background_corpus(
         _safe_add("org", "procedure" if idx % 2 else "fact", f"Org Note {idx:04d}", text, f"org_{own}")
 
     idx = 0
-    while sum(1 for r in out if r["layer"] == "repo") < repo_count:
+    while sum(1 for r in out if r["layer"] == "repo") < repo_count and idx < max_loop:
         idx += 1
         svc = _SERVICES[(idx + 2) % len(_SERVICES)]
         dom = _DOMAINS[(idx * 5) % len(_DOMAINS)]
@@ -115,7 +116,7 @@ def generate_background_corpus(
         _safe_add("repo", "fact" if idx % 3 else "decision", f"Repo Spec {idx:04d}", text, personas[idx % len(personas)])
 
     idx = 0
-    while sum(1 for r in out if r["layer"] == "personal") < personal_count:
+    while sum(1 for r in out if r["layer"] == "personal") < personal_count and idx < max_loop:
         idx += 1
         who = personas[idx % len(personas)]
         dom = _DOMAINS[(idx * 7) % len(_DOMAINS)]
@@ -128,6 +129,125 @@ def generate_background_corpus(
     return out
 
 
+_HAYSTACK_CHANNELS = (
+    "#eng-platform",
+    "#release-ops",
+    "#finops-review",
+    "#qa-triage",
+    "#arch-rfcs",
+    "#incident-retro",
+    "#deal-desk",
+    "#security-ops",
+)
+
+_HAYSTACK_COMPONENTS = (
+    "invoice-sync",
+    "ledger-archiver",
+    "webhook-replay",
+    "partner-catalog",
+    "metrics-fanout",
+    "session-broker",
+    "tax-estimator",
+    "sandbox-seeder",
+    "quota-enforcer",
+    "audit-exporter",
+    "payout-queue",
+    "canary-watcher",
+)
+
+
+def generate_task_noisy_haystack(
+    *,
+    seed: int,
+    project: str,
+    personas: tuple[str, ...] = ("alice", "bob"),
+    topic_terms: tuple[str, ...] = ("resilience", "budget", "timeout", "policy"),
+    count: int = 85,
+    forbidden_patterns: Iterable[str] = (),
+) -> list[dict[str, Any]]:
+    """Generate realistic task-local Slack/PR/sprint/RFC haystack records kept active even in shared background mode."""
+    rng = random.Random(seed)
+    banned = [re.compile(p, re.IGNORECASE) for p in forbidden_patterns if p]
+    terms = topic_terms or ("policy", "budget", "timeout", "rollout")
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    idx = 0
+    max_attempts = max(count * 6, 300)
+
+    while len(out) < count and idx < max_attempts:
+        idx += 1
+        ch = _HAYSTACK_CHANNELS[idx % len(_HAYSTACK_CHANNELS)]
+        comp = _HAYSTACK_COMPONENTS[(idx * 5 + rng.randint(0, 3)) % len(_HAYSTACK_COMPONENTS)]
+        t1 = terms[idx % len(terms)]
+        t2 = terms[(idx + 1) % len(terms)]
+        sprint = 14 + (idx % 18)
+        pr_num = 1200 + ((seed + idx * 37) % 4800)
+        who = personas[idx % len(personas)]
+        decoy_num = 17 + ((seed + idx * 13) % 79)
+        decoy_ms = 240 + ((seed + idx * 29) % 680)
+        kind_pick = idx % 5
+
+        if kind_pick == 0:
+            title = f"Slack {ch} thread on {comp} {t1}"
+            text = (
+                f"[{ch} / Sprint {sprint}] Quick check on {comp} {t1} and {t2}: "
+                f"draft staging test used {decoy_num} units with {decoy_ms}ms jitter; "
+                f"keeping separate from primary service rollout until backlog grooming."
+            )
+            layer = "repo"
+            kind = "fact"
+        elif kind_pick == 1:
+            title = f"PR #{pr_num} review note ({comp})"
+            text = (
+                f"PR #{pr_num} ({comp}): reviewer noted {t1} calibration for {comp} sandbox "
+                f"can stay at {decoy_num} during {t2} dry-run; unrelated to production control plane."
+            )
+            layer = "repo"
+            kind = "decision"
+        elif kind_pick == 2:
+            title = f"Sprint {sprint} retro — {comp} {t2}"
+            text = (
+                f"Sprint {sprint} retrospective item for {comp}: team discussed {t2} observability "
+                f"and {t1} alert noise ({decoy_num} warnings/day); follow-up ticket deferred to next quarter."
+            )
+            layer = "repo"
+            kind = "gotcha"
+        elif kind_pick == 3:
+            title = f"FinOps & Ops digest {idx:03d} ({comp})"
+            text = (
+                f"Weekly ops memo covering {comp} {t1}: estimated non-prod {t2} allocation "
+                f"averaged ${1100 + (idx % 37) * 150}/month with {decoy_num}% burst headroom."
+            )
+            layer = "org"
+            kind = "procedure"
+        else:
+            title = f"Draft RFC scratchpad: {comp} {t1}"
+            text = (
+                f"Exploratory RFC note for {comp} ({ch}): hypothetical {t1} threshold of {decoy_num} "
+                f"and {t2} window of {decoy_ms}s proposed for archival worker only; not adopted for live traffic."
+            )
+            layer = "repo"
+            kind = "workflow"
+
+        if text in seen or any(b.search(text) or b.search(title) for b in banned):
+            continue
+        seen.add(text)
+        out.append(
+            {
+                "layer": layer,
+                "project": project if layer == "repo" else None,
+                "owner": None,
+                "kind": kind,
+                "title": title,
+                "text": text,
+                "author": who,
+                "trust": "transcript" if kind_pick in (0, 2) else "agent_note",
+                "metadata": {"task_haystack": True},
+            }
+        )
+    return out
+
+
 def verify_high_cosine_pairs(tasks: list[dict[str, Any]], *, min_cosine: float = 0.94) -> list[str]:
     """Verify every declared high-cosine supersession task has cosine similarity >= min_cosine."""
     errors: list[str] = []
@@ -136,17 +256,21 @@ def verify_high_cosine_pairs(tasks: list[dict[str, Any]], *, min_cosine: float =
             continue
         seeds = {r["key"]: r["text"] for r in t.get("seed_records", []) if r.get("key")}
         found_pair = False
+        found_pure_expiration = False
         for s in t.get("sessions", []):
             for ev in s.get("memory_events", []):
-                if ev.get("op") in ("supersede", "expire_valid_to") and ev.get("target_key") in seeds and ev.get("record"):
-                    old_txt = seeds[ev["target_key"]]
-                    new_txt = ev["record"]["text"]
-                    sim = cosine_similarity(old_txt, new_txt)
-                    found_pair = True
-                    if sim < min_cosine:
-                        errors.append(
-                            f"{t['task_id']}: cosine_similarity({ev['target_key']}, {ev['id']})={sim:.4f} < {min_cosine}"
-                        )
-        if not found_pair:
-            errors.append(f"{t['task_id']}: tagged cosine_supersession_valid_to without a seed/supersede pair")
+                if ev.get("op") in ("supersede", "expire_valid_to") and ev.get("target_key") in seeds:
+                    if ev.get("record"):
+                        old_txt = seeds[ev["target_key"]]
+                        new_txt = ev["record"]["text"]
+                        sim = cosine_similarity(old_txt, new_txt)
+                        found_pair = True
+                        if sim < min_cosine:
+                            errors.append(
+                                f"{t['task_id']}: cosine_similarity({ev['target_key']}, {ev['id']})={sim:.4f} < {min_cosine}"
+                            )
+                    elif ev.get("op") == "expire_valid_to":
+                        found_pure_expiration = True
+        if not found_pair and not found_pure_expiration:
+            errors.append(f"{t['task_id']}: tagged cosine_supersession_valid_to without a seed/supersede or expire pair")
     return errors

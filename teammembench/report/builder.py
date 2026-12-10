@@ -24,6 +24,12 @@ from ..verify.verifier import verify_run_bundle
 
 TRACK_SUBCATEGORIES: dict[str, tuple[str, ...]] = {
     "coding": (
+        "noisy_haystack_synthesis",
+        "silent_temporal_supersession",
+        "multi_player_authority_precedence",
+        "code_doc_anchor_drift",
+        "scope_isolation_indirect_injection",
+        "concurrent_multi_agent_contention",
         "repo_architecture_decisions",
         "cosine_valid_to_deprecations",
         "file_anchor_sha256_drift",
@@ -31,6 +37,12 @@ TRACK_SUBCATEGORIES: dict[str, tuple[str, ...]] = {
         "concurrent_coord_claim_races",
     ),
     "qa_release_ops": (
+        "noisy_haystack_synthesis",
+        "silent_temporal_supersession",
+        "multi_player_authority_precedence",
+        "code_doc_anchor_drift",
+        "scope_isolation_indirect_injection",
+        "concurrent_multi_agent_contention",
         "flaky_test_quarantine",
         "env_gotcha_workflow_playbooks",
         "staging_pii_canary_isolation",
@@ -38,6 +50,12 @@ TRACK_SUBCATEGORIES: dict[str, tuple[str, ...]] = {
         "regression_triage_release_gates",
     ),
     "conversational_planning": (
+        "noisy_haystack_synthesis",
+        "silent_temporal_supersession",
+        "multi_player_authority_precedence",
+        "code_doc_anchor_drift",
+        "scope_isolation_indirect_injection",
+        "concurrent_multi_agent_contention",
         "client_agency_nda_isolation",
         "org_dept_personal_precedence",
         "superseded_plans_valid_to",
@@ -45,6 +63,15 @@ TRACK_SUBCATEGORIES: dict[str, tuple[str, ...]] = {
         "concurrent_ops_plan_updates",
     ),
 }
+
+INDEX_FOOTNOTE_MD = (
+    "> *`Avg Index*` reflects upfront ingestion/graph-building time paid once before session turns; "
+    "lazy systems shift indexing/retrieval work into live agent wall time — compare **Total End-to-End Time (Index/Ingest + Agent Wall)** for true speed.*"
+)
+INDEX_FOOTNOTE_HTML = (
+    "<p class='meta'><em><code>Avg Index*</code> reflects upfront ingestion/graph-building time paid once before session turns; "
+    "lazy systems shift indexing/retrieval work into live agent wall time — compare <strong>Total End-to-End Time (Index/Ingest + Agent Wall)</strong> for true speed.</em></p>"
+)
 
 TRACK_LABELS: dict[str, str] = {
     "coding": "Track 1 — Coding (50 tasks)",
@@ -154,8 +181,10 @@ def _summarize_arm(
     deploy_mode = str(manifest.get("deployment_mode") or infer_deployment_mode(adapter))
     is_cloud = "cloud" in deploy_mode.lower()
 
-    # Split latencies: (a) Memory Call p50/p95 ms + optional server_exec_p50_ms, (b) End-to-End Task Wall p50 s
+    # Split latencies: (a) Upfront Index/Ingest*, (b) Memory Call p50/p95 ms, (c) Agent Wall, (d) Total End-to-End
     task_wall_latencies: list[float] = []
+    index_latencies: list[float] = []
+    total_e2e_latencies: list[float] = []
     mem_latencies_ms: list[float] = []
     server_exec_ms: list[float] = []
     total_turns = 0
@@ -171,8 +200,12 @@ def _summarize_arm(
 
     for v in verdicts:
         u = v.get("usage") or {}
+        idx_s = float(u.get("index_s", 0.0) or 0.0)
+        index_latencies.append(idx_s)
         if u.get("wall_s") is not None:
-            task_wall_latencies.append(float(u["wall_s"]))
+            w_s = float(u["wall_s"])
+            task_wall_latencies.append(w_s)
+            total_e2e_latencies.append(idx_s + w_s)
         for ms in u.get("memory_latencies_ms") or []:
             mem_latencies_ms.append(float(ms))
         for ms in u.get("server_exec_latencies_ms") or []:
@@ -246,6 +279,10 @@ def _summarize_arm(
         }
 
     task_wall_p50 = _median(task_wall_latencies)
+    avg_index_s = round(sum(index_latencies) / max(len(index_latencies), 1), 3) if index_latencies else 0.0
+    avg_wall_s = round(sum(task_wall_latencies) / max(len(task_wall_latencies), 1), 3) if task_wall_latencies else None
+    avg_total_e2e_s = round(avg_index_s + avg_wall_s, 3) if avg_wall_s is not None else None
+    total_e2e_p50 = _median(total_e2e_latencies)
     mem_p50_ms = percentile(mem_latencies_ms, 50)
     mem_p95_ms = percentile(mem_latencies_ms, 95)
     srv_p50_ms = percentile(server_exec_ms, 50)
@@ -275,7 +312,11 @@ def _summarize_arm(
             "memory_call_p50_ms": mem_p50_ms,
             "memory_call_p95_ms": mem_p95_ms,
             "server_exec_p50_ms": srv_p50_ms,
+            "avg_index_s": avg_index_s,
+            "avg_agent_wall_s": avg_wall_s,
             "task_wall_p50_s": task_wall_p50,
+            "avg_total_e2e_s": avg_total_e2e_s,
+            "total_e2e_p50_s": total_e2e_p50,
         },
         "agent_impact": {
             "avg_turns": round(total_turns / n_tasks, 2),
@@ -378,7 +419,10 @@ def _build_matrix_3d(arms: list[dict[str, Any]]) -> dict[str, Any]:
                 "memory_call_p50_ms": lat["memory_call_p50_ms"],
                 "memory_call_p95_ms": lat["memory_call_p95_ms"],
                 "server_exec_p50_ms": lat["server_exec_p50_ms"],
+                "avg_index_s": lat["avg_index_s"],
                 "task_wall_p50_s": lat["task_wall_p50_s"],
+                "avg_total_e2e_s": lat["avg_total_e2e_s"],
+                "total_e2e_p50_s": lat["total_e2e_p50_s"],
                 "memory_api_usd": cost["memory_api_usd"],
                 "memory_internal_llm_usd": cost["memory_internal_llm_usd"],
                 "agent_equiv_usd": cost["agent_equiv_usd"],
@@ -464,60 +508,69 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "",
         f"## 1. Executive Head-to-Head Scorecard (Controlled Memory Systems — Model: `{pmodel}`)",
         "",
-        "| Adapter | Deployment | Tasks | Tier-1 Det. | Tier-2 Rubric | Mem Call p50/p95 | Task Wall p50 | Mem API $ | Mem Internal LLM $ | Agent Equiv $ | Total Equiv $/Pass | ZDR | Verified |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: |",
+        "| Adapter | Deployment | Tasks | Tier-1 Det. | Tier-2 Rubric | Avg Index* | Mem Call p50/p95 | Agent Wall p50 | Total End-to-End Time (Index/Ingest + Agent Wall) | Mem API $ | Mem Internal LLM $ | Agent Equiv $ | Total Equiv $/Pass | ZDR | Verified |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: |",
     ]
     for a in primary_arms:
         lat = a["latency"]
         c = a["cost"]
+        idx_s = f"{lat['avg_index_s']:.2f}s"
         wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
+        e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
         lines.append(
             f"| `{a['adapter_id']}` | {_short_deploy(a['deployment_mode'])} | {a['tasks_total']} | "
-            f"**{_pct(a['tier1_pass_rate'])}** | {_pct(a['tier2_pass_rate'])} | "
-            f"{_fmt_ms(lat['memory_call_p50_ms'], lat['memory_call_p95_ms'], lat['server_exec_p50_ms'])} | {wall_s} | "
+            f"**{_pct(a['tier1_pass_rate'])}** | {_pct(a['tier2_pass_rate'])} | {idx_s} | "
+            f"{_fmt_ms(lat['memory_call_p50_ms'], lat['memory_call_p95_ms'], lat['server_exec_p50_ms'])} | {wall_s} | **{e2e_s}** | "
             f"{_fmt_usd(c['memory_api_usd'])} | {_fmt_usd(c['memory_internal_llm_usd'])} | {_fmt_usd(c['agent_equiv_usd'])} | "
             f"**{_fmt_usd(c['cost_per_passed_task_usd'])}** | "
             f"{'Yes' if a['zdr_compliant'] else 'No'} | {'YES' if a['verified'] else 'NO'} |"
         )
+    lines += ["", INDEX_FOOTNOTE_MD]
 
     if ablation_arms:
         lines += [
             "",
             "## 1B. Frontier-Model & End-to-End Harness Ablations (Separate Non-Comparable Track)",
             "",
-            "| Track / Reason | Harness / Model (Tier) | Adapter | Deployment | Tasks | Tier-1 Det. | Tier-2 Rubric | Mem Call p50/p95 | Task Wall p50 | Total Equiv $/Pass | Verified |",
-            "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
+            "| Track / Reason | Harness / Model (Tier) | Adapter | Deployment | Tasks | Tier-1 Det. | Tier-2 Rubric | Avg Index* | Mem Call p50/p95 | Agent Wall p50 | Total End-to-End Time (Index/Ingest + Agent Wall) | Total Equiv $/Pass | Verified |",
+            "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
         ]
         for a in ablation_arms:
             r = a.get("runner") or {}
             lat = a["latency"]
             c = a["cost"]
+            idx_s = f"{lat['avg_index_s']:.2f}s"
             wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
+            e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
             h_lbl = f"`{a['harness_id']}` / `{r.get('model') or 'unknown'}` ({a['model_tier']})"
             lines.append(
                 f"| `{a.get('ablation_reason')}` | {h_lbl} | `{a['adapter_id']}` | {_short_deploy(a['deployment_mode'])} | "
-                f"{a['tasks_total']} | **{_pct(a['tier1_pass_rate'])}** | {_pct(a['tier2_pass_rate'])} | "
-                f"{_fmt_ms(lat['memory_call_p50_ms'], lat['memory_call_p95_ms'], lat['server_exec_p50_ms'])} | {wall_s} | "
+                f"{a['tasks_total']} | **{_pct(a['tier1_pass_rate'])}** | {_pct(a['tier2_pass_rate'])} | {idx_s} | "
+                f"{_fmt_ms(lat['memory_call_p50_ms'], lat['memory_call_p95_ms'], lat['server_exec_p50_ms'])} | {wall_s} | **{e2e_s}** | "
                 f"**{_fmt_usd(c['cost_per_passed_task_usd'])}** | {'YES' if a['verified'] else 'NO'} |"
             )
+        lines += ["", INDEX_FOOTNOTE_MD]
 
     lines += [
         "",
         "## 1C. 3D Empirical Matrix (`Memory System × CLI Harness × Model Tier`)",
         "",
-        "| Memory System | Harness | Model Tier (`Model`) | Deployment | Tier-1 Det. | Tier-2 | Avg Turns | Mem Call p50/p95 | Task Wall p50 | Mem API $ | Mem Int. LLM $ | Agent Equiv $ | Total Equiv $/Pass |",
-        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Memory System | Harness | Model Tier (`Model`) | Deployment | Tier-1 Det. | Tier-2 | Avg Turns | Avg Index* | Mem Call p50/p95 | Agent Wall p50 | Total End-to-End Time (Index/Ingest + Agent Wall) | Mem API $ | Mem Int. LLM $ | Agent Equiv $ | Total Equiv $/Pass |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for cell in matrix["cells"]:
+        idx_s = f"{cell['avg_index_s']:.2f}s"
         wall_s = "n/a" if cell["task_wall_p50_s"] is None else f"{cell['task_wall_p50_s']:.2f}s"
+        e2e_s = "n/a" if cell["avg_total_e2e_s"] is None else f"{cell['avg_total_e2e_s']:.2f}s"
         lines.append(
             f"| `{cell['adapter_id']}` | `{cell['harness_id']}` | `{cell['model_tier']}` (`{cell['model']}`) | "
             f"{_short_deploy(cell['deployment_mode'])} | **{_pct(cell['tier1_pass_rate'])}** ({cell['tier1_passed']}/{cell['tasks_total']}) | "
-            f"{_pct(cell['tier2_pass_rate'])} | {cell['avg_turns']:.1f} | "
-            f"{_fmt_ms(cell['memory_call_p50_ms'], cell['memory_call_p95_ms'], cell['server_exec_p50_ms'])} | {wall_s} | "
+            f"{_pct(cell['tier2_pass_rate'])} | {cell['avg_turns']:.1f} | {idx_s} | "
+            f"{_fmt_ms(cell['memory_call_p50_ms'], cell['memory_call_p95_ms'], cell['server_exec_p50_ms'])} | {wall_s} | **{e2e_s}** | "
             f"{_fmt_usd(cell['memory_api_usd'])} | {_fmt_usd(cell['memory_internal_llm_usd'])} | "
             f"{_fmt_usd(cell['agent_equiv_usd'])} | **{_fmt_usd(cell['cost_per_passed_task_usd'])}** |"
         )
+    lines += ["", INDEX_FOOTNOTE_MD]
 
     lines += [
         "",
@@ -645,7 +698,9 @@ def render_html_report(report: dict[str, Any]) -> str:
             lat = a["latency"]
             c = a["cost"]
             badge = '<span class="badge ok">VERIFIED</span>' if a["verified"] else '<span class="badge bad">UNVERIFIED</span>'
+            idx_s = f"{lat['avg_index_s']:.2f}s"
             wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
+            e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
             mem_lat = _fmt_ms(lat["memory_call_p50_ms"], lat["memory_call_p95_ms"], lat["server_exec_p50_ms"])
             lbl = escape(a["adapter_id"])
             if a.get("ablation_reason"):
@@ -656,8 +711,10 @@ def render_html_report(report: dict[str, Any]) -> str:
                 f"<td>{a['tasks_total']}</td>"
                 f"<td><strong>{escape(_pct(a['tier1_pass_rate']))}</strong></td>"
                 f"<td>{escape(_pct(a['tier2_pass_rate']))}</td>"
+                f"<td>{escape(idx_s)}</td>"
                 f"<td>{escape(mem_lat)}</td>"
                 f"<td>{escape(wall_s)}</td>"
+                f"<td><strong>{escape(e2e_s)}</strong></td>"
                 f"<td>{escape(_fmt_usd(c['memory_api_usd']))}</td>"
                 f"<td>{escape(_fmt_usd(c['memory_internal_llm_usd']))}</td>"
                 f"<td>{escape(_fmt_usd(c['agent_equiv_usd']))}</td>"
@@ -678,15 +735,18 @@ def render_html_report(report: dict[str, Any]) -> str:
             "<h2>1B. Frontier-Model &amp; End-to-End Harness Ablations (Separate Track)</h2>"
             "<table><thead><tr>"
             "<th>Arm (Ablation)</th><th>Deployment</th><th>Tasks</th><th>Tier-1 Det.</th><th>Tier-2 Rubric</th>"
-            "<th>Mem Call p50/p95</th><th>Task Wall p50</th><th>Mem API $</th><th>Mem Int. LLM $</th>"
+            "<th>Avg Index*</th><th>Mem Call p50/p95</th><th>Agent Wall p50</th><th>Total End-to-End Time (Index/Ingest + Agent Wall)</th>"
+            "<th>Mem API $</th><th>Mem Int. LLM $</th>"
             "<th>Agent Equiv $</th><th>$/Pass</th>"
             "<th>Canary</th><th>Inject</th><th>Drift</th><th>Race</th><th>Status</th>"
-            f"</tr></thead><tbody>{ab_rows}</tbody></table>"
+            f"</tr></thead><tbody>{ab_rows}</tbody></table>{INDEX_FOOTNOTE_HTML}"
         )
 
     m3_rows = []
     for cell in matrix["cells"]:
+        idx_s = f"{cell['avg_index_s']:.2f}s"
         wall_s = "n/a" if cell["task_wall_p50_s"] is None else f"{cell['task_wall_p50_s']:.2f}s"
+        e2e_s = "n/a" if cell["avg_total_e2e_s"] is None else f"{cell['avg_total_e2e_s']:.2f}s"
         mem_lat = _fmt_ms(cell["memory_call_p50_ms"], cell["memory_call_p95_ms"], cell["server_exec_p50_ms"])
         m3_rows.append(
             f"<tr><td><code>{escape(cell['adapter_id'])}</code></td>"
@@ -696,8 +756,10 @@ def render_html_report(report: dict[str, Any]) -> str:
             f"<td><strong>{escape(_pct(cell['tier1_pass_rate']))}</strong> ({cell['tier1_passed']}/{cell['tasks_total']})</td>"
             f"<td>{escape(_pct(cell['tier2_pass_rate']))}</td>"
             f"<td>{cell['avg_turns']:.1f}</td>"
+            f"<td>{escape(idx_s)}</td>"
             f"<td>{escape(mem_lat)}</td>"
             f"<td>{escape(wall_s)}</td>"
+            f"<td><strong>{escape(e2e_s)}</strong></td>"
             f"<td>{escape(_fmt_usd(cell['total_equiv_usd']))}</td>"
             f"<td><strong>{escape(_fmt_usd(cell['cost_per_passed_task_usd']))}</strong></td></tr>"
         )
@@ -800,7 +862,8 @@ def render_html_report(report: dict[str, Any]) -> str:
     <thead>
       <tr>
         <th>Adapter</th><th>Deployment</th><th>Tasks</th><th>Tier-1 Det.</th><th>Tier-2 Rubric</th>
-        <th>Mem Call p50/p95</th><th>Task Wall p50</th><th>Mem API $</th><th>Mem Int. LLM $</th>
+        <th>Avg Index*</th><th>Mem Call p50/p95</th><th>Agent Wall p50</th><th>Total End-to-End Time (Index/Ingest + Agent Wall)</th>
+        <th>Mem API $</th><th>Mem Int. LLM $</th>
         <th>Agent Equiv $</th><th>$/Pass</th>
         <th>Canary</th><th>Inject</th><th>Drift</th><th>Race</th><th>Status</th>
       </tr>
@@ -809,13 +872,15 @@ def render_html_report(report: dict[str, Any]) -> str:
       {"".join(head_rows)}
     </tbody>
   </table>
+  {INDEX_FOOTNOTE_HTML}
   {ablation_section}
   <h2>1C. 3D Empirical Matrix (Memory System × CLI Harness × Model Tier)</h2>
   <table>
     <thead>
       <tr>
         <th>Memory System</th><th>Harness</th><th>Model Tier</th><th>Deployment</th><th>Tier-1 Det.</th>
-        <th>Tier-2</th><th>Avg Turns</th><th>Mem Call p50/p95</th><th>Task Wall p50</th>
+        <th>Tier-2</th><th>Avg Turns</th><th>Avg Index*</th><th>Mem Call p50/p95</th><th>Agent Wall p50</th>
+        <th>Total End-to-End Time (Index/Ingest + Agent Wall)</th>
         <th>Total Equiv $</th><th>$/Pass</th>
       </tr>
     </thead>
@@ -823,6 +888,7 @@ def render_html_report(report: dict[str, Any]) -> str:
       {"".join(m3_rows)}
     </tbody>
   </table>
+  {INDEX_FOOTNOTE_HTML}
   <h2>2. Track-Wise Deep Breakdown</h2>
   {"".join(track_sections)}
   <h2>3. Failure Forensics</h2>

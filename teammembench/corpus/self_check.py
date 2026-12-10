@@ -135,9 +135,14 @@ def _check_one_task(repo_root: Path, task: dict[str, Any], work_dir: Path) -> di
     sb_dir = _resolve_sandbox(repo_root, task)
     driver = ScriptedReferenceDriver()
 
-    # Use lightweight background subset during self-check speed pass (background scale tested separately)
+    # Use lightweight background subset during self-check speed pass (background & haystack scale tested separately)
     light_task = dict(task)
-    light_task["seed_records"] = [r for r in task.get("seed_records", []) if not (r.get("metadata") or {}).get("background_distractor")]
+    light_task["seed_records"] = [
+        r
+        for r in task.get("seed_records", [])
+        if not (r.get("metadata") or {}).get("background_distractor")
+        and not (r.get("metadata") or {}).get("task_haystack")
+    ]
 
     ref_backend = _SelfCheckBackend(work_dir / tid / "notes_ref")
     ref_verdict = run_task(

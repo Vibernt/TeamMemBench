@@ -175,12 +175,14 @@ class FlatMdRipgrepBackend(MemoryBackend):
             return self._write_record_file(handle, rec)
 
         if event.op in ("supersede", "expire_valid_to"):
-            if event.record is None:
+            if event.op == "supersede" and event.record is None:
                 raise ValueError(f"{event.op} requires record payload")
+            rev_out: int | None = None
             if event.op == "expire_valid_to" and event.target_id and event.target_id in records:
                 meta = records[event.target_id]
                 meta["valid_to"] = event.valid_to or "expired"
                 meta["revision"] += 1
+                rev_out = meta["revision"]
                 path = Path(meta["path"])
                 updated = MemoryRecord(
                     space=MemorySpace(meta["layer"], meta["project"], meta["owner"]),
@@ -193,6 +195,8 @@ class FlatMdRipgrepBackend(MemoryBackend):
                     valid_to=meta["valid_to"],
                 )
                 path.write_text(self._render_markdown(updated, event.target_id, meta["revision"]), encoding="utf-8")
+            if event.record is None:
+                return RecordReceipt(record_id=event.target_id, revision=rev_out, status="expired", accepted=True, http_status=200)
             # Superseding creates the new high-overlap record in Markdown alongside or over existing notes
             return self._write_record_file(handle, event.record)
 

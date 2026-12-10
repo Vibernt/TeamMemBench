@@ -124,9 +124,14 @@ def test_report_generates_md_html_json(tmp_path: Path) -> None:
 
     assert rep["verified_all"] is True
     assert "Five Enterprise Governance Hard-Gate Counters" in md
+    assert "Avg Index*" in md
+    assert "Total End-to-End Time (Index/Ingest + Agent Wall)" in md
+    assert "reflects upfront ingestion/graph-building time paid once before session turns" in md
     assert "leaked QA staging canary" in md
     assert "teammembench verify" in md
     assert "<title>TeamMemBench Executive Report</title>" in html
+    assert "Avg Index*" in html
+    assert "Total End-to-End Time (Index/Ingest + Agent Wall)" in html
     assert "VERIFIED" in html
 
 

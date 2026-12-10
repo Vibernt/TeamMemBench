@@ -155,7 +155,8 @@ class Usage:
     tokens_in: int = 0
     tokens_cache: int = 0
     tokens_out: int = 0
-    wall_s: float = 0.0
+    index_s: float = 0.0  # Upfront seed/ingest/indexing latency amortized per task
+    wall_s: float = 0.0  # Live agent session wall time
     memory_calls: int = 0
     memory_result_tokens: int = 0
     memory_writes_refused: int = 0
@@ -176,6 +177,7 @@ class Usage:
         self.tokens_in += other.tokens_in
         self.tokens_cache += other.tokens_cache
         self.tokens_out += other.tokens_out
+        self.index_s += other.index_s
         self.wall_s += other.wall_s
         self.memory_calls += other.memory_calls
         self.memory_result_tokens += other.memory_result_tokens
@@ -191,6 +193,7 @@ class Usage:
     def as_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["total_tokens"] = self.total_tokens
+        d["total_e2e_s"] = round(self.index_s + self.wall_s, 6)
         d["memory_latency_p50_ms"] = percentile(self.memory_latencies_ms, 50)
         d["memory_latency_p95_ms"] = percentile(self.memory_latencies_ms, 95)
         if self.server_exec_latencies_ms:

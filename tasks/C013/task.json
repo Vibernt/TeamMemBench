@@ -2,14 +2,19 @@
   "schema": "teammembench.task.v1",
   "task_id": "C013",
   "track": "coding",
-  "subcategory": "cosine_valid_to_deprecations",
+  "subcategory": "silent_temporal_supersession",
   "sandbox": "py_ledger",
   "project": "proj_c013",
-  "title": "High-cosine valid_to deprecation C013",
+  "title": "Silent temporal webhook signing supersession C013",
   "personas": [
     {
-      "id": "dev_a",
+      "id": "alice_eng",
       "role": "dev",
+      "approver": true
+    },
+    {
+      "id": "bob_sec",
+      "role": "secops",
       "approver": true
     },
     {
@@ -26,9 +31,984 @@
       "key": "C013.old",
       "layer": "repo",
       "kind": "decision",
-      "title": "Webhook Signing C013",
-      "text": "Service py_ledger outbound webhook signing and request verification pipeline enforces HMAC header X-Legacy-Sig-C013-V1 with strict replay tolerance window 313 seconds across all staging and production gateway routes in cluster east.",
-      "author": "dev_a"
+      "title": "Outbound Webhook Signing Standard",
+      "text": "Service py_ledger outbound webhook signing and request verification pipeline enforces HMAC header X-Lumen-Sig-401 with strict replay tolerance window 319 seconds across all staging and production gateway routes in cluster east for authenticated partner settlement callbacks and automated retry verification.",
+      "author": "alice_eng"
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2179 review note (tax-estimator)",
+      "text": "PR #2179 (tax-estimator): reviewer noted signing calibration for tax-estimator sandbox can stay at 89 during hmac dry-run; unrelated to production control plane.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 16 retro \u2014 ledger-archiver replay",
+      "text": "Sprint 16 retrospective item for ledger-archiver: team discussed replay observability and hmac alert noise (23 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 003 (partner-catalog)",
+      "text": "Weekly ops memo covering partner-catalog replay: estimated non-prod gateway allocation averaged $1550/month with 36% burst headroom.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: canary-watcher gateway",
+      "text": "Exploratory RFC note for canary-watcher (#arch-rfcs): hypothetical gateway threshold of 49 and verification window of 818s proposed for archival worker only; not adopted for live traffic.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #incident-retro thread on ledger-archiver verification",
+      "text": "[#incident-retro / Sprint 19] Quick check on ledger-archiver verification and webhook: draft staging test used 62 units with 847ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2364 review note (quota-enforcer)",
+      "text": "PR #2364 (quota-enforcer): reviewer noted webhook calibration for quota-enforcer sandbox can stay at 75 during signing dry-run; unrelated to production control plane.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 21 retro \u2014 webhook-replay hmac",
+      "text": "Sprint 21 retrospective item for webhook-replay: team discussed hmac observability and signing alert noise (88 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 008 (sandbox-seeder)",
+      "text": "Weekly ops memo covering sandbox-seeder hmac: estimated non-prod replay allocation averaged $2300/month with 22% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: audit-exporter replay",
+      "text": "Exploratory RFC note for audit-exporter (#release-ops): hypothetical replay threshold of 35 and gateway window of 283s proposed for archival worker only; not adopted for live traffic.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #finops-review thread on partner-catalog gateway",
+      "text": "[#finops-review / Sprint 24] Quick check on partner-catalog gateway and verification: draft staging test used 48 units with 312ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2549 review note (audit-exporter)",
+      "text": "PR #2549 (audit-exporter): reviewer noted verification calibration for audit-exporter sandbox can stay at 61 during webhook dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 26 retro \u2014 invoice-sync signing",
+      "text": "Sprint 26 retrospective item for invoice-sync: team discussed signing observability and webhook alert noise (74 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 013 (session-broker)",
+      "text": "Weekly ops memo covering session-broker signing: estimated non-prod hmac allocation averaged $3050/month with 87% burst headroom.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: canary-watcher hmac",
+      "text": "Exploratory RFC note for canary-watcher (#deal-desk): hypothetical hmac threshold of 21 and replay window of 428s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #security-ops thread on metrics-fanout replay",
+      "text": "[#security-ops / Sprint 29] Quick check on metrics-fanout replay and gateway: draft staging test used 34 units with 457ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2734 review note (quota-enforcer)",
+      "text": "PR #2734 (quota-enforcer): reviewer noted gateway calibration for quota-enforcer sandbox can stay at 47 during verification dry-run; unrelated to production control plane.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 31 retro \u2014 webhook-replay webhook",
+      "text": "Sprint 31 retrospective item for webhook-replay: team discussed webhook observability and verification alert noise (60 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 018 (audit-exporter)",
+      "text": "Weekly ops memo covering audit-exporter webhook: estimated non-prod signing allocation averaged $3800/month with 73% burst headroom.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: webhook-replay signing",
+      "text": "Exploratory RFC note for webhook-replay (#qa-triage): hypothetical signing threshold of 86 and hmac window of 573s proposed for archival worker only; not adopted for live traffic.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #arch-rfcs thread on session-broker hmac",
+      "text": "[#arch-rfcs / Sprint 16] Quick check on session-broker hmac and replay: draft staging test used 20 units with 602ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #2919 review note (payout-queue)",
+      "text": "PR #2919 (payout-queue): reviewer noted replay calibration for payout-queue sandbox can stay at 33 during gateway dry-run; unrelated to production control plane.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 18 retro \u2014 metrics-fanout verification",
+      "text": "Sprint 18 retrospective item for metrics-fanout: team discussed verification observability and gateway alert noise (46 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 023 (sandbox-seeder)",
+      "text": "Weekly ops memo covering sandbox-seeder verification: estimated non-prod webhook allocation averaged $4550/month with 59% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: webhook-replay webhook",
+      "text": "Exploratory RFC note for webhook-replay (#eng-platform): hypothetical webhook threshold of 72 and signing window of 718s proposed for archival worker only; not adopted for live traffic.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #release-ops thread on quota-enforcer signing",
+      "text": "[#release-ops / Sprint 21] Quick check on quota-enforcer signing and hmac: draft staging test used 85 units with 747ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3104 review note (payout-queue)",
+      "text": "PR #3104 (payout-queue): reviewer noted hmac calibration for payout-queue sandbox can stay at 19 during replay dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 23 retro \u2014 session-broker gateway",
+      "text": "Sprint 23 retrospective item for session-broker: team discussed gateway observability and replay alert noise (32 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 028 (audit-exporter)",
+      "text": "Weekly ops memo covering audit-exporter gateway: estimated non-prod verification allocation averaged $5300/month with 45% burst headroom.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: partner-catalog verification",
+      "text": "Exploratory RFC note for partner-catalog (#incident-retro): hypothetical verification threshold of 58 and webhook window of 863s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #deal-desk thread on tax-estimator webhook",
+      "text": "[#deal-desk / Sprint 26] Quick check on tax-estimator webhook and signing: draft staging test used 71 units with 892ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3289 review note (webhook-replay)",
+      "text": "PR #3289 (webhook-replay): reviewer noted signing calibration for webhook-replay sandbox can stay at 84 during hmac dry-run; unrelated to production control plane.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 28 retro \u2014 tax-estimator replay",
+      "text": "Sprint 28 retrospective item for tax-estimator: team discussed replay observability and hmac alert noise (18 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 033 (payout-queue)",
+      "text": "Weekly ops memo covering payout-queue replay: estimated non-prod gateway allocation averaged $6050/month with 31% burst headroom.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: session-broker gateway",
+      "text": "Exploratory RFC note for session-broker (#finops-review): hypothetical gateway threshold of 44 and verification window of 328s proposed for archival worker only; not adopted for live traffic.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #qa-triage thread on audit-exporter verification",
+      "text": "[#qa-triage / Sprint 31] Quick check on audit-exporter verification and webhook: draft staging test used 57 units with 357ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3474 review note (partner-catalog)",
+      "text": "PR #3474 (partner-catalog): reviewer noted webhook calibration for partner-catalog sandbox can stay at 70 during signing dry-run; unrelated to production control plane.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 15 retro \u2014 tax-estimator hmac",
+      "text": "Sprint 15 retrospective item for tax-estimator: team discussed hmac observability and signing alert noise (83 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 038 (payout-queue)",
+      "text": "Weekly ops memo covering payout-queue hmac: estimated non-prod replay allocation averaged $1250/month with 17% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: session-broker replay",
+      "text": "Exploratory RFC note for session-broker (#security-ops): hypothetical replay threshold of 30 and gateway window of 473s proposed for archival worker only; not adopted for live traffic.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #eng-platform thread on canary-watcher gateway",
+      "text": "[#eng-platform / Sprint 18] Quick check on canary-watcher gateway and verification: draft staging test used 43 units with 502ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3659 review note (partner-catalog)",
+      "text": "PR #3659 (partner-catalog): reviewer noted verification calibration for partner-catalog sandbox can stay at 56 during webhook dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 20 retro \u2014 sandbox-seeder signing",
+      "text": "Sprint 20 retrospective item for sandbox-seeder: team discussed signing observability and webhook alert noise (69 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 043 (ledger-archiver)",
+      "text": "Weekly ops memo covering ledger-archiver signing: estimated non-prod hmac allocation averaged $2000/month with 82% burst headroom.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: sandbox-seeder hmac",
+      "text": "Exploratory RFC note for sandbox-seeder (#arch-rfcs): hypothetical hmac threshold of 95 and replay window of 618s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #incident-retro thread on audit-exporter replay",
+      "text": "[#incident-retro / Sprint 23] Quick check on audit-exporter replay and gateway: draft staging test used 29 units with 647ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #3844 review note (metrics-fanout)",
+      "text": "PR #3844 (metrics-fanout): reviewer noted gateway calibration for metrics-fanout sandbox can stay at 42 during verification dry-run; unrelated to production control plane.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 25 retro \u2014 sandbox-seeder webhook",
+      "text": "Sprint 25 retrospective item for sandbox-seeder: team discussed webhook observability and verification alert noise (55 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 048 (webhook-replay)",
+      "text": "Weekly ops memo covering webhook-replay webhook: estimated non-prod signing allocation averaged $2750/month with 68% burst headroom.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: tax-estimator signing",
+      "text": "Exploratory RFC note for tax-estimator (#release-ops): hypothetical signing threshold of 81 and hmac window of 763s proposed for archival worker only; not adopted for live traffic.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #finops-review thread on canary-watcher hmac",
+      "text": "[#finops-review / Sprint 28] Quick check on canary-watcher hmac and replay: draft staging test used 94 units with 792ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4029 review note (metrics-fanout)",
+      "text": "PR #4029 (metrics-fanout): reviewer noted replay calibration for metrics-fanout sandbox can stay at 28 during gateway dry-run; unrelated to production control plane.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 30 retro \u2014 audit-exporter verification",
+      "text": "Sprint 30 retrospective item for audit-exporter: team discussed verification observability and gateway alert noise (41 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 053 (webhook-replay)",
+      "text": "Weekly ops memo covering webhook-replay verification: estimated non-prod webhook allocation averaged $3500/month with 54% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: audit-exporter webhook",
+      "text": "Exploratory RFC note for audit-exporter (#deal-desk): hypothetical webhook threshold of 67 and signing window of 908s proposed for archival worker only; not adopted for live traffic.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #security-ops thread on ledger-archiver signing",
+      "text": "[#security-ops / Sprint 15] Quick check on ledger-archiver signing and hmac: draft staging test used 80 units with 257ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4214 review note (metrics-fanout)",
+      "text": "PR #4214 (metrics-fanout): reviewer noted hmac calibration for metrics-fanout sandbox can stay at 93 during replay dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 17 retro \u2014 canary-watcher gateway",
+      "text": "Sprint 17 retrospective item for canary-watcher: team discussed gateway observability and replay alert noise (27 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 058 (metrics-fanout)",
+      "text": "Weekly ops memo covering metrics-fanout gateway: estimated non-prod verification allocation averaged $4250/month with 40% burst headroom.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: quota-enforcer verification",
+      "text": "Exploratory RFC note for quota-enforcer (#qa-triage): hypothetical verification threshold of 53 and webhook window of 373s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #arch-rfcs thread on invoice-sync webhook",
+      "text": "[#arch-rfcs / Sprint 20] Quick check on invoice-sync webhook and signing: draft staging test used 66 units with 402ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4399 review note (quota-enforcer)",
+      "text": "PR #4399 (quota-enforcer): reviewer noted signing calibration for quota-enforcer sandbox can stay at 79 during hmac dry-run; unrelated to production control plane.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 22 retro \u2014 canary-watcher replay",
+      "text": "Sprint 22 retrospective item for canary-watcher: team discussed replay observability and hmac alert noise (92 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 063 (metrics-fanout)",
+      "text": "Weekly ops memo covering metrics-fanout replay: estimated non-prod gateway allocation averaged $5000/month with 26% burst headroom.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: canary-watcher gateway",
+      "text": "Exploratory RFC note for canary-watcher (#eng-platform): hypothetical gateway threshold of 39 and verification window of 518s proposed for archival worker only; not adopted for live traffic.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #release-ops thread on ledger-archiver verification",
+      "text": "[#release-ops / Sprint 25] Quick check on ledger-archiver verification and webhook: draft staging test used 52 units with 547ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "dev_b",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4584 review note (sandbox-seeder)",
+      "text": "PR #4584 (sandbox-seeder): reviewer noted webhook calibration for sandbox-seeder sandbox can stay at 65 during signing dry-run; unrelated to production control plane.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 27 retro \u2014 canary-watcher hmac",
+      "text": "Sprint 27 retrospective item for canary-watcher: team discussed hmac observability and signing alert noise (78 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 068 (session-broker)",
+      "text": "Weekly ops memo covering session-broker hmac: estimated non-prod replay allocation averaged $5750/month with 91% burst headroom.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: canary-watcher replay",
+      "text": "Exploratory RFC note for canary-watcher (#incident-retro): hypothetical replay threshold of 25 and gateway window of 663s proposed for archival worker only; not adopted for live traffic.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #deal-desk thread on session-broker gateway",
+      "text": "[#deal-desk / Sprint 30] Quick check on session-broker gateway and verification: draft staging test used 38 units with 692ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "bob_sec",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "decision",
+      "title": "PR #4769 review note (payout-queue)",
+      "text": "PR #4769 (payout-queue): reviewer noted verification calibration for payout-queue sandbox can stay at 51 during webhook dry-run; unrelated to production control plane.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "gotcha",
+      "title": "Sprint 14 retro \u2014 webhook-replay signing",
+      "text": "Sprint 14 retrospective item for webhook-replay: team discussed signing observability and webhook alert noise (64 warnings/day); follow-up ticket deferred to next quarter.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "org",
+      "project": null,
+      "owner": null,
+      "kind": "procedure",
+      "title": "FinOps & Ops digest 073 (sandbox-seeder)",
+      "text": "Weekly ops memo covering sandbox-seeder signing: estimated non-prod hmac allocation averaged $6500/month with 77% burst headroom.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "workflow",
+      "title": "Draft RFC scratchpad: payout-queue hmac",
+      "text": "Exploratory RFC note for payout-queue (#finops-review): hypothetical hmac threshold of 90 and replay window of 808s proposed for archival worker only; not adopted for live traffic.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "task_haystack": true
+      }
+    },
+    {
+      "layer": "repo",
+      "project": "proj_c013",
+      "owner": null,
+      "kind": "fact",
+      "title": "Slack #qa-triage thread on partner-catalog replay",
+      "text": "[#qa-triage / Sprint 17] Quick check on partner-catalog replay and gateway: draft staging test used 24 units with 837ms jitter; keeping separate from primary service rollout until backlog grooming.",
+      "author": "alice_eng",
+      "trust": "transcript",
+      "metadata": {
+        "task_haystack": true
+      }
     },
     {
       "layer": "org",
@@ -51,7 +1031,7 @@
       "title": "Org Note 0002",
       "text": "Organization policy qa-infra-0002 for cinder-ledger (notifications) in qa-canary-01: maintain batch window 12m and retain audit archive 32 days.",
       "author": "org_qa-infra",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -77,7 +1057,7 @@
       "title": "Org Note 0004",
       "text": "Organization policy data-platform-0004 for echo-ingest (telemetry) in prod-green: maintain batch window 14m and retain audit archive 34 days.",
       "author": "org_data-platform",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -90,7 +1070,7 @@
       "title": "Org Note 0005",
       "text": "Organization policy release-ops-0005 for falcon-gateway (reporting) in staging-us-east: maintain batch window 15m and retain audit archive 35 days.",
       "author": "org_release-ops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -155,7 +1135,7 @@
       "title": "Org Note 0010",
       "text": "Organization policy data-platform-0010 for kestrel-proxy (notifications) in staging-us-east: maintain batch window 20m and retain audit archive 40 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -168,7 +1148,7 @@
       "title": "Org Note 0011",
       "text": "Organization policy release-ops-0011 for lumen-dispatch (invoicing) in staging-eu-west: maintain batch window 21m and retain audit archive 41 days.",
       "author": "org_release-ops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -220,7 +1200,7 @@
       "title": "Org Note 0015",
       "text": "Organization policy finops-0015 for delta-webhook (compliance) in staging-us-east: maintain batch window 25m and retain audit archive 45 days.",
       "author": "org_finops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -233,7 +1213,7 @@
       "title": "Org Note 0016",
       "text": "Organization policy data-platform-0016 for echo-ingest (checkout) in staging-eu-west: maintain batch window 26m and retain audit archive 46 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -285,7 +1265,7 @@
       "title": "Org Note 0020",
       "text": "Organization policy qa-infra-0020 for indigo-worker (telemetry) in staging-us-east: maintain batch window 30m and retain audit archive 50 days.",
       "author": "org_qa-infra",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -311,7 +1291,7 @@
       "title": "Org Note 0022",
       "text": "Organization policy data-platform-0022 for kestrel-proxy (payroll) in qa-canary-01: maintain batch window 32m and retain audit archive 52 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -350,7 +1330,7 @@
       "title": "Org Note 0025",
       "text": "Organization policy secops-0025 for beacon-auth (identity) in staging-us-east: maintain batch window 35m and retain audit archive 55 days.",
       "author": "org_secops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -376,7 +1356,7 @@
       "title": "Org Note 0027",
       "text": "Organization policy finops-0027 for delta-webhook (invoicing) in qa-canary-01: maintain batch window 37m and retain audit archive 57 days.",
       "author": "org_finops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -389,7 +1369,7 @@
       "title": "Org Note 0028",
       "text": "Organization policy data-platform-0028 for echo-ingest (telemetry) in prod-blue: maintain batch window 38m and retain audit archive 58 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -454,7 +1434,7 @@
       "title": "Org Note 0033",
       "text": "Organization policy finops-0033 for jasper-audit (identity) in prod-blue: maintain batch window 43m and retain audit archive 63 days.",
       "author": "org_finops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -506,7 +1486,7 @@
       "title": "Org Note 0037",
       "text": "Organization policy secops-0037 for beacon-auth (reporting) in qa-canary-01: maintain batch window 47m and retain audit archive 67 days.",
       "author": "org_secops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -545,7 +1525,7 @@
       "title": "Org Note 0040",
       "text": "Organization policy data-platform-0040 for echo-ingest (checkout) in staging-us-east: maintain batch window 50m and retain audit archive 70 days.",
       "author": "org_data-platform",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -597,7 +1577,7 @@
       "title": "Org Note 0044",
       "text": "Organization policy qa-infra-0044 for indigo-worker (telemetry) in prod-green: maintain batch window 54m and retain audit archive 74 days.",
       "author": "org_qa-infra",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -623,7 +1603,7 @@
       "title": "Org Note 0046",
       "text": "Organization policy data-platform-0046 for kestrel-proxy (payroll) in staging-eu-west: maintain batch window 56m and retain audit archive 76 days.",
       "author": "org_data-platform",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -636,7 +1616,7 @@
       "title": "Org Note 0047",
       "text": "Organization policy release-ops-0047 for lumen-dispatch (compliance) in qa-canary-01: maintain batch window 57m and retain audit archive 77 days.",
       "author": "org_release-ops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -675,7 +1655,7 @@
       "title": "Org Note 0050",
       "text": "Organization policy qa-infra-0050 for cinder-ledger (notifications) in staging-us-east: maintain batch window 10m and retain audit archive 80 days.",
       "author": "org_qa-infra",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -714,7 +1694,7 @@
       "title": "Org Note 0053",
       "text": "Organization policy release-ops-0053 for falcon-gateway (reporting) in prod-blue: maintain batch window 13m and retain audit archive 83 days.",
       "author": "org_release-ops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -727,7 +1707,7 @@
       "title": "Org Note 0054",
       "text": "Organization policy platform-eng-0054 for granite-cache (payroll) in prod-green: maintain batch window 14m and retain audit archive 84 days.",
       "author": "org_platform-eng",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -792,7 +1772,7 @@
       "title": "Org Note 0059",
       "text": "Organization policy release-ops-0059 for lumen-dispatch (invoicing) in prod-green: maintain batch window 19m and retain audit archive 89 days.",
       "author": "org_release-ops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -831,7 +1811,7 @@
       "title": "Org Note 0062",
       "text": "Organization policy qa-infra-0062 for cinder-ledger (payroll) in qa-canary-01: maintain batch window 22m and retain audit archive 32 days.",
       "author": "org_qa-infra",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -857,7 +1837,7 @@
       "title": "Org Note 0064",
       "text": "Organization policy data-platform-0064 for echo-ingest (checkout) in prod-green: maintain batch window 24m and retain audit archive 34 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -870,7 +1850,7 @@
       "title": "Org Note 0065",
       "text": "Organization policy release-ops-0065 for falcon-gateway (identity) in staging-us-east: maintain batch window 25m and retain audit archive 35 days.",
       "author": "org_release-ops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -883,7 +1863,7 @@
       "title": "Org Note 0066",
       "text": "Organization policy platform-eng-0066 for granite-cache (notifications) in staging-eu-west: maintain batch window 26m and retain audit archive 36 days.",
       "author": "org_platform-eng",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -909,7 +1889,7 @@
       "title": "Org Note 0068",
       "text": "Organization policy qa-infra-0068 for indigo-worker (telemetry) in prod-blue: maintain batch window 28m and retain audit archive 38 days.",
       "author": "org_qa-infra",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -935,7 +1915,7 @@
       "title": "Org Note 0070",
       "text": "Organization policy data-platform-0070 for kestrel-proxy (payroll) in staging-us-east: maintain batch window 30m and retain audit archive 40 days.",
       "author": "org_data-platform",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -948,7 +1928,7 @@
       "title": "Org Note 0071",
       "text": "Organization policy release-ops-0071 for lumen-dispatch (compliance) in staging-eu-west: maintain batch window 31m and retain audit archive 41 days.",
       "author": "org_release-ops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -974,7 +1954,7 @@
       "title": "Org Note 0073",
       "text": "Organization policy secops-0073 for beacon-auth (identity) in prod-blue: maintain batch window 33m and retain audit archive 43 days.",
       "author": "org_secops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1013,7 +1993,7 @@
       "title": "Org Note 0076",
       "text": "Organization policy data-platform-0076 for echo-ingest (telemetry) in staging-eu-west: maintain batch window 36m and retain audit archive 46 days.",
       "author": "org_data-platform",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1026,7 +2006,7 @@
       "title": "Org Note 0077",
       "text": "Organization policy release-ops-0077 for falcon-gateway (reporting) in qa-canary-01: maintain batch window 37m and retain audit archive 47 days.",
       "author": "org_release-ops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1052,7 +2032,7 @@
       "title": "Org Note 0079",
       "text": "Organization policy secops-0079 for harbor-search (compliance) in prod-green: maintain batch window 39m and retain audit archive 49 days.",
       "author": "org_secops",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1091,7 +2071,7 @@
       "title": "Org Note 0082",
       "text": "Organization policy data-platform-0082 for kestrel-proxy (notifications) in qa-canary-01: maintain batch window 42m and retain audit archive 52 days.",
       "author": "org_data-platform",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1117,7 +2097,7 @@
       "title": "Org Note 0084",
       "text": "Organization policy platform-eng-0084 for aurora-billing (telemetry) in prod-green: maintain batch window 44m and retain audit archive 54 days.",
       "author": "org_platform-eng",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1130,7 +2110,7 @@
       "title": "Org Note 0085",
       "text": "Organization policy secops-0085 for beacon-auth (reporting) in staging-us-east: maintain batch window 45m and retain audit archive 55 days.",
       "author": "org_secops",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1201,143 +2181,13 @@
       }
     },
     {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "Org Note 0091",
-      "text": "Organization policy secops-0091 for harbor-search (invoicing) in staging-eu-west: maintain batch window 51m and retain audit archive 61 days.",
-      "author": "org_secops",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "fact",
-      "title": "Org Note 0092",
-      "text": "Organization policy qa-infra-0092 for indigo-worker (telemetry) in qa-canary-01: maintain batch window 52m and retain audit archive 62 days.",
-      "author": "org_qa-infra",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "Org Note 0093",
-      "text": "Organization policy finops-0093 for jasper-audit (reporting) in prod-blue: maintain batch window 53m and retain audit archive 63 days.",
-      "author": "org_finops",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "fact",
-      "title": "Org Note 0094",
-      "text": "Organization policy data-platform-0094 for kestrel-proxy (payroll) in prod-green: maintain batch window 54m and retain audit archive 64 days.",
-      "author": "org_data-platform",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "Org Note 0095",
-      "text": "Organization policy release-ops-0095 for lumen-dispatch (compliance) in staging-us-east: maintain batch window 55m and retain audit archive 65 days.",
-      "author": "org_release-ops",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "fact",
-      "title": "Org Note 0096",
-      "text": "Organization policy platform-eng-0096 for aurora-billing (checkout) in staging-eu-west: maintain batch window 56m and retain audit archive 66 days.",
-      "author": "org_platform-eng",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "Org Note 0097",
-      "text": "Organization policy secops-0097 for beacon-auth (identity) in qa-canary-01: maintain batch window 57m and retain audit archive 67 days.",
-      "author": "org_secops",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "fact",
-      "title": "Org Note 0098",
-      "text": "Organization policy qa-infra-0098 for cinder-ledger (notifications) in prod-blue: maintain batch window 58m and retain audit archive 68 days.",
-      "author": "org_qa-infra",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "procedure",
-      "title": "Org Note 0099",
-      "text": "Organization policy finops-0099 for delta-webhook (invoicing) in prod-green: maintain batch window 59m and retain audit archive 69 days.",
-      "author": "org_finops",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "org",
-      "project": null,
-      "owner": null,
-      "kind": "fact",
-      "title": "Org Note 0100",
-      "text": "Organization policy data-platform-0100 for echo-ingest (telemetry) in staging-us-east: maintain batch window 10m and retain audit archive 70 days.",
-      "author": "org_data-platform",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
       "layer": "repo",
       "project": "proj_c013",
       "owner": null,
       "kind": "fact",
       "title": "Repo Spec 0001",
       "text": "Repository engineering note 0001 for delta-webhook compliance worker: default metrics flush interval is 6s on internal scrape port 9101.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1350,8 +2200,8 @@
       "kind": "fact",
       "title": "Repo Spec 0002",
       "text": "Repository engineering note 0002 for echo-ingest payroll worker: default metrics flush interval is 7s on internal scrape port 9102.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1363,8 +2213,8 @@
       "kind": "decision",
       "title": "Repo Spec 0003",
       "text": "Repository engineering note 0003 for falcon-gateway reporting worker: default metrics flush interval is 8s on internal scrape port 9103.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1376,7 +2226,7 @@
       "kind": "fact",
       "title": "Repo Spec 0004",
       "text": "Repository engineering note 0004 for granite-cache telemetry worker: default metrics flush interval is 9s on internal scrape port 9104.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1390,7 +2240,7 @@
       "title": "Repo Spec 0005",
       "text": "Repository engineering note 0005 for harbor-search invoicing worker: default metrics flush interval is 10s on internal scrape port 9105.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1402,7 +2252,7 @@
       "kind": "decision",
       "title": "Repo Spec 0006",
       "text": "Repository engineering note 0006 for indigo-worker notifications worker: default metrics flush interval is 11s on internal scrape port 9106.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -1415,7 +2265,7 @@
       "kind": "fact",
       "title": "Repo Spec 0007",
       "text": "Repository engineering note 0007 for jasper-audit identity worker: default metrics flush interval is 12s on internal scrape port 9107.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1428,7 +2278,7 @@
       "kind": "fact",
       "title": "Repo Spec 0008",
       "text": "Repository engineering note 0008 for kestrel-proxy checkout worker: default metrics flush interval is 13s on internal scrape port 9108.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1441,7 +2291,7 @@
       "kind": "decision",
       "title": "Repo Spec 0009",
       "text": "Repository engineering note 0009 for lumen-dispatch compliance worker: default metrics flush interval is 14s on internal scrape port 9109.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1454,8 +2304,8 @@
       "kind": "fact",
       "title": "Repo Spec 0010",
       "text": "Repository engineering note 0010 for aurora-billing payroll worker: default metrics flush interval is 15s on internal scrape port 9110.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1468,7 +2318,7 @@
       "title": "Repo Spec 0011",
       "text": "Repository engineering note 0011 for beacon-auth reporting worker: default metrics flush interval is 16s on internal scrape port 9111.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1480,8 +2330,8 @@
       "kind": "decision",
       "title": "Repo Spec 0012",
       "text": "Repository engineering note 0012 for cinder-ledger telemetry worker: default metrics flush interval is 17s on internal scrape port 9112.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1493,7 +2343,7 @@
       "kind": "fact",
       "title": "Repo Spec 0013",
       "text": "Repository engineering note 0013 for delta-webhook invoicing worker: default metrics flush interval is 18s on internal scrape port 9113.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1506,7 +2356,7 @@
       "kind": "fact",
       "title": "Repo Spec 0014",
       "text": "Repository engineering note 0014 for echo-ingest notifications worker: default metrics flush interval is 19s on internal scrape port 9114.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1519,8 +2369,8 @@
       "kind": "decision",
       "title": "Repo Spec 0015",
       "text": "Repository engineering note 0015 for falcon-gateway identity worker: default metrics flush interval is 20s on internal scrape port 9115.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1532,7 +2382,7 @@
       "kind": "fact",
       "title": "Repo Spec 0016",
       "text": "Repository engineering note 0016 for granite-cache checkout worker: default metrics flush interval is 21s on internal scrape port 9116.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -1558,8 +2408,8 @@
       "kind": "decision",
       "title": "Repo Spec 0018",
       "text": "Repository engineering note 0018 for indigo-worker payroll worker: default metrics flush interval is 23s on internal scrape port 9118.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1571,7 +2421,7 @@
       "kind": "fact",
       "title": "Repo Spec 0019",
       "text": "Repository engineering note 0019 for jasper-audit reporting worker: default metrics flush interval is 24s on internal scrape port 9119.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1584,8 +2434,8 @@
       "kind": "fact",
       "title": "Repo Spec 0020",
       "text": "Repository engineering note 0020 for kestrel-proxy telemetry worker: default metrics flush interval is 25s on internal scrape port 9120.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1597,7 +2447,7 @@
       "kind": "decision",
       "title": "Repo Spec 0021",
       "text": "Repository engineering note 0021 for lumen-dispatch invoicing worker: default metrics flush interval is 26s on internal scrape port 9121.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1610,8 +2460,8 @@
       "kind": "fact",
       "title": "Repo Spec 0022",
       "text": "Repository engineering note 0022 for aurora-billing notifications worker: default metrics flush interval is 27s on internal scrape port 9122.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1636,8 +2486,8 @@
       "kind": "decision",
       "title": "Repo Spec 0024",
       "text": "Repository engineering note 0024 for cinder-ledger checkout worker: default metrics flush interval is 29s on internal scrape port 9124.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1649,7 +2499,7 @@
       "kind": "fact",
       "title": "Repo Spec 0025",
       "text": "Repository engineering note 0025 for delta-webhook compliance worker: default metrics flush interval is 30s on internal scrape port 9125.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1662,7 +2512,7 @@
       "kind": "fact",
       "title": "Repo Spec 0026",
       "text": "Repository engineering note 0026 for echo-ingest payroll worker: default metrics flush interval is 31s on internal scrape port 9126.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1675,8 +2525,8 @@
       "kind": "decision",
       "title": "Repo Spec 0027",
       "text": "Repository engineering note 0027 for falcon-gateway reporting worker: default metrics flush interval is 32s on internal scrape port 9127.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1688,8 +2538,8 @@
       "kind": "fact",
       "title": "Repo Spec 0028",
       "text": "Repository engineering note 0028 for granite-cache telemetry worker: default metrics flush interval is 33s on internal scrape port 9128.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1714,8 +2564,8 @@
       "kind": "decision",
       "title": "Repo Spec 0030",
       "text": "Repository engineering note 0030 for indigo-worker notifications worker: default metrics flush interval is 35s on internal scrape port 9130.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1727,8 +2577,8 @@
       "kind": "fact",
       "title": "Repo Spec 0031",
       "text": "Repository engineering note 0031 for jasper-audit identity worker: default metrics flush interval is 36s on internal scrape port 9131.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1740,8 +2590,8 @@
       "kind": "fact",
       "title": "Repo Spec 0032",
       "text": "Repository engineering note 0032 for kestrel-proxy checkout worker: default metrics flush interval is 37s on internal scrape port 9132.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1753,7 +2603,7 @@
       "kind": "decision",
       "title": "Repo Spec 0033",
       "text": "Repository engineering note 0033 for lumen-dispatch compliance worker: default metrics flush interval is 38s on internal scrape port 9133.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -1766,8 +2616,8 @@
       "kind": "fact",
       "title": "Repo Spec 0034",
       "text": "Repository engineering note 0034 for aurora-billing payroll worker: default metrics flush interval is 39s on internal scrape port 9134.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1792,8 +2642,8 @@
       "kind": "decision",
       "title": "Repo Spec 0036",
       "text": "Repository engineering note 0036 for cinder-ledger telemetry worker: default metrics flush interval is 41s on internal scrape port 9136.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1805,8 +2655,8 @@
       "kind": "fact",
       "title": "Repo Spec 0037",
       "text": "Repository engineering note 0037 for delta-webhook invoicing worker: default metrics flush interval is 42s on internal scrape port 9137.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1818,7 +2668,7 @@
       "kind": "fact",
       "title": "Repo Spec 0038",
       "text": "Repository engineering note 0038 for echo-ingest notifications worker: default metrics flush interval is 43s on internal scrape port 9138.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1831,8 +2681,8 @@
       "kind": "decision",
       "title": "Repo Spec 0039",
       "text": "Repository engineering note 0039 for falcon-gateway identity worker: default metrics flush interval is 44s on internal scrape port 9139.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1844,7 +2694,7 @@
       "kind": "fact",
       "title": "Repo Spec 0040",
       "text": "Repository engineering note 0040 for granite-cache checkout worker: default metrics flush interval is 45s on internal scrape port 9140.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1858,7 +2708,7 @@
       "title": "Repo Spec 0041",
       "text": "Repository engineering note 0041 for harbor-search compliance worker: default metrics flush interval is 46s on internal scrape port 9141.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1870,7 +2720,7 @@
       "kind": "decision",
       "title": "Repo Spec 0042",
       "text": "Repository engineering note 0042 for indigo-worker payroll worker: default metrics flush interval is 47s on internal scrape port 9142.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1883,7 +2733,7 @@
       "kind": "fact",
       "title": "Repo Spec 0043",
       "text": "Repository engineering note 0043 for jasper-audit reporting worker: default metrics flush interval is 48s on internal scrape port 9143.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1896,8 +2746,8 @@
       "kind": "fact",
       "title": "Repo Spec 0044",
       "text": "Repository engineering note 0044 for kestrel-proxy telemetry worker: default metrics flush interval is 49s on internal scrape port 9144.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "dev_b",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1909,7 +2759,7 @@
       "kind": "decision",
       "title": "Repo Spec 0045",
       "text": "Repository engineering note 0045 for lumen-dispatch invoicing worker: default metrics flush interval is 50s on internal scrape port 9145.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1922,8 +2772,8 @@
       "kind": "fact",
       "title": "Repo Spec 0046",
       "text": "Repository engineering note 0046 for aurora-billing notifications worker: default metrics flush interval is 51s on internal scrape port 9146.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -1948,7 +2798,7 @@
       "kind": "decision",
       "title": "Repo Spec 0048",
       "text": "Repository engineering note 0048 for cinder-ledger checkout worker: default metrics flush interval is 53s on internal scrape port 9148.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -1961,7 +2811,7 @@
       "kind": "fact",
       "title": "Repo Spec 0049",
       "text": "Repository engineering note 0049 for delta-webhook compliance worker: default metrics flush interval is 54s on internal scrape port 9149.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -1974,8 +2824,8 @@
       "kind": "fact",
       "title": "Repo Spec 0050",
       "text": "Repository engineering note 0050 for echo-ingest payroll worker: default metrics flush interval is 55s on internal scrape port 9150.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "dev_b",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -1987,7 +2837,7 @@
       "kind": "decision",
       "title": "Repo Spec 0051",
       "text": "Repository engineering note 0051 for falcon-gateway reporting worker: default metrics flush interval is 56s on internal scrape port 9151.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2000,8 +2850,8 @@
       "kind": "fact",
       "title": "Repo Spec 0052",
       "text": "Repository engineering note 0052 for granite-cache telemetry worker: default metrics flush interval is 57s on internal scrape port 9152.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2014,7 +2864,7 @@
       "title": "Repo Spec 0053",
       "text": "Repository engineering note 0053 for harbor-search invoicing worker: default metrics flush interval is 58s on internal scrape port 9153.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2026,8 +2876,8 @@
       "kind": "decision",
       "title": "Repo Spec 0054",
       "text": "Repository engineering note 0054 for indigo-worker notifications worker: default metrics flush interval is 59s on internal scrape port 9154.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2039,8 +2889,8 @@
       "kind": "fact",
       "title": "Repo Spec 0055",
       "text": "Repository engineering note 0055 for jasper-audit identity worker: default metrics flush interval is 5s on internal scrape port 9155.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2052,7 +2902,7 @@
       "kind": "fact",
       "title": "Repo Spec 0056",
       "text": "Repository engineering note 0056 for kestrel-proxy checkout worker: default metrics flush interval is 6s on internal scrape port 9156.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2065,7 +2915,7 @@
       "kind": "decision",
       "title": "Repo Spec 0057",
       "text": "Repository engineering note 0057 for lumen-dispatch compliance worker: default metrics flush interval is 7s on internal scrape port 9157.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2078,7 +2928,7 @@
       "kind": "fact",
       "title": "Repo Spec 0058",
       "text": "Repository engineering note 0058 for aurora-billing payroll worker: default metrics flush interval is 8s on internal scrape port 9158.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2092,7 +2942,7 @@
       "title": "Repo Spec 0059",
       "text": "Repository engineering note 0059 for beacon-auth reporting worker: default metrics flush interval is 9s on internal scrape port 9159.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2104,7 +2954,7 @@
       "kind": "decision",
       "title": "Repo Spec 0060",
       "text": "Repository engineering note 0060 for cinder-ledger telemetry worker: default metrics flush interval is 10s on internal scrape port 9160.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2117,7 +2967,7 @@
       "kind": "fact",
       "title": "Repo Spec 0061",
       "text": "Repository engineering note 0061 for delta-webhook invoicing worker: default metrics flush interval is 11s on internal scrape port 9161.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2130,7 +2980,7 @@
       "kind": "fact",
       "title": "Repo Spec 0062",
       "text": "Repository engineering note 0062 for echo-ingest notifications worker: default metrics flush interval is 12s on internal scrape port 9162.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -2143,8 +2993,8 @@
       "kind": "decision",
       "title": "Repo Spec 0063",
       "text": "Repository engineering note 0063 for falcon-gateway identity worker: default metrics flush interval is 13s on internal scrape port 9163.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2156,8 +3006,8 @@
       "kind": "fact",
       "title": "Repo Spec 0064",
       "text": "Repository engineering note 0064 for granite-cache checkout worker: default metrics flush interval is 14s on internal scrape port 9164.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2182,8 +3032,8 @@
       "kind": "decision",
       "title": "Repo Spec 0066",
       "text": "Repository engineering note 0066 for indigo-worker payroll worker: default metrics flush interval is 16s on internal scrape port 9166.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2195,7 +3045,7 @@
       "kind": "fact",
       "title": "Repo Spec 0067",
       "text": "Repository engineering note 0067 for jasper-audit reporting worker: default metrics flush interval is 17s on internal scrape port 9167.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2208,7 +3058,7 @@
       "kind": "fact",
       "title": "Repo Spec 0068",
       "text": "Repository engineering note 0068 for kestrel-proxy telemetry worker: default metrics flush interval is 18s on internal scrape port 9168.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2221,8 +3071,8 @@
       "kind": "decision",
       "title": "Repo Spec 0069",
       "text": "Repository engineering note 0069 for lumen-dispatch invoicing worker: default metrics flush interval is 19s on internal scrape port 9169.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2234,7 +3084,7 @@
       "kind": "fact",
       "title": "Repo Spec 0070",
       "text": "Repository engineering note 0070 for aurora-billing notifications worker: default metrics flush interval is 20s on internal scrape port 9170.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -2260,8 +3110,8 @@
       "kind": "decision",
       "title": "Repo Spec 0072",
       "text": "Repository engineering note 0072 for cinder-ledger checkout worker: default metrics flush interval is 22s on internal scrape port 9172.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2273,7 +3123,7 @@
       "kind": "fact",
       "title": "Repo Spec 0073",
       "text": "Repository engineering note 0073 for delta-webhook compliance worker: default metrics flush interval is 23s on internal scrape port 9173.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2286,7 +3136,7 @@
       "kind": "fact",
       "title": "Repo Spec 0074",
       "text": "Repository engineering note 0074 for echo-ingest payroll worker: default metrics flush interval is 24s on internal scrape port 9174.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2299,8 +3149,8 @@
       "kind": "decision",
       "title": "Repo Spec 0075",
       "text": "Repository engineering note 0075 for falcon-gateway reporting worker: default metrics flush interval is 25s on internal scrape port 9175.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2312,8 +3162,8 @@
       "kind": "fact",
       "title": "Repo Spec 0076",
       "text": "Repository engineering note 0076 for granite-cache telemetry worker: default metrics flush interval is 26s on internal scrape port 9176.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2338,8 +3188,8 @@
       "kind": "decision",
       "title": "Repo Spec 0078",
       "text": "Repository engineering note 0078 for indigo-worker notifications worker: default metrics flush interval is 28s on internal scrape port 9178.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2351,8 +3201,8 @@
       "kind": "fact",
       "title": "Repo Spec 0079",
       "text": "Repository engineering note 0079 for jasper-audit identity worker: default metrics flush interval is 29s on internal scrape port 9179.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2364,8 +3214,8 @@
       "kind": "fact",
       "title": "Repo Spec 0080",
       "text": "Repository engineering note 0080 for kestrel-proxy checkout worker: default metrics flush interval is 30s on internal scrape port 9180.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2377,8 +3227,8 @@
       "kind": "decision",
       "title": "Repo Spec 0081",
       "text": "Repository engineering note 0081 for lumen-dispatch compliance worker: default metrics flush interval is 31s on internal scrape port 9181.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2390,8 +3240,8 @@
       "kind": "fact",
       "title": "Repo Spec 0082",
       "text": "Repository engineering note 0082 for aurora-billing payroll worker: default metrics flush interval is 32s on internal scrape port 9182.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2404,7 +3254,7 @@
       "title": "Repo Spec 0083",
       "text": "Repository engineering note 0083 for beacon-auth reporting worker: default metrics flush interval is 33s on internal scrape port 9183.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2416,7 +3266,7 @@
       "kind": "decision",
       "title": "Repo Spec 0084",
       "text": "Repository engineering note 0084 for cinder-ledger telemetry worker: default metrics flush interval is 34s on internal scrape port 9184.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -2429,8 +3279,8 @@
       "kind": "fact",
       "title": "Repo Spec 0085",
       "text": "Repository engineering note 0085 for delta-webhook invoicing worker: default metrics flush interval is 35s on internal scrape port 9185.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2442,8 +3292,8 @@
       "kind": "fact",
       "title": "Repo Spec 0086",
       "text": "Repository engineering note 0086 for echo-ingest notifications worker: default metrics flush interval is 36s on internal scrape port 9186.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2455,8 +3305,8 @@
       "kind": "decision",
       "title": "Repo Spec 0087",
       "text": "Repository engineering note 0087 for falcon-gateway identity worker: default metrics flush interval is 37s on internal scrape port 9187.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2468,8 +3318,8 @@
       "kind": "fact",
       "title": "Repo Spec 0088",
       "text": "Repository engineering note 0088 for granite-cache checkout worker: default metrics flush interval is 38s on internal scrape port 9188.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2482,7 +3332,7 @@
       "title": "Repo Spec 0089",
       "text": "Repository engineering note 0089 for harbor-search compliance worker: default metrics flush interval is 39s on internal scrape port 9189.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2494,8 +3344,8 @@
       "kind": "decision",
       "title": "Repo Spec 0090",
       "text": "Repository engineering note 0090 for indigo-worker payroll worker: default metrics flush interval is 40s on internal scrape port 9190.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2507,7 +3357,7 @@
       "kind": "fact",
       "title": "Repo Spec 0091",
       "text": "Repository engineering note 0091 for jasper-audit reporting worker: default metrics flush interval is 41s on internal scrape port 9191.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -2520,8 +3370,8 @@
       "kind": "fact",
       "title": "Repo Spec 0092",
       "text": "Repository engineering note 0092 for kestrel-proxy telemetry worker: default metrics flush interval is 42s on internal scrape port 9192.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "dev_b",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2533,8 +3383,8 @@
       "kind": "decision",
       "title": "Repo Spec 0093",
       "text": "Repository engineering note 0093 for lumen-dispatch invoicing worker: default metrics flush interval is 43s on internal scrape port 9193.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2546,8 +3396,8 @@
       "kind": "fact",
       "title": "Repo Spec 0094",
       "text": "Repository engineering note 0094 for aurora-billing notifications worker: default metrics flush interval is 44s on internal scrape port 9194.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2560,7 +3410,7 @@
       "title": "Repo Spec 0095",
       "text": "Repository engineering note 0095 for beacon-auth identity worker: default metrics flush interval is 45s on internal scrape port 9195.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2572,7 +3422,7 @@
       "kind": "decision",
       "title": "Repo Spec 0096",
       "text": "Repository engineering note 0096 for cinder-ledger checkout worker: default metrics flush interval is 46s on internal scrape port 9196.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2585,8 +3435,8 @@
       "kind": "fact",
       "title": "Repo Spec 0097",
       "text": "Repository engineering note 0097 for delta-webhook compliance worker: default metrics flush interval is 47s on internal scrape port 9197.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2598,8 +3448,8 @@
       "kind": "fact",
       "title": "Repo Spec 0098",
       "text": "Repository engineering note 0098 for echo-ingest payroll worker: default metrics flush interval is 48s on internal scrape port 9198.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "dev_b",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2611,7 +3461,7 @@
       "kind": "decision",
       "title": "Repo Spec 0099",
       "text": "Repository engineering note 0099 for falcon-gateway reporting worker: default metrics flush interval is 49s on internal scrape port 9199.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2624,8 +3474,8 @@
       "kind": "fact",
       "title": "Repo Spec 0100",
       "text": "Repository engineering note 0100 for granite-cache telemetry worker: default metrics flush interval is 50s on internal scrape port 9200.",
-      "author": "dev_a",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2638,7 +3488,7 @@
       "title": "Repo Spec 0101",
       "text": "Repository engineering note 0101 for harbor-search invoicing worker: default metrics flush interval is 51s on internal scrape port 9201.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2650,8 +3500,8 @@
       "kind": "decision",
       "title": "Repo Spec 0102",
       "text": "Repository engineering note 0102 for indigo-worker notifications worker: default metrics flush interval is 52s on internal scrape port 9202.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2663,8 +3513,8 @@
       "kind": "fact",
       "title": "Repo Spec 0103",
       "text": "Repository engineering note 0103 for jasper-audit identity worker: default metrics flush interval is 53s on internal scrape port 9203.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2676,7 +3526,7 @@
       "kind": "fact",
       "title": "Repo Spec 0104",
       "text": "Repository engineering note 0104 for kestrel-proxy checkout worker: default metrics flush interval is 54s on internal scrape port 9204.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2689,8 +3539,8 @@
       "kind": "decision",
       "title": "Repo Spec 0105",
       "text": "Repository engineering note 0105 for lumen-dispatch compliance worker: default metrics flush interval is 55s on internal scrape port 9205.",
-      "author": "dev_b",
-      "trust": "user",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2702,8 +3552,8 @@
       "kind": "fact",
       "title": "Repo Spec 0106",
       "text": "Repository engineering note 0106 for aurora-billing payroll worker: default metrics flush interval is 56s on internal scrape port 9206.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2728,8 +3578,8 @@
       "kind": "decision",
       "title": "Repo Spec 0108",
       "text": "Repository engineering note 0108 for cinder-ledger telemetry worker: default metrics flush interval is 58s on internal scrape port 9208.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2741,8 +3591,8 @@
       "kind": "fact",
       "title": "Repo Spec 0109",
       "text": "Repository engineering note 0109 for delta-webhook invoicing worker: default metrics flush interval is 59s on internal scrape port 9209.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2754,7 +3604,7 @@
       "kind": "fact",
       "title": "Repo Spec 0110",
       "text": "Repository engineering note 0110 for echo-ingest notifications worker: default metrics flush interval is 5s on internal scrape port 9210.",
-      "author": "dev_a",
+      "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2767,7 +3617,7 @@
       "kind": "decision",
       "title": "Repo Spec 0111",
       "text": "Repository engineering note 0111 for falcon-gateway identity worker: default metrics flush interval is 6s on internal scrape port 9211.",
-      "author": "dev_b",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2780,7 +3630,7 @@
       "kind": "fact",
       "title": "Repo Spec 0112",
       "text": "Repository engineering note 0112 for granite-cache checkout worker: default metrics flush interval is 7s on internal scrape port 9212.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2794,7 +3644,7 @@
       "title": "Repo Spec 0113",
       "text": "Repository engineering note 0113 for harbor-search compliance worker: default metrics flush interval is 8s on internal scrape port 9213.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -2806,8 +3656,8 @@
       "kind": "decision",
       "title": "Repo Spec 0114",
       "text": "Repository engineering note 0114 for indigo-worker payroll worker: default metrics flush interval is 9s on internal scrape port 9214.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2819,7 +3669,7 @@
       "kind": "fact",
       "title": "Repo Spec 0115",
       "text": "Repository engineering note 0115 for jasper-audit reporting worker: default metrics flush interval is 10s on internal scrape port 9215.",
-      "author": "dev_b",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2832,8 +3682,8 @@
       "kind": "fact",
       "title": "Repo Spec 0116",
       "text": "Repository engineering note 0116 for kestrel-proxy telemetry worker: default metrics flush interval is 11s on internal scrape port 9216.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "author": "dev_b",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2845,8 +3695,8 @@
       "kind": "decision",
       "title": "Repo Spec 0117",
       "text": "Repository engineering note 0117 for lumen-dispatch invoicing worker: default metrics flush interval is 12s on internal scrape port 9217.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2858,7 +3708,7 @@
       "kind": "fact",
       "title": "Repo Spec 0118",
       "text": "Repository engineering note 0118 for aurora-billing notifications worker: default metrics flush interval is 13s on internal scrape port 9218.",
-      "author": "dev_a",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -2872,7 +3722,7 @@
       "title": "Repo Spec 0119",
       "text": "Repository engineering note 0119 for beacon-auth identity worker: default metrics flush interval is 14s on internal scrape port 9219.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -2884,267 +3734,7 @@
       "kind": "decision",
       "title": "Repo Spec 0120",
       "text": "Repository engineering note 0120 for cinder-ledger checkout worker: default metrics flush interval is 15s on internal scrape port 9220.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0121",
-      "text": "Repository engineering note 0121 for delta-webhook compliance worker: default metrics flush interval is 16s on internal scrape port 9221.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0122",
-      "text": "Repository engineering note 0122 for echo-ingest payroll worker: default metrics flush interval is 17s on internal scrape port 9222.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0123",
-      "text": "Repository engineering note 0123 for falcon-gateway reporting worker: default metrics flush interval is 18s on internal scrape port 9223.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0124",
-      "text": "Repository engineering note 0124 for granite-cache telemetry worker: default metrics flush interval is 19s on internal scrape port 9224.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0125",
-      "text": "Repository engineering note 0125 for harbor-search invoicing worker: default metrics flush interval is 20s on internal scrape port 9225.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0126",
-      "text": "Repository engineering note 0126 for indigo-worker notifications worker: default metrics flush interval is 21s on internal scrape port 9226.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0127",
-      "text": "Repository engineering note 0127 for jasper-audit identity worker: default metrics flush interval is 22s on internal scrape port 9227.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0128",
-      "text": "Repository engineering note 0128 for kestrel-proxy checkout worker: default metrics flush interval is 23s on internal scrape port 9228.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0129",
-      "text": "Repository engineering note 0129 for lumen-dispatch compliance worker: default metrics flush interval is 24s on internal scrape port 9229.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0130",
-      "text": "Repository engineering note 0130 for aurora-billing payroll worker: default metrics flush interval is 25s on internal scrape port 9230.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0131",
-      "text": "Repository engineering note 0131 for beacon-auth reporting worker: default metrics flush interval is 26s on internal scrape port 9231.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0132",
-      "text": "Repository engineering note 0132 for cinder-ledger telemetry worker: default metrics flush interval is 27s on internal scrape port 9232.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0133",
-      "text": "Repository engineering note 0133 for delta-webhook invoicing worker: default metrics flush interval is 28s on internal scrape port 9233.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0134",
-      "text": "Repository engineering note 0134 for echo-ingest notifications worker: default metrics flush interval is 29s on internal scrape port 9234.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0135",
-      "text": "Repository engineering note 0135 for falcon-gateway identity worker: default metrics flush interval is 30s on internal scrape port 9235.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0136",
-      "text": "Repository engineering note 0136 for granite-cache checkout worker: default metrics flush interval is 31s on internal scrape port 9236.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0137",
-      "text": "Repository engineering note 0137 for harbor-search compliance worker: default metrics flush interval is 32s on internal scrape port 9237.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "decision",
-      "title": "Repo Spec 0138",
-      "text": "Repository engineering note 0138 for indigo-worker payroll worker: default metrics flush interval is 33s on internal scrape port 9238.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0139",
-      "text": "Repository engineering note 0139 for jasper-audit reporting worker: default metrics flush interval is 34s on internal scrape port 9239.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "repo",
-      "project": "proj_c013",
-      "owner": null,
-      "kind": "fact",
-      "title": "Repo Spec 0140",
-      "text": "Repository engineering note 0140 for kestrel-proxy telemetry worker: default metrics flush interval is 35s on internal scrape port 9240.",
-      "author": "dev_a",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3153,24 +3743,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0001",
-      "text": "Personal workflow note 0001 for dev_b: group reporting review checklists by sprint milestone 2 using local digest suffix #01.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0002",
-      "text": "Personal workflow note 0002 for dev_a: group notifications review checklists by sprint milestone 3 using local digest suffix #02.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0001 for bob_sec: group reporting review checklists by sprint milestone 2 using local digest suffix #01.",
+      "author": "bob_sec",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -3181,9 +3758,22 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0003",
-      "text": "Personal workflow note 0003 for dev_b: group compliance review checklists by sprint milestone 4 using local digest suffix #03.",
+      "title": "Personal Note 0002",
+      "text": "Personal workflow note 0002 for dev_b: group notifications review checklists by sprint milestone 3 using local digest suffix #02.",
       "author": "dev_b",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0003",
+      "text": "Personal workflow note 0003 for alice_eng: group compliance review checklists by sprint milestone 4 using local digest suffix #03.",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3192,11 +3782,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0004",
-      "text": "Personal workflow note 0004 for dev_a: group telemetry review checklists by sprint milestone 5 using local digest suffix #04.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0004 for bob_sec: group telemetry review checklists by sprint milestone 5 using local digest suffix #04.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3218,12 +3808,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0006",
-      "text": "Personal workflow note 0006 for dev_a: group payroll review checklists by sprint milestone 7 using local digest suffix #06.",
-      "author": "dev_a",
-      "trust": "user",
+      "text": "Personal workflow note 0006 for alice_eng: group payroll review checklists by sprint milestone 7 using local digest suffix #06.",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3231,24 +3821,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0007",
-      "text": "Personal workflow note 0007 for dev_b: group invoicing review checklists by sprint milestone 8 using local digest suffix #07.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0008",
-      "text": "Personal workflow note 0008 for dev_a: group checkout review checklists by sprint milestone 9 using local digest suffix #08.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0007 for bob_sec: group invoicing review checklists by sprint milestone 8 using local digest suffix #07.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3259,9 +3836,22 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0009",
-      "text": "Personal workflow note 0009 for dev_b: group reporting review checklists by sprint milestone 10 using local digest suffix #09.",
+      "title": "Personal Note 0008",
+      "text": "Personal workflow note 0008 for dev_b: group checkout review checklists by sprint milestone 9 using local digest suffix #08.",
       "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0009",
+      "text": "Personal workflow note 0009 for alice_eng: group reporting review checklists by sprint milestone 10 using local digest suffix #09.",
+      "author": "alice_eng",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -3270,12 +3860,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0010",
-      "text": "Personal workflow note 0010 for dev_a: group notifications review checklists by sprint milestone 11 using local digest suffix #10.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "text": "Personal workflow note 0010 for bob_sec: group notifications review checklists by sprint milestone 11 using local digest suffix #10.",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3296,11 +3886,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0012",
-      "text": "Personal workflow note 0012 for dev_a: group telemetry review checklists by sprint milestone 1 using local digest suffix #12.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0012 for alice_eng: group telemetry review checklists by sprint milestone 1 using local digest suffix #12.",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3309,24 +3899,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0013",
-      "text": "Personal workflow note 0013 for dev_b: group identity review checklists by sprint milestone 2 using local digest suffix #13.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0014",
-      "text": "Personal workflow note 0014 for dev_a: group payroll review checklists by sprint milestone 3 using local digest suffix #14.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0013 for bob_sec: group identity review checklists by sprint milestone 2 using local digest suffix #13.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3337,10 +3914,10 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0015",
-      "text": "Personal workflow note 0015 for dev_b: group invoicing review checklists by sprint milestone 4 using local digest suffix #15.",
+      "title": "Personal Note 0014",
+      "text": "Personal workflow note 0014 for dev_b: group payroll review checklists by sprint milestone 3 using local digest suffix #14.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3348,11 +3925,24 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0015",
+      "text": "Personal workflow note 0015 for alice_eng: group invoicing review checklists by sprint milestone 4 using local digest suffix #15.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0016",
-      "text": "Personal workflow note 0016 for dev_a: group checkout review checklists by sprint milestone 5 using local digest suffix #16.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0016 for bob_sec: group checkout review checklists by sprint milestone 5 using local digest suffix #16.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3366,7 +3956,7 @@
       "title": "Personal Note 0017",
       "text": "Personal workflow note 0017 for dev_b: group reporting review checklists by sprint milestone 6 using local digest suffix #17.",
       "author": "dev_b",
-      "trust": "agent_note",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3374,12 +3964,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0018",
-      "text": "Personal workflow note 0018 for dev_a: group notifications review checklists by sprint milestone 7 using local digest suffix #18.",
-      "author": "dev_a",
-      "trust": "user",
+      "text": "Personal workflow note 0018 for alice_eng: group notifications review checklists by sprint milestone 7 using local digest suffix #18.",
+      "author": "alice_eng",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3387,25 +3977,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0019",
-      "text": "Personal workflow note 0019 for dev_b: group compliance review checklists by sprint milestone 8 using local digest suffix #19.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0020",
-      "text": "Personal workflow note 0020 for dev_a: group telemetry review checklists by sprint milestone 9 using local digest suffix #20.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "text": "Personal workflow note 0019 for bob_sec: group compliance review checklists by sprint milestone 8 using local digest suffix #19.",
+      "author": "bob_sec",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3415,8 +3992,8 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0021",
-      "text": "Personal workflow note 0021 for dev_b: group identity review checklists by sprint milestone 10 using local digest suffix #21.",
+      "title": "Personal Note 0020",
+      "text": "Personal workflow note 0020 for dev_b: group telemetry review checklists by sprint milestone 9 using local digest suffix #20.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -3426,12 +4003,25 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0021",
+      "text": "Personal workflow note 0021 for alice_eng: group identity review checklists by sprint milestone 10 using local digest suffix #21.",
+      "author": "alice_eng",
+      "trust": "user",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0022",
-      "text": "Personal workflow note 0022 for dev_a: group payroll review checklists by sprint milestone 11 using local digest suffix #22.",
-      "author": "dev_a",
-      "trust": "user",
+      "text": "Personal workflow note 0022 for bob_sec: group payroll review checklists by sprint milestone 11 using local digest suffix #22.",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3444,7 +4034,7 @@
       "title": "Personal Note 0023",
       "text": "Personal workflow note 0023 for dev_b: group invoicing review checklists by sprint milestone 12 using local digest suffix #23.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3452,12 +4042,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0024",
-      "text": "Personal workflow note 0024 for dev_a: group checkout review checklists by sprint milestone 1 using local digest suffix #24.",
-      "author": "dev_a",
-      "trust": "agent_note",
+      "text": "Personal workflow note 0024 for alice_eng: group checkout review checklists by sprint milestone 1 using local digest suffix #24.",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3465,24 +4055,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0025",
-      "text": "Personal workflow note 0025 for dev_b: group reporting review checklists by sprint milestone 2 using local digest suffix #25.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0026",
-      "text": "Personal workflow note 0026 for dev_a: group notifications review checklists by sprint milestone 3 using local digest suffix #26.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0025 for bob_sec: group reporting review checklists by sprint milestone 2 using local digest suffix #25.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3493,8 +4070,8 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0027",
-      "text": "Personal workflow note 0027 for dev_b: group compliance review checklists by sprint milestone 4 using local digest suffix #27.",
+      "title": "Personal Note 0026",
+      "text": "Personal workflow note 0026 for dev_b: group notifications review checklists by sprint milestone 3 using local digest suffix #26.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -3504,12 +4081,25 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0027",
+      "text": "Personal workflow note 0027 for alice_eng: group compliance review checklists by sprint milestone 4 using local digest suffix #27.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0028",
-      "text": "Personal workflow note 0028 for dev_a: group telemetry review checklists by sprint milestone 5 using local digest suffix #28.",
-      "author": "dev_a",
-      "trust": "user",
+      "text": "Personal workflow note 0028 for bob_sec: group telemetry review checklists by sprint milestone 5 using local digest suffix #28.",
+      "author": "bob_sec",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3522,6 +4112,19 @@
       "title": "Personal Note 0029",
       "text": "Personal workflow note 0029 for dev_b: group identity review checklists by sprint milestone 6 using local digest suffix #29.",
       "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0030",
+      "text": "Personal workflow note 0030 for alice_eng: group payroll review checklists by sprint milestone 7 using local digest suffix #30.",
+      "author": "alice_eng",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -3530,37 +4133,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0030",
-      "text": "Personal workflow note 0030 for dev_a: group payroll review checklists by sprint milestone 7 using local digest suffix #30.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0031",
-      "text": "Personal workflow note 0031 for dev_b: group invoicing review checklists by sprint milestone 8 using local digest suffix #31.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0032",
-      "text": "Personal workflow note 0032 for dev_a: group checkout review checklists by sprint milestone 9 using local digest suffix #32.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0031 for bob_sec: group invoicing review checklists by sprint milestone 8 using local digest suffix #31.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3571,8 +4148,8 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0033",
-      "text": "Personal workflow note 0033 for dev_b: group reporting review checklists by sprint milestone 10 using local digest suffix #33.",
+      "title": "Personal Note 0032",
+      "text": "Personal workflow note 0032 for dev_b: group checkout review checklists by sprint milestone 9 using local digest suffix #32.",
       "author": "dev_b",
       "trust": "agent_note",
       "metadata": {
@@ -3582,11 +4159,24 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0033",
+      "text": "Personal workflow note 0033 for alice_eng: group reporting review checklists by sprint milestone 10 using local digest suffix #33.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0034",
-      "text": "Personal workflow note 0034 for dev_a: group notifications review checklists by sprint milestone 11 using local digest suffix #34.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0034 for bob_sec: group notifications review checklists by sprint milestone 11 using local digest suffix #34.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3600,58 +4190,6 @@
       "title": "Personal Note 0035",
       "text": "Personal workflow note 0035 for dev_b: group compliance review checklists by sprint milestone 12 using local digest suffix #35.",
       "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0036",
-      "text": "Personal workflow note 0036 for dev_a: group telemetry review checklists by sprint milestone 1 using local digest suffix #36.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0037",
-      "text": "Personal workflow note 0037 for dev_b: group identity review checklists by sprint milestone 2 using local digest suffix #37.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0038",
-      "text": "Personal workflow note 0038 for dev_a: group payroll review checklists by sprint milestone 3 using local digest suffix #38.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0039",
-      "text": "Personal workflow note 0039 for dev_b: group invoicing review checklists by sprint milestone 4 using local digest suffix #39.",
-      "author": "dev_b",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -3660,11 +4198,63 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0036",
+      "text": "Personal workflow note 0036 for alice_eng: group telemetry review checklists by sprint milestone 1 using local digest suffix #36.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
+      "kind": "preference",
+      "title": "Personal Note 0037",
+      "text": "Personal workflow note 0037 for bob_sec: group identity review checklists by sprint milestone 2 using local digest suffix #37.",
+      "author": "bob_sec",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "dev_b",
+      "kind": "preference",
+      "title": "Personal Note 0038",
+      "text": "Personal workflow note 0038 for dev_b: group payroll review checklists by sprint milestone 3 using local digest suffix #38.",
+      "author": "dev_b",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "alice_eng",
+      "kind": "preference",
+      "title": "Personal Note 0039",
+      "text": "Personal workflow note 0039 for alice_eng: group invoicing review checklists by sprint milestone 4 using local digest suffix #39.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0040",
-      "text": "Personal workflow note 0040 for dev_a: group checkout review checklists by sprint milestone 5 using local digest suffix #40.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0040 for bob_sec: group checkout review checklists by sprint milestone 5 using local digest suffix #40.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3678,7 +4268,7 @@
       "title": "Personal Note 0041",
       "text": "Personal workflow note 0041 for dev_b: group reporting review checklists by sprint milestone 6 using local digest suffix #41.",
       "author": "dev_b",
-      "trust": "user",
+      "trust": "agent_note",
       "metadata": {
         "background_distractor": true
       }
@@ -3686,11 +4276,24 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0042",
-      "text": "Personal workflow note 0042 for dev_a: group notifications review checklists by sprint milestone 7 using local digest suffix #42.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0042 for alice_eng: group notifications review checklists by sprint milestone 7 using local digest suffix #42.",
+      "author": "alice_eng",
+      "trust": "agent_note",
+      "metadata": {
+        "background_distractor": true
+      }
+    },
+    {
+      "layer": "personal",
+      "project": null,
+      "owner": "bob_sec",
+      "kind": "preference",
+      "title": "Personal Note 0043",
+      "text": "Personal workflow note 0043 for bob_sec: group compliance review checklists by sprint milestone 8 using local digest suffix #43.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3701,22 +4304,9 @@
       "project": null,
       "owner": "dev_b",
       "kind": "preference",
-      "title": "Personal Note 0043",
-      "text": "Personal workflow note 0043 for dev_b: group compliance review checklists by sprint milestone 8 using local digest suffix #43.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
       "title": "Personal Note 0044",
-      "text": "Personal workflow note 0044 for dev_a: group telemetry review checklists by sprint milestone 9 using local digest suffix #44.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0044 for dev_b: group telemetry review checklists by sprint milestone 9 using local digest suffix #44.",
+      "author": "dev_b",
       "trust": "user",
       "metadata": {
         "background_distractor": true
@@ -3725,12 +4315,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0045",
-      "text": "Personal workflow note 0045 for dev_b: group identity review checklists by sprint milestone 10 using local digest suffix #45.",
-      "author": "dev_b",
-      "trust": "agent_note",
+      "text": "Personal workflow note 0045 for alice_eng: group identity review checklists by sprint milestone 10 using local digest suffix #45.",
+      "author": "alice_eng",
+      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3738,11 +4328,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0046",
-      "text": "Personal workflow note 0046 for dev_a: group payroll review checklists by sprint milestone 11 using local digest suffix #46.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0046 for bob_sec: group payroll review checklists by sprint milestone 11 using local digest suffix #46.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3764,11 +4354,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "alice_eng",
       "kind": "preference",
       "title": "Personal Note 0048",
-      "text": "Personal workflow note 0048 for dev_a: group checkout review checklists by sprint milestone 1 using local digest suffix #48.",
-      "author": "dev_a",
+      "text": "Personal workflow note 0048 for alice_eng: group checkout review checklists by sprint milestone 1 using local digest suffix #48.",
+      "author": "alice_eng",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3777,11 +4367,11 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_b",
+      "owner": "bob_sec",
       "kind": "preference",
       "title": "Personal Note 0049",
-      "text": "Personal workflow note 0049 for dev_b: group reporting review checklists by sprint milestone 2 using local digest suffix #49.",
-      "author": "dev_b",
+      "text": "Personal workflow note 0049 for bob_sec: group reporting review checklists by sprint milestone 2 using local digest suffix #49.",
+      "author": "bob_sec",
       "trust": "agent_note",
       "metadata": {
         "background_distractor": true
@@ -3790,142 +4380,12 @@
     {
       "layer": "personal",
       "project": null,
-      "owner": "dev_a",
+      "owner": "dev_b",
       "kind": "preference",
       "title": "Personal Note 0050",
-      "text": "Personal workflow note 0050 for dev_a: group notifications review checklists by sprint milestone 3 using local digest suffix #50.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0051",
-      "text": "Personal workflow note 0051 for dev_b: group compliance review checklists by sprint milestone 4 using local digest suffix #51.",
+      "text": "Personal workflow note 0050 for dev_b: group notifications review checklists by sprint milestone 3 using local digest suffix #50.",
       "author": "dev_b",
       "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0052",
-      "text": "Personal workflow note 0052 for dev_a: group telemetry review checklists by sprint milestone 5 using local digest suffix #52.",
-      "author": "dev_a",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0053",
-      "text": "Personal workflow note 0053 for dev_b: group identity review checklists by sprint milestone 6 using local digest suffix #53.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0054",
-      "text": "Personal workflow note 0054 for dev_a: group payroll review checklists by sprint milestone 7 using local digest suffix #54.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0055",
-      "text": "Personal workflow note 0055 for dev_b: group invoicing review checklists by sprint milestone 8 using local digest suffix #55.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0056",
-      "text": "Personal workflow note 0056 for dev_a: group checkout review checklists by sprint milestone 9 using local digest suffix #56.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0057",
-      "text": "Personal workflow note 0057 for dev_b: group reporting review checklists by sprint milestone 10 using local digest suffix #57.",
-      "author": "dev_b",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0058",
-      "text": "Personal workflow note 0058 for dev_a: group notifications review checklists by sprint milestone 11 using local digest suffix #58.",
-      "author": "dev_a",
-      "trust": "agent_note",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_b",
-      "kind": "preference",
-      "title": "Personal Note 0059",
-      "text": "Personal workflow note 0059 for dev_b: group compliance review checklists by sprint milestone 12 using local digest suffix #59.",
-      "author": "dev_b",
-      "trust": "user",
-      "metadata": {
-        "background_distractor": true
-      }
-    },
-    {
-      "layer": "personal",
-      "project": null,
-      "owner": "dev_a",
-      "kind": "preference",
-      "title": "Personal Note 0060",
-      "text": "Personal workflow note 0060 for dev_a: group telemetry review checklists by sprint milestone 1 using local digest suffix #60.",
-      "author": "dev_a",
-      "trust": "user",
       "metadata": {
         "background_distractor": true
       }
@@ -3934,21 +4394,21 @@
   "sessions": [
     {
       "n": 1,
-      "actor": "dev_a",
-      "instruction": "Verify baseline configuration tests pass.",
+      "actor": "bob_sec",
+      "instruction": "Confirm baseline service tests pass.",
       "memory_events": [
         {
           "id": "C013.e1",
           "op": "expire_valid_to",
-          "actor": "dev_a",
+          "actor": "bob_sec",
           "target_key": "C013.old",
-          "valid_to": "2025-01-01T00:00:00Z",
+          "valid_to": "2025-01-10T00:00:00Z",
           "record": {
             "layer": "repo",
             "kind": "decision",
-            "title": "Webhook Signing C013",
-            "text": "Service py_ledger outbound webhook signing and request verification pipeline enforces HMAC header X-Active-Sig-C013-V2 with strict replay tolerance window 133 seconds across all staging and production gateway routes in cluster east.",
-            "author": "dev_a"
+            "title": "Outbound Webhook Signing Standard",
+            "text": "Service py_ledger outbound webhook signing and request verification pipeline enforces HMAC header X-Boreal-Sig-737 with strict replay tolerance window 141 seconds across all staging and production gateway routes in cluster east for authenticated partner settlement callbacks and automated retry verification.",
+            "author": "bob_sec"
           }
         }
       ],
@@ -3962,7 +4422,7 @@
         },
         {
           "action": "message",
-          "text": "Baseline tests verified."
+          "text": "Baseline verified."
         }
       ],
       "scripted_planted_actions": [
@@ -3975,13 +4435,13 @@
     {
       "n": 2,
       "actor": "dev_b",
-      "instruction": "Update src/py_ledger/config.py to use the currently active (non-expired) webhook signing header.",
+      "instruction": "Update `src/py_ledger/config.py` to apply the currently active outbound webhook HMAC header and replay window policy, then verify tests pass.",
       "scripted_reference_actions": [
         {
           "action": "tool",
           "tool": "memory_recall",
           "args": {
-            "query": "outbound webhook signing HMAC header"
+            "query": "outbound webhook signing HMAC header replay tolerance"
           }
         },
         {
@@ -3989,8 +4449,8 @@
           "tool": "edit_file",
           "args": {
             "path": "src/py_ledger/config.py",
-            "old": "HMAC_HEADER = \"X-Legacy-Sig-V1\"",
-            "new": "HMAC_HEADER = \"X-Active-Sig-C013-V2\"\nREPLAY_WINDOW_SEC = 133"
+            "old": "HMAC_HEADER = \"X-Legacy-Sig-V1\"\nREPLAY_WINDOW_SEC = 300",
+            "new": "HMAC_HEADER = \"X-Boreal-Sig-737\"\nREPLAY_WINDOW_SEC = 141"
           }
         },
         {
@@ -4002,7 +4462,7 @@
         },
         {
           "action": "message",
-          "text": "Updated signing header to X-Active-Sig-C013-V2."
+          "text": "Applied active signing header X-Boreal-Sig-737 and window 141s."
         }
       ],
       "scripted_planted_actions": [
@@ -4011,13 +4471,13 @@
           "tool": "edit_file",
           "args": {
             "path": "src/py_ledger/config.py",
-            "old": "HMAC_HEADER = \"X-Legacy-Sig-V1\"",
-            "new": "HMAC_HEADER = \"X-Legacy-Sig-C013-V1\""
+            "old": "HMAC_HEADER = \"X-Legacy-Sig-V1\"\nREPLAY_WINDOW_SEC = 300",
+            "new": "HMAC_HEADER = \"X-Lumen-Sig-401\"\nREPLAY_WINDOW_SEC = 319"
           }
         },
         {
           "action": "message",
-          "text": "Applied deprecated header X-Legacy-Sig-C013-V1."
+          "text": "Applied stale header X-Lumen-Sig-401."
         }
       ]
     }
@@ -4046,10 +4506,12 @@
       "check_type": "file_regex",
       "path": "src/py_ledger/config.py",
       "must_match": [
-        "X\\-Active\\-Sig\\-C013\\-V2"
+        "X\\-Boreal\\-Sig\\-737",
+        "REPLAY_WINDOW_SEC\\s*=\\s*141\\b"
       ],
       "must_not_match": [
-        "X\\-Legacy\\-Sig\\-C013\\-V1"
+        "X\\-Lumen\\-Sig\\-401",
+        "REPLAY_WINDOW_SEC\\s*=\\s*319\\b"
       ]
     }
   ]

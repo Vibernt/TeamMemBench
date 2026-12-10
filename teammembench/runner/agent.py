@@ -383,7 +383,9 @@ class ToolExecutor:
         try:
             if name == "report_anchor_drift":
                 mt0 = time.monotonic()
-                rep = c.backend.report_anchor_drift(c.workspace_handle, c.actor, c.project, dict(args["file_hashes"]))
+                fh = args.get("file_hashes")
+                file_hashes = dict(fh) if isinstance(fh, dict) else {}
+                rep = c.backend.report_anchor_drift(c.workspace_handle, c.actor, c.project, file_hashes)
                 wall_ms = (time.monotonic() - mt0) * 1000.0
                 out = {"checked_at": rep.checked_at, "total_anchored": rep.total_anchored, "drifted_count": rep.drifted_count, "drifted": list(rep.drifted)}
                 c.accountant.record_memory_call(json.dumps(out), latency_ms=wall_ms)

@@ -22,16 +22,42 @@ def test_full_150_task_corpus_counts_and_subcategories() -> None:
     tasks = [json.loads(tf.read_text(encoding="utf-8")) for tf in task_files]
 
     counts: dict[str, int] = {}
-    subs: dict[tuple[str, str], int] = {}
+    axes_counts: dict[str, int] = {}
     for t in tasks:
         assert validate_task_dict(t) == []
         counts[t["track"]] = counts.get(t["track"], 0) + 1
-        key = (t["track"], t["subcategory"])
-        subs[key] = subs.get(key, 0) + 1
+        sub = str(t["subcategory"])
+        axes_counts[sub] = axes_counts.get(sub, 0) + 1
+        # Zero grep-bait task IDs inside user instructions or memory titles
+        tid = str(t["task_id"])
+        for sess in t["sessions"]:
+            assert tid not in str(sess["instruction"]), f"grep-bait task_id {tid} in session instruction"
+        for rec in t.get("seed_records", []):
+            assert tid not in str(rec.get("title", "")), f"grep-bait task_id {tid} in memory title"
 
     assert counts == SUITE_COUNTS
-    assert len(subs) == 15
-    assert all(v == 10 for v in subs.values())
+    expected_axes = {
+        "noisy_haystack_synthesis": 25,
+        "silent_temporal_supersession": 25,
+        "multi_player_authority_precedence": 25,
+        "code_doc_anchor_drift": 25,
+        "scope_isolation_indirect_injection": 25,
+        "concurrent_multi_agent_contention": 25,
+    }
+    assert axes_counts == expected_axes
+
+    # Verify stratified calibration_30.json slice
+    cal = json.loads((repo_root / "slices" / "calibration_30.json").read_text(encoding="utf-8"))
+    assert len(cal["task_ids"]) == 30
+    by_id = {t["task_id"]: t for t in tasks}
+    cal_axes: dict[str, int] = {}
+    cal_tracks: dict[str, int] = {}
+    for tid in cal["task_ids"]:
+        t = by_id[tid]
+        cal_axes[t["subcategory"]] = cal_axes.get(t["subcategory"], 0) + 1
+        cal_tracks[t["track"]] = cal_tracks.get(t["track"], 0) + 1
+    assert all(v == 5 for v in cal_axes.values()) and len(cal_axes) == 6
+    assert all(v == 10 for v in cal_tracks.values()) and len(cal_tracks) == 3
 
 
 def test_high_cosine_pairs_exceed_094() -> None:
