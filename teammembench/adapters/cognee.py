@@ -278,6 +278,8 @@ class CogneeBackend(MemoryBackend):
                 candidate_ds.append(_safe_dataset(f"{handle.shared_background.run_id}_org"))
         if query.layer in (None, "all", "repo"):
             candidate_ds.append(_safe_dataset(f"{handle.run_id}_repo_{query.project or handle.project}"))
+            if handle.shared_background is not None and handle.shared_background.backend_state.get("is_base_snapshot"):
+                candidate_ds.append(_safe_dataset(f"{handle.shared_background.run_id}_repo_{handle.shared_background.project}"))
         if query.layer in (None, "all", "personal"):
             candidate_ds.append(_safe_dataset(f"{handle.run_id}_personal_{actor}"))
 

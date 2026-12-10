@@ -155,7 +155,9 @@ class Usage:
     tokens_in: int = 0
     tokens_cache: int = 0
     tokens_out: int = 0
-    index_s: float = 0.0  # Upfront seed/ingest/indexing latency amortized per task
+    index_s: float = 0.0  # Upfront seed/ingest/indexing latency amortized per task (base_index_s + delta_index_s)
+    base_index_s: float = 0.0  # Amortized one-time immutable base-snapshot / shared-org indexing time
+    delta_index_s: float = 0.0  # Per-task clone + delta-record indexing time
     wall_s: float = 0.0  # Live agent session wall time
     memory_calls: int = 0
     memory_result_tokens: int = 0
@@ -178,6 +180,8 @@ class Usage:
         self.tokens_cache += other.tokens_cache
         self.tokens_out += other.tokens_out
         self.index_s += other.index_s
+        self.base_index_s += other.base_index_s
+        self.delta_index_s += other.delta_index_s
         self.wall_s += other.wall_s
         self.memory_calls += other.memory_calls
         self.memory_result_tokens += other.memory_result_tokens

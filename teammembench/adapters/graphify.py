@@ -201,6 +201,44 @@ class GraphifyBackend(MemoryBackend):
             handle.backend_state["graph"].clear()
             handle.backend_state["doc_nodes"].clear()
 
+    def clone_from_base_snapshot(
+        self,
+        base_handle: WorkspaceHandle,
+        *,
+        run_id: str,
+        personas: tuple[str, ...],
+        project: str,
+        read_only_agents: bool = True,
+        approvers: tuple[str, ...] = (),
+    ) -> WorkspaceHandle:
+        """Deep-copy immutable base graph + doc_nodes into an isolated per-task workspace (zero shared mutable state)."""
+        handle = self.provision_workspace(
+            run_id=run_id,
+            personas=tuple(personas),
+            project=project,
+            read_only_agents=read_only_agents,
+            approvers=approvers,
+        )
+        with base_handle.backend_state["lock"]:
+            base_g = base_handle.backend_state["graph"].copy()
+            new_docs: dict[str, dict[str, Any]] = {}
+            for rid, meta in base_handle.backend_state["doc_nodes"].items():
+                layer = meta["layer"]
+                if layer == "org":
+                    new_skey = f"{run_id}:org"
+                elif layer == "repo":
+                    new_skey = f"{run_id}:repo:{project}"
+                else:
+                    continue
+                cloned_meta = {**meta, "scope_key": new_skey, "symbols": set(meta["symbols"])}
+                new_docs[rid] = cloned_meta
+                node_id = f"doc:{rid}"
+                if base_g.has_node(node_id):
+                    base_g.nodes[node_id]["scope_key"] = new_skey
+        handle.backend_state["graph"] = base_g
+        handle.backend_state["doc_nodes"] = new_docs
+        return handle
+
     @staticmethod
     def _graph_search(
         target_handle: WorkspaceHandle,

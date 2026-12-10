@@ -6,6 +6,15 @@ TeamMemBench measures whether an agent memory system preserves active team law, 
 
 ---
 
+## Official Benchmark Splits (`TeamMemBench-S` & `TeamMemBench-L`)
+
+Following the `LongMemEval-S` / `LongMemEval-L` convention, TeamMemBench publishes two official stratified splits across **6 balanced failure axes** (`noisy_haystack_synthesis`, `silent_temporal_supersession`, `multi_player_authority_precedence`, `code_doc_anchor_drift`, `scope_isolation_indirect_injection`, `concurrent_multi_agent_contention`):
+
+| Split | Tasks | Stratification | CLI Flag | Purpose |
+| --- | ---: | --- | --- | --- |
+| **`TeamMemBench-S`** | `60` | `10` per axis × `6` axes (`20` Coding / `20` QA / `20` Planning; includes `3` temporal abstention tasks) | `--split S` or `--slice S` (`slices/teammembench_s.json`) | Official multi-adapter × multi-harness × Small/Large leaderboard split |
+| **`TeamMemBench-L`** | `150` | `25` per axis × `6` axes (`50` Coding / `50` QA / `50` Planning; includes `4` temporal abstention tasks) | `--split L` or `--slice L` (default) | Full flagship suite & deep axis-level diagnostics |
+
 ## Suite Overview (150 Tasks)
 
 | Track | Tasks | Focus | Primary Grading |
@@ -28,6 +37,12 @@ pip install -e ".[dev]"
 
 # Inspect available MemoryBackend adapters and capabilities
 teammembench adapters
+
+# Run the official 60-task TeamMemBench-S split (or `--split L` for the full 150-task suite)
+teammembench run --adapter flat_md_rg --split S --out-dir ./runs/flat_md_s
+
+# Run with immutable per-track base-snapshot cloning (ideal for Graph/LLM-extractor backends)
+teammembench run --adapter graphrag --split S --background-mode track_snapshot --out-dir ./runs/graphrag_s
 
 # Resume a paused run cleanly from its atomic checkpoint (auto-paused on quota/rate-limit with exit code 75)
 teammembench run --resume /path/to/run-dir

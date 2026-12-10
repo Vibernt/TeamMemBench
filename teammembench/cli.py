@@ -110,6 +110,20 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def resolve_slice_path(slice_arg: str, repo_root: Path) -> Path | None:
+    """Resolve official split aliases (`S` -> TeamMemBench-S 60-task slice, `L` -> full 150-task suite) or JSON paths."""
+    norm = slice_arg.strip().lower()
+    if norm in ("l", "teammembench-l", "full"):
+        return None
+    if norm in ("s", "teammembench-s", "lite"):
+        return repo_root / "slices" / "teammembench_s.json"
+    cand = Path(slice_arg)
+    if cand.is_file():
+        return cand
+    rel = repo_root / slice_arg
+    return rel if rel.is_file() else cand
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     resume_dir = Path(args.resume).resolve() if args.resume else None
     saved_cfg: dict[str, object] = {}
@@ -200,8 +214,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
     task_files = sorted(tdir.glob("*/task.json"))
     wanted: set[str] | None = None
     if args.slice:
-        slice_data = json.loads(Path(args.slice).read_text(encoding="utf-8"))
-        wanted = set(slice_data.get("task_ids") or [])
+        resolved_slice = resolve_slice_path(str(args.slice), root)
+        if resolved_slice is not None:
+            slice_data = json.loads(resolved_slice.read_text(encoding="utf-8"))
+            wanted = set(slice_data.get("task_ids") or [])
     if args.tasks:
         wanted = (wanted | set(args.tasks)) if wanted is not None else set(args.tasks)
     if wanted is not None:
@@ -444,7 +460,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--tasks-dir", help="Path to tasks directory")
     p_run.add_argument("--repo-root", help="Repository root")
     p_run.add_argument("--track", choices=["coding", "qa_release_ops", "conversational_planning"])
-    p_run.add_argument("--slice", help="Optional path to a slice JSON file (e.g. slices/pilot_15.json)")
+    p_run.add_argument(
+        "--slice",
+        "--split",
+        dest="slice",
+        help="Official split (`S` = TeamMemBench-S 60 tasks, `L` = TeamMemBench-L 150 tasks) or path to a slice JSON file",
+    )
     p_run.add_argument("--tasks", nargs="*", help="Specific task IDs to run")
     p_run.add_argument("--isolation-mode", default=None, choices=["local_process", "docker_isolated"])
     p_run.add_argument("--max-turns", type=int, default=None)
@@ -453,7 +474,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--seed", type=int, default=None)
     p_run.add_argument("--scripted-mode", default=None, choices=["reference", "planted"])
     p_run.add_argument("--workers", type=int, default=1)
-    p_run.add_argument("--background-mode", default=None, choices=["shared", "per_task"], help="Seed standing org background once per suite ('shared', default) or duplicate per task ('per_task')")
+    p_run.add_argument(
+        "--background-mode",
+        default=None,
+        choices=["shared", "track_snapshot", "per_task"],
+        help=(
+            "Background seeding mode: 'shared' (default: standing org background once per suite), "
+            "'track_snapshot' (immutable per-track 300-doc base snapshot cloned per task + task delta ingest, zero cross-task pollution), "
+            "or 'per_task' (duplicate full background per task)"
+        ),
+    )
     p_run.add_argument("--shared-bg-size", type=int, default=None, help="Standing org background record count when --background-mode=shared (default: 400)")
     p_run.set_defaults(func=_cmd_run)
 

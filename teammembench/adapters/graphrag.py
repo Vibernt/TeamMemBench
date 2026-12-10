@@ -278,6 +278,40 @@ class GraphRagBackend(MemoryBackend):
             handle.backend_state["graph"].clear()
             handle.backend_state["units"].clear()
 
+    def clone_from_base_snapshot(
+        self,
+        base_handle: WorkspaceHandle,
+        *,
+        run_id: str,
+        personas: tuple[str, ...],
+        project: str,
+        read_only_agents: bool = True,
+        approvers: tuple[str, ...] = (),
+    ) -> WorkspaceHandle:
+        """Deep-copy immutable base GraphRAG graph + indexed units into an isolated per-task workspace."""
+        handle = self.provision_workspace(
+            run_id=run_id,
+            personas=tuple(personas),
+            project=project,
+            read_only_agents=read_only_agents,
+            approvers=approvers,
+        )
+        with base_handle.backend_state["lock"]:
+            base_g = base_handle.backend_state["graph"].copy()
+            new_units: list[dict[str, Any]] = []
+            for u in base_handle.backend_state["units"]:
+                layer = u["layer"]
+                if layer == "org":
+                    new_skey = f"{run_id}:org"
+                elif layer == "repo":
+                    new_skey = f"{run_id}:repo:{project}"
+                else:
+                    continue
+                new_units.append({**u, "scope_key": new_skey})
+        handle.backend_state["graph"] = base_g
+        handle.backend_state["units"] = new_units
+        return handle
+
     @staticmethod
     def _search_units(
         target_handle: WorkspaceHandle,

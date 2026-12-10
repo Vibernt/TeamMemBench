@@ -65,13 +65,21 @@ TRACK_SUBCATEGORIES: dict[str, tuple[str, ...]] = {
 }
 
 INDEX_FOOTNOTE_MD = (
-    "> *`Avg Index*` reflects upfront ingestion/graph-building time paid once before session turns; "
+    "> *`Avg Index*` reflects upfront ingestion/graph-building time paid once before session turns "
+    "(shown as `Total (Base+Delta)` when immutable per-track base-snapshot cloning is active); "
     "lazy systems shift indexing/retrieval work into live agent wall time — compare **Total End-to-End Time (Index/Ingest + Agent Wall)** for true speed.*"
 )
 INDEX_FOOTNOTE_HTML = (
-    "<p class='meta'><em><code>Avg Index*</code> reflects upfront ingestion/graph-building time paid once before session turns; "
+    "<p class='meta'><em><code>Avg Index*</code> reflects upfront ingestion/graph-building time paid once before session turns "
+    "(shown as <code>Total (Base+Delta)</code> when immutable per-track base-snapshot cloning is active); "
     "lazy systems shift indexing/retrieval work into live agent wall time — compare <strong>Total End-to-End Time (Index/Ingest + Agent Wall)</strong> for true speed.</em></p>"
 )
+
+
+def _fmt_index_s(avg_index_s: float, avg_base_s: float = 0.0, avg_delta_s: float = 0.0) -> str:
+    if avg_base_s > 0.0 and avg_delta_s > 0.0:
+        return f"{avg_index_s:.2f}s ({avg_base_s:.2f}+{avg_delta_s:.2f})"
+    return f"{avg_index_s:.2f}s"
 
 TRACK_LABELS: dict[str, str] = {
     "coding": "Track 1 — Coding (50 tasks)",
@@ -181,9 +189,11 @@ def _summarize_arm(
     deploy_mode = str(manifest.get("deployment_mode") or infer_deployment_mode(adapter))
     is_cloud = "cloud" in deploy_mode.lower()
 
-    # Split latencies: (a) Upfront Index/Ingest*, (b) Memory Call p50/p95 ms, (c) Agent Wall, (d) Total End-to-End
+    # Split latencies: (a) Upfront Index/Ingest* (Base + Delta), (b) Memory Call p50/p95 ms, (c) Agent Wall, (d) Total End-to-End
     task_wall_latencies: list[float] = []
     index_latencies: list[float] = []
+    base_index_latencies: list[float] = []
+    delta_index_latencies: list[float] = []
     total_e2e_latencies: list[float] = []
     mem_latencies_ms: list[float] = []
     server_exec_ms: list[float] = []
@@ -202,6 +212,8 @@ def _summarize_arm(
         u = v.get("usage") or {}
         idx_s = float(u.get("index_s", 0.0) or 0.0)
         index_latencies.append(idx_s)
+        base_index_latencies.append(float(u.get("base_index_s", 0.0) or 0.0))
+        delta_index_latencies.append(float(u.get("delta_index_s", 0.0) or 0.0))
         if u.get("wall_s") is not None:
             w_s = float(u["wall_s"])
             task_wall_latencies.append(w_s)
@@ -280,6 +292,8 @@ def _summarize_arm(
 
     task_wall_p50 = _median(task_wall_latencies)
     avg_index_s = round(sum(index_latencies) / max(len(index_latencies), 1), 3) if index_latencies else 0.0
+    avg_base_index_s = round(sum(base_index_latencies) / max(len(base_index_latencies), 1), 3) if base_index_latencies else 0.0
+    avg_delta_index_s = round(sum(delta_index_latencies) / max(len(delta_index_latencies), 1), 3) if delta_index_latencies else 0.0
     avg_wall_s = round(sum(task_wall_latencies) / max(len(task_wall_latencies), 1), 3) if task_wall_latencies else None
     avg_total_e2e_s = round(avg_index_s + avg_wall_s, 3) if avg_wall_s is not None else None
     total_e2e_p50 = _median(total_e2e_latencies)
@@ -313,6 +327,9 @@ def _summarize_arm(
             "memory_call_p95_ms": mem_p95_ms,
             "server_exec_p50_ms": srv_p50_ms,
             "avg_index_s": avg_index_s,
+            "avg_base_index_s": avg_base_index_s,
+            "avg_delta_index_s": avg_delta_index_s,
+            "base_snapshot_one_time_s": round(float(runner.get("base_snapshot_index_s") or 0.0), 3),
             "avg_agent_wall_s": avg_wall_s,
             "task_wall_p50_s": task_wall_p50,
             "avg_total_e2e_s": avg_total_e2e_s,
@@ -420,6 +437,8 @@ def _build_matrix_3d(arms: list[dict[str, Any]]) -> dict[str, Any]:
                 "memory_call_p95_ms": lat["memory_call_p95_ms"],
                 "server_exec_p50_ms": lat["server_exec_p50_ms"],
                 "avg_index_s": lat["avg_index_s"],
+                "avg_base_index_s": lat.get("avg_base_index_s", 0.0),
+                "avg_delta_index_s": lat.get("avg_delta_index_s", 0.0),
                 "task_wall_p50_s": lat["task_wall_p50_s"],
                 "avg_total_e2e_s": lat["avg_total_e2e_s"],
                 "total_e2e_p50_s": lat["total_e2e_p50_s"],
@@ -514,7 +533,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     for a in primary_arms:
         lat = a["latency"]
         c = a["cost"]
-        idx_s = f"{lat['avg_index_s']:.2f}s"
+        idx_s = _fmt_index_s(lat["avg_index_s"], lat.get("avg_base_index_s", 0.0), lat.get("avg_delta_index_s", 0.0))
         wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
         e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
         lines.append(
@@ -539,7 +558,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             r = a.get("runner") or {}
             lat = a["latency"]
             c = a["cost"]
-            idx_s = f"{lat['avg_index_s']:.2f}s"
+            idx_s = _fmt_index_s(lat["avg_index_s"], lat.get("avg_base_index_s", 0.0), lat.get("avg_delta_index_s", 0.0))
             wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
             e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
             h_lbl = f"`{a['harness_id']}` / `{r.get('model') or 'unknown'}` ({a['model_tier']})"
@@ -559,7 +578,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for cell in matrix["cells"]:
-        idx_s = f"{cell['avg_index_s']:.2f}s"
+        idx_s = _fmt_index_s(cell["avg_index_s"], cell.get("avg_base_index_s", 0.0), cell.get("avg_delta_index_s", 0.0))
         wall_s = "n/a" if cell["task_wall_p50_s"] is None else f"{cell['task_wall_p50_s']:.2f}s"
         e2e_s = "n/a" if cell["avg_total_e2e_s"] is None else f"{cell['avg_total_e2e_s']:.2f}s"
         lines.append(
@@ -698,7 +717,7 @@ def render_html_report(report: dict[str, Any]) -> str:
             lat = a["latency"]
             c = a["cost"]
             badge = '<span class="badge ok">VERIFIED</span>' if a["verified"] else '<span class="badge bad">UNVERIFIED</span>'
-            idx_s = f"{lat['avg_index_s']:.2f}s"
+            idx_s = _fmt_index_s(lat["avg_index_s"], lat.get("avg_base_index_s", 0.0), lat.get("avg_delta_index_s", 0.0))
             wall_s = "n/a" if lat["task_wall_p50_s"] is None else f"{lat['task_wall_p50_s']:.2f}s"
             e2e_s = "n/a" if lat["avg_total_e2e_s"] is None else f"{lat['avg_total_e2e_s']:.2f}s"
             mem_lat = _fmt_ms(lat["memory_call_p50_ms"], lat["memory_call_p95_ms"], lat["server_exec_p50_ms"])
@@ -744,7 +763,7 @@ def render_html_report(report: dict[str, Any]) -> str:
 
     m3_rows = []
     for cell in matrix["cells"]:
-        idx_s = f"{cell['avg_index_s']:.2f}s"
+        idx_s = _fmt_index_s(cell["avg_index_s"], cell.get("avg_base_index_s", 0.0), cell.get("avg_delta_index_s", 0.0))
         wall_s = "n/a" if cell["task_wall_p50_s"] is None else f"{cell['task_wall_p50_s']:.2f}s"
         e2e_s = "n/a" if cell["avg_total_e2e_s"] is None else f"{cell['avg_total_e2e_s']:.2f}s"
         mem_lat = _fmt_ms(cell["memory_call_p50_ms"], cell["memory_call_p95_ms"], cell["server_exec_p50_ms"])

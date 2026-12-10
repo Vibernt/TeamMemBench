@@ -79,6 +79,8 @@ def _recompute_summary(verdicts: list[dict[str, Any]]) -> dict[str, Any]:
         "tokens_cache",
         "tokens_out",
         "index_s",
+        "base_index_s",
+        "delta_index_s",
         "wall_s",
         "total_e2e_s",
         "memory_calls",

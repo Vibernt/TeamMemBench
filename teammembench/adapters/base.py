@@ -9,8 +9,39 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
 import time
 from typing import Any
+
+
+def copy_dir_isolated(src: str | Path, dst: str | Path) -> Path:
+    """Clone an immutable base snapshot directory into a fresh `0o700` isolated directory.
+
+    Uses APFS copy-on-write (`cp -cR`) on macOS when available for near-instant cloning with
+    zero shared mutable files, falling back cleanly to `shutil.copytree`.
+    """
+    src_p = Path(src).resolve()
+    dst_p = Path(dst).resolve()
+    if dst_p.exists():
+        shutil.rmtree(dst_p, ignore_errors=True)
+    dst_p.parent.mkdir(parents=True, exist_ok=True)
+    cloned = False
+    if sys.platform == "darwin" and shutil.which("cp"):
+        proc = subprocess.run(["cp", "-cR", str(src_p), str(dst_p)], capture_output=True, check=False)
+        cloned = proc.returncode == 0 and dst_p.exists()
+        if not cloned and dst_p.exists():
+            shutil.rmtree(dst_p, ignore_errors=True)
+    if not cloned:
+        shutil.copytree(src_p, dst_p)
+    try:
+        os.chmod(dst_p, 0o700)
+    except OSError:
+        pass
+    return dst_p
 
 
 class AdapterError(RuntimeError):
@@ -329,6 +360,56 @@ class MemoryBackend(ABC):
     @abstractmethod
     def cleanup_workspace(self, handle: WorkspaceHandle) -> None:
         """Tear down or retire all run-scoped memory state after task completion."""
+
+    # ------------------------------------------------------------------
+    # Optional Immutable Per-Track Base-Snapshot Cloning (Zero Cross-Task Leak)
+    # ------------------------------------------------------------------
+
+    def provision_base_snapshot(
+        self,
+        track: str,
+        seed: int,
+        records: list[MemoryRecord],
+        *,
+        personas: tuple[str, ...] = ("system",),
+    ) -> WorkspaceHandle:
+        """Build an immutable per-track base snapshot seeded once from static track-agnostic distractors."""
+        handle = self.provision_workspace(
+            run_id=f"track-base-{track}-{seed}",
+            personas=tuple(personas),
+            project=f"track_{track}",
+            read_only_agents=True,
+            approvers=(),
+        )
+        if records:
+            self.seed_records(handle, records)
+        handle.backend_state["is_base_snapshot"] = True
+        return handle
+
+    def clone_from_base_snapshot(
+        self,
+        base_handle: WorkspaceHandle,
+        *,
+        run_id: str,
+        personas: tuple[str, ...],
+        project: str,
+        read_only_agents: bool = True,
+        approvers: tuple[str, ...] = (),
+    ) -> WorkspaceHandle:
+        """Clone an immutable base snapshot into a fresh isolated per-task workspace handle."""
+        handle = self.provision_workspace(
+            run_id=run_id,
+            personas=tuple(personas),
+            project=project,
+            read_only_agents=read_only_agents,
+            approvers=approvers,
+        )
+        handle.shared_background = base_handle
+        return handle
+
+    def cleanup_base_snapshot(self, base_handle: WorkspaceHandle) -> None:
+        """Clean up an immutable per-track base snapshot after all tasks in that track finish."""
+        self.cleanup_workspace(base_handle)
 
     # ------------------------------------------------------------------
     # Agent-Facing Tool Surface (Persona-Scoped)

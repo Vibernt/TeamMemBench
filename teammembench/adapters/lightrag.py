@@ -32,6 +32,7 @@ from .base import (
     RecallResult,
     RecordReceipt,
     WorkspaceHandle,
+    copy_dir_isolated,
 )
 from .cli_openai_shim import local_cli_shim_enabled, resolve_local_shim_endpoint
 
@@ -276,12 +277,80 @@ class LightRagBackend(MemoryBackend):
         loop: _AsyncLoopThread | None = handle.backend_state.get("loop")
         if loop is not None:
             loop.close()
-        if handle.root_dir and self.base_dir is None:
+        if handle.root_dir and (self.base_dir is None or handle.backend_state.get("is_cloned_snapshot")):
             shutil.rmtree(handle.root_dir, ignore_errors=True)
+            parent = handle.backend_state.get("clone_parent")
+            if parent:
+                shutil.rmtree(parent, ignore_errors=True)
+
+    def provision_base_snapshot(
+        self,
+        track: str,
+        seed: int,
+        records: list[MemoryRecord],
+        *,
+        personas: tuple[str, ...] = ("system",),
+    ) -> WorkspaceHandle:
+        base_handle = super().provision_base_snapshot(track, seed, records, personas=personas)
+        # Close loop cleanly so all LightRAG JSON/graphml/vector files are flushed and quiescent on disk
+        loop: _AsyncLoopThread | None = base_handle.backend_state.get("loop")
+        if loop is not None:
+            loop.close()
+            base_handle.backend_state["loop"] = None
+        base_handle.backend_state["rags"].clear()
+        return base_handle
+
+    def clone_from_base_snapshot(
+        self,
+        base_handle: WorkspaceHandle,
+        *,
+        run_id: str,
+        personas: tuple[str, ...],
+        project: str,
+        read_only_agents: bool = True,
+        approvers: tuple[str, ...] = (),
+    ) -> WorkspaceHandle:
+        """Clone immutable LightRAG base directory (`cp -cR` / `copytree`, `0o700`) into an isolated per-task dir."""
+        self._require_configured()
+        tmp_parent = "/tmp" if Path("/tmp").is_dir() else None
+        clone_parent = Path(tempfile.mkdtemp(prefix=f"tmb-lightrag-clone-{run_id}-", dir=tmp_parent)).resolve()
+        clone_root = clone_parent / "ws"
+        if base_handle.root_dir and Path(base_handle.root_dir).exists():
+            copy_dir_isolated(base_handle.root_dir, clone_root)
+            # Rebind base track repo dir (`repo_track_<track>`) to this task's repo scope dir (`repo_<project>`)
+            base_repo_dir = clone_root / _safe_dir(f"repo_{base_handle.project}")
+            task_repo_dir = clone_root / _safe_dir(f"repo_{project}")
+            if base_repo_dir.exists() and base_repo_dir != task_repo_dir:
+                base_repo_dir.rename(task_repo_dir)
+        else:
+            clone_root.mkdir(parents=True, exist_ok=True)
+        return WorkspaceHandle(
+            run_id=run_id,
+            project=project,
+            personas=tuple(personas),
+            root_dir=str(clone_root),
+            backend_state={
+                "read_only_agents": read_only_agents,
+                "approvers": list(approvers),
+                "rags": {},
+                "loop": _AsyncLoopThread(),
+                "lock": threading.RLock(),
+                "is_cloned_snapshot": True,
+                "clone_parent": str(clone_parent),
+            },
+        )
+
+    def cleanup_base_snapshot(self, base_handle: WorkspaceHandle) -> None:
+        if base_handle.root_dir and self.base_dir is None:
+            shutil.rmtree(base_handle.root_dir, ignore_errors=True)
 
     def _query_scope(self, target_handle: WorkspaceHandle, scope_key: str, layer: str, query_text: str) -> list[RecallItem]:
+        scope_dir = Path(target_handle.root_dir or "") / scope_key
         if scope_key not in target_handle.backend_state["rags"]:
-            return []
+            # Lazy-open pre-populated scope directories cloned from an immutable base snapshot
+            if not scope_dir.exists():
+                return []
+            self._get_scope_rag(target_handle, scope_key)
         rag = target_handle.backend_state["rags"][scope_key]
         loop: _AsyncLoopThread = target_handle.backend_state["loop"]
         try:

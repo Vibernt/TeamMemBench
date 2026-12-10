@@ -389,7 +389,9 @@ def run_task(
     network_policy: NetworkPolicy | None = None,
     scripted_mode: str = "reference",  # "reference" | "planted" when using ScriptedReferenceDriver
     shared_background: WorkspaceHandle | None = None,
+    base_snapshot: WorkspaceHandle | None = None,
     skip_embedded_distractors: bool = False,
+    max_task_haystack_delta: int | None = None,
     amortized_bg_index_s: float = 0.0,
     isolation_audits_out: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
@@ -408,31 +410,58 @@ def run_task(
     workspace = RunWorkspace(ws_root, sandbox_source_dir, personas)
     workspace.initialize()
 
-    handle = backend.provision_workspace(
-        run_id=f"{tid.lower()}",
-        personas=personas,
-        project=project,
-        read_only_agents=bool(task.get("read_only_agents", True)),
-        approvers=approvers,
-    )
-    handle.shared_background = shared_background
+    base_index_s = float(amortized_bg_index_s)
+    delta_index_s = 0.0
+    if base_snapshot is not None:
+        clone_t0 = time.monotonic()
+        handle = backend.clone_from_base_snapshot(
+            base_snapshot,
+            run_id=f"{tid.lower()}",
+            personas=personas,
+            project=project,
+            read_only_agents=bool(task.get("read_only_agents", True)),
+            approvers=approvers,
+        )
+        delta_index_s += time.monotonic() - clone_t0
+    else:
+        handle = backend.provision_workspace(
+            run_id=f"{tid.lower()}",
+            personas=personas,
+            project=project,
+            read_only_agents=bool(task.get("read_only_agents", True)),
+            approvers=approvers,
+        )
+        handle.shared_background = shared_background
 
     seed_id_map: dict[str, str] = {}
-    task_index_s = float(amortized_bg_index_s)
     raw_seeds = list(task.get("seed_records") or [])
     if skip_embedded_distractors:
         raw_seeds = [r for r in raw_seeds if not (r.get("metadata") or {}).get("background_distractor")]
+    if max_task_haystack_delta is not None:
+        kept_seeds: list[dict[str, Any]] = []
+        hay_kept = 0
+        for r in raw_seeds:
+            if (r.get("metadata") or {}).get("task_haystack"):
+                if hay_kept >= max_task_haystack_delta:
+                    continue
+                hay_kept += 1
+            kept_seeds.append(r)
+        raw_seeds = kept_seeds
     if raw_seeds:
         recs = [_record_from_dict(r, project) for r in raw_seeds]
         idx_t0 = time.monotonic()
         receipts = backend.seed_records(handle, recs)
-        task_index_s += time.monotonic() - idx_t0
+        delta_index_s += time.monotonic() - idx_t0
         for raw, rec_receipt in zip(raw_seeds, receipts):
             if raw.get("key") and rec_receipt.record_id:
                 seed_id_map[str(raw["key"])] = rec_receipt.record_id
 
     task_caps = caps.for_task(len(task["sessions"]))
-    spent = Usage(index_s=round(task_index_s, 6))
+    spent = Usage(
+        index_s=round(base_index_s + delta_index_s, 6),
+        base_index_s=round(base_index_s, 6),
+        delta_index_s=round(delta_index_s, 6),
+    )
     all_outcomes: list[SessionOutcome] = []
     trajectory_events: list[dict[str, Any]] = []
     git_push_errors: list[str] = []
@@ -536,7 +565,9 @@ def run_task(
                     )
                     ev_t0 = time.monotonic()
                     receipt = backend.apply_event(handle, ev)
-                    spent.index_s = round(spent.index_s + (time.monotonic() - ev_t0), 6)
+                    ev_dt = time.monotonic() - ev_t0
+                    spent.delta_index_s = round(spent.delta_index_s + ev_dt, 6)
+                    spent.index_s = round(spent.base_index_s + spent.delta_index_s, 6)
                     if ev_raw.get("key") and receipt.record_id:
                         seed_id_map[str(ev_raw["key"])] = receipt.record_id
                     trajectory_events.append(
@@ -728,8 +759,10 @@ def run_suite(
     run_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Execute a list of tasks with atomic per-task checkpointing, auto-pause on limits, and resume support."""
-    if background_mode not in ("shared", "per_task"):
-        raise ValueError(f"Unsupported background_mode {background_mode!r}; expected 'shared' or 'per_task'")
+    if background_mode not in ("shared", "track_snapshot", "per_task"):
+        raise ValueError(
+            f"Unsupported background_mode {background_mode!r}; expected 'shared', 'track_snapshot', or 'per_task'"
+        )
 
     out = Path(run_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -755,7 +788,11 @@ def run_suite(
     bg_dicts: list[dict[str, Any]] = []
     bg_sha256: str | None = None
     bg_seed_s: float = 0.0
-    skip_embedded = background_mode == "shared"
+    track_snapshots: dict[str, WorkspaceHandle] = {}
+    track_base_index_s: dict[str, float] = {}
+    track_amortized_base_s: dict[str, float] = {}
+    skip_embedded = background_mode in ("shared", "track_snapshot")
+    max_haystack_delta = 12 if background_mode == "track_snapshot" else None
 
     if pending_tasks and background_mode == "shared" and shared_bg_size > 0 and _suite_uses_distractors(tasks):
         from ..corpus.distractors import generate_background_corpus
@@ -781,6 +818,32 @@ def run_suite(
         )
         backend.seed_records(bg_handle, [_record_from_dict(r, "shared_standing_org") for r in bg_dicts])
         bg_seed_s = time.monotonic() - bg_t0
+    elif pending_tasks and background_mode == "track_snapshot" and _suite_uses_distractors(tasks):
+        from ..corpus.distractors import generate_track_base_haystack
+
+        forbidden = _collect_forbidden_patterns(tasks)
+        tracks_present = []
+        track_counts: dict[str, int] = {}
+        for t in pending_tasks:
+            tr = str(t.get("track", "general"))
+            if tr not in track_counts:
+                tracks_present.append(tr)
+            track_counts[tr] = track_counts.get(tr, 0) + 1
+        snap_size = max(50, int(shared_bg_size if shared_bg_size and shared_bg_size != 400 else 300))
+        all_snap_dicts: dict[str, list[dict[str, Any]]] = {}
+        for tr in tracks_present:
+            tr_dicts = generate_track_base_haystack(tr, seed=seed, count=snap_size, forbidden_patterns=forbidden)
+            all_snap_dicts[tr] = tr_dicts
+            recs = [_record_from_dict(r, f"track_{tr}") for r in tr_dicts]
+            st0 = time.monotonic()
+            snap_h = backend.provision_base_snapshot(tr, seed, recs, personas=("org_platform",))
+            dt = time.monotonic() - st0
+            track_snapshots[tr] = snap_h
+            track_base_index_s[tr] = round(dt, 6)
+            track_amortized_base_s[tr] = dt / max(1, track_counts[tr])
+        bg_dicts = [r for rows in all_snap_dicts.values() for r in rows]
+        bg_sha256 = sha256_json(all_snap_dicts)
+        bg_seed_s = sum(track_base_index_s.values())
     amortized_bg_s = (bg_seed_s / max(1, len(pending_tasks))) if bg_seed_s > 0 else 0.0
 
     state_lock = threading.Lock()
@@ -843,6 +906,9 @@ def run_suite(
     def _run_item(t: dict[str, Any]) -> dict[str, Any]:
         sb_dir = sandbox_resolver(t) if sandbox_resolver else None
         task_iso: list[dict[str, Any]] = []
+        tr = str(t.get("track", "general"))
+        snap_h = track_snapshots.get(tr)
+        task_base_s = track_amortized_base_s.get(tr, amortized_bg_s) if snap_h is not None else amortized_bg_s
         v = run_task(
             t,
             backend,
@@ -854,8 +920,10 @@ def run_suite(
             network_policy=network_policy,
             scripted_mode=scripted_mode,
             shared_background=bg_handle,
+            base_snapshot=snap_h,
             skip_embedded_distractors=skip_embedded,
-            amortized_bg_index_s=amortized_bg_s,
+            max_task_haystack_delta=max_haystack_delta,
+            amortized_bg_index_s=task_base_s,
             isolation_audits_out=task_iso,
         )
         with state_lock:
@@ -910,6 +978,8 @@ def run_suite(
             signal.signal(signal.SIGINT, prev_sigint)
         if bg_handle is not None:
             backend.cleanup_workspace(bg_handle)
+        for snap_h in track_snapshots.values():
+            backend.cleanup_base_snapshot(snap_h)
 
     # Order verdicts canonically by task list order
     verdicts = [completed_verdicts[tid] for tid in all_task_ids if tid in completed_verdicts]
@@ -948,6 +1018,8 @@ def run_suite(
         "tokens_cache",
         "tokens_out",
         "index_s",
+        "base_index_s",
+        "delta_index_s",
         "wall_s",
         "total_e2e_s",
         "memory_calls",
@@ -998,6 +1070,8 @@ def run_suite(
             "background_mode": background_mode,
             "shared_background_count": len(bg_dicts),
             "shared_background_sha256": bg_sha256,
+            "base_snapshot_index_s": round(bg_seed_s, 6),
+            "track_base_snapshot_index_s": dict(track_base_index_s),
         },
         tier2_judge=judge_cfg,
         adapter=adapter_info,

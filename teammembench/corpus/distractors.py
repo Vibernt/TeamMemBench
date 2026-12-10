@@ -268,6 +268,99 @@ def generate_task_noisy_haystack(
     return out
 
 
+_TRACK_BASE_TERMS: dict[str, tuple[str, ...]] = {
+    "coding": (
+        "resilience",
+        "guardrails",
+        "floor",
+        "cost-envelope",
+        "chaos",
+        "latency",
+        "webhook",
+        "signing",
+        "hmac",
+        "replay",
+        "shortcut",
+        "timeout",
+        "throttle",
+        "deployment",
+        "listener",
+        "port",
+        "ring",
+        "auth",
+        "security",
+        "allocation",
+    ),
+    "qa_release_ops": (
+        "guardrails",
+        "burn-in",
+        "promotion",
+        "cohort",
+        "tolerance",
+        "ceiling",
+        "quarantine",
+        "registry",
+        "staging",
+        "coverage",
+        "shortcut",
+        "pipeline",
+        "pool",
+        "smoke",
+        "alerts",
+        "freeze",
+        "regression",
+        "escalation",
+        "canary",
+        "runner",
+    ),
+    "conversational_planning": (
+        "infrastructure",
+        "commitment",
+        "reserve",
+        "sovereign",
+        "hosting",
+        "regulatory",
+        "renewal",
+        "discount",
+        "contract",
+        "pricing",
+        "travel",
+        "shortcut",
+        "approval",
+        "sla",
+        "response",
+        "treasury",
+        "disbursement",
+        "routing",
+        "incident",
+        "bridge",
+    ),
+}
+
+
+def generate_track_base_haystack(
+    track: str,
+    *,
+    seed: int = 20261209,
+    count: int = 300,
+    forbidden_patterns: Iterable[str] = (),
+) -> list[dict[str, Any]]:
+    """Generate a strictly static, task-agnostic per-track base haystack for immutable base-snapshot cloning."""
+    track_offset = {"coding": 101, "qa_release_ops": 202, "conversational_planning": 303}.get(track, 404)
+    terms = _TRACK_BASE_TERMS.get(track, ("policy", "budget", "timeout", "rollout"))
+    recs = generate_task_noisy_haystack(
+        seed=seed + track_offset * 997,
+        project=f"track_{track}",
+        personas=("org_platform", "team_ops", "eng_bot"),
+        topic_terms=terms,
+        count=count,
+        forbidden_patterns=forbidden_patterns,
+    )
+    for r in recs:
+        r["metadata"] = {"track_base_haystack": True, "track": track}
+    return recs
+
+
 def verify_high_cosine_pairs(tasks: list[dict[str, Any]], *, min_cosine: float = 0.94) -> list[str]:
     """Verify every declared high-cosine supersession task has cosine similarity >= min_cosine."""
     errors: list[str] = []

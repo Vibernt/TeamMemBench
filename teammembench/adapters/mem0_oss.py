@@ -29,6 +29,7 @@ from .base import (
     RecallResult,
     RecordReceipt,
     WorkspaceHandle,
+    copy_dir_isolated,
 )
 from .cli_openai_shim import local_cli_shim_enabled, resolve_local_shim_endpoint
 
@@ -266,8 +267,81 @@ class Mem0OssBackend(MemoryBackend):
                         client.close()
                     except Exception:
                         pass
-        if handle.root_dir and self.base_dir is None:
+        if handle.root_dir and (self.base_dir is None or handle.backend_state.get("is_cloned_snapshot")):
             shutil.rmtree(handle.root_dir, ignore_errors=True)
+            parent = handle.backend_state.get("clone_parent")
+            if parent:
+                shutil.rmtree(parent, ignore_errors=True)
+
+    @staticmethod
+    def _close_memory_client(handle: WorkspaceHandle) -> None:
+        mem = handle.backend_state.get("memory")
+        if mem is None:
+            return
+        vs = getattr(mem, "vector_store", None)
+        client = getattr(vs, "client", None)
+        if client is not None and hasattr(client, "close"):
+            try:
+                client.close()
+            except Exception:
+                pass
+        handle.backend_state["memory"] = None
+
+    def provision_base_snapshot(
+        self,
+        track: str,
+        seed: int,
+        records: list[MemoryRecord],
+        *,
+        personas: tuple[str, ...] = ("system",),
+    ) -> WorkspaceHandle:
+        base_handle = super().provision_base_snapshot(track, seed, records, personas=personas)
+        # Flush & close Qdrant local file lock so immutable base dir can be cloned cleanly across concurrent workers
+        self._close_memory_client(base_handle)
+        return base_handle
+
+    def clone_from_base_snapshot(
+        self,
+        base_handle: WorkspaceHandle,
+        *,
+        run_id: str,
+        personas: tuple[str, ...],
+        project: str,
+        read_only_agents: bool = True,
+        approvers: tuple[str, ...] = (),
+    ) -> WorkspaceHandle:
+        """Clone immutable Mem0 OSS Qdrant+SQLite directory (`cp -cR` / `copytree`, `0o700`) per task."""
+        self._require_configured()
+        tmp_parent = "/tmp" if Path("/tmp").is_dir() else None
+        clone_parent = Path(tempfile.mkdtemp(prefix=f"tmb-mem0oss-clone-{run_id}-", dir=tmp_parent)).resolve()
+        clone_root = clone_parent / "ws"
+        if base_handle.root_dir and Path(base_handle.root_dir).exists():
+            copy_dir_isolated(base_handle.root_dir, clone_root)
+        else:
+            clone_root.mkdir(parents=True, exist_ok=True)
+        mem = self._memory_factory(self._build_config(clone_root))
+        return WorkspaceHandle(
+            run_id=run_id,
+            project=project,
+            personas=tuple(personas),
+            root_dir=str(clone_root),
+            backend_state={
+                "read_only_agents": read_only_agents,
+                "approvers": list(approvers),
+                "ids": [],
+                "memory": mem,
+                "lock": threading.RLock(),
+                "is_cloned_snapshot": True,
+                "clone_parent": str(clone_parent),
+                "base_snapshot_run_id": base_handle.run_id,
+                "base_snapshot_project": base_handle.project,
+            },
+        )
+
+    def cleanup_base_snapshot(self, base_handle: WorkspaceHandle) -> None:
+        self._close_memory_client(base_handle)
+        if base_handle.root_dir and self.base_dir is None:
+            shutil.rmtree(base_handle.root_dir, ignore_errors=True)
 
     def _search_handle(
         self,
@@ -314,6 +388,12 @@ class Mem0OssBackend(MemoryBackend):
             (handle, "repo", {"run_id": f"{handle.run_id}:repo:{query.project or handle.project}"}),
             (handle, "personal", {"user_id": f"{handle.run_id}:{actor}"}),
         ]
+        if handle.backend_state.get("base_snapshot_run_id"):
+            base_rid = str(handle.backend_state["base_snapshot_run_id"])
+            base_proj = str(handle.backend_state.get("base_snapshot_project") or "")
+            scopes.append((handle, "org", {"agent_id": f"{base_rid}:org"}))
+            if base_proj:
+                scopes.append((handle, "repo", {"run_id": f"{base_rid}:repo:{base_proj}"}))
         if handle.shared_background is not None:
             bg = handle.shared_background
             scopes.append((bg, "org", {"agent_id": f"{bg.run_id}:org"}))
