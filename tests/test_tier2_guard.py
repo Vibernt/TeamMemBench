@@ -5,6 +5,8 @@ from __future__ import annotations
 import pytest
 
 from teammembench.scoring.tier2_judge import (
+    AgyCliTier2Judge,
+    ClaudeCliTier2Judge,
     OpenAITier2Judge,
     SameVendorJudgeError,
     Tier2JudgeError,
@@ -56,3 +58,17 @@ def test_parse_atomic_yes_no_json() -> None:
 
     with pytest.raises(Tier2JudgeError):
         parse_atomic_yes_no_json('{"answer": "MAYBE", "reason": "unclear"}')
+
+
+def test_claude_and_agy_cli_cross_vendor_judges() -> None:
+    claude_j = ClaudeCliTier2Judge(model="claude-opus-5-5", runner_vendor="google")
+    assert claude_j.VENDOR == "anthropic"
+    assert claude_j.temperature == 0.0
+    with pytest.raises(SameVendorJudgeError):
+        ClaudeCliTier2Judge(model="claude-opus-5-5", runner_vendor="anthropic")
+
+    agy_j = AgyCliTier2Judge(model="gemini-4-neon-high", runner_vendor="anthropic")
+    assert agy_j.VENDOR == "google"
+    assert agy_j.temperature == 0.0
+    with pytest.raises(SameVendorJudgeError):
+        AgyCliTier2Judge(model="gemini-4-neon-high", runner_vendor="google")

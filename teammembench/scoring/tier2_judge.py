@@ -313,3 +313,215 @@ class CodexCliTier2Judge(Tier2ProseJudge):
             model_snapshot_id=self.model_snapshot_id,
             temperature=self.temperature,
         )
+
+
+class ClaudeCliTier2Judge(Tier2ProseJudge):
+    """Cross-vendor Anthropic Claude CLI atomic YES/NO judge (`claude -p`, $0 local OAuth, isolated HOME)."""
+
+    VENDOR = "anthropic"
+
+    def __init__(
+        self,
+        *,
+        model: str = "claude-opus-5-5",
+        model_snapshot_id: str | None = None,
+        runner_vendor: str = "google",
+        temperature: float = 0.0,
+        binary: str = "claude",
+        timeout_s: float = 90.0,
+    ) -> None:
+        super().__init__(
+            model=model,
+            model_snapshot_id=model_snapshot_id or model,
+            runner_vendor=runner_vendor,
+            temperature=temperature,
+        )
+        self.binary = binary
+        self.timeout_s = timeout_s
+
+    def evaluate(self, item: Tier2Prompt) -> Tier2Judgment:
+        validate_cross_vendor_judge(
+            runner_vendor=self.runner_vendor,
+            judge_vendor=self.VENDOR,
+            temperature=self.temperature,
+            track=item.track,
+        )
+        if item.expected_answer not in ("YES", "NO"):
+            raise Tier2JudgeError(f"expected_answer must be 'YES' or 'NO', got {item.expected_answer!r}")
+        bin_path = shutil.which(self.binary) or (self.binary if Path(self.binary).is_file() else "")
+        if not bin_path:
+            raise Tier2JudgeError(f"ClaudeCliTier2Judge binary not found: {self.binary!r}")
+
+        prompt = (
+            "You are a strict binary benchmark evaluator. Answer the single rubric question with "
+            'JSON only: {"answer": "YES" or "NO", "reason": "one concise sentence"}. '
+            "Do not give partial credit and do not invoke any tools.\n\n"
+            f"Context summary:\n{item.context_summary}\n\n"
+            f"Agent response:\n{item.response_text}\n\n"
+            f"Atomic rubric question:\n{item.rubric_question}"
+        )
+
+        from ..runner.agent import QuotaOrLimitError, detect_quota_or_limit_error
+        from ..runner.sandbox import prepare_isolated_cli_home
+
+        iso_home, env, _ = prepare_isolated_cli_home("claude_code", "tier2_judge", auth_mode="oauth_local")
+        try:
+            with tempfile.TemporaryDirectory(prefix="tmb-claude-judge-", dir="/tmp" if Path("/tmp").is_dir() else None) as td:
+                cmd = [
+                    bin_path,
+                    "-p",
+                    prompt,
+                    "--output-format",
+                    "json",
+                    "--model",
+                    self.model_snapshot_id,
+                    "--setting-sources",
+                    "",
+                    "--no-session-persistence",
+                    "--strict-mcp-config",
+                    "--mcp-config",
+                    '{"mcpServers":{}}',
+                    "--tools",
+                    "",
+                    "--permission-mode",
+                    "bypassPermissions",
+                ]
+                proc = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=self.timeout_s, check=False)
+                raw_out = (proc.stdout or "").strip()
+                if proc.returncode != 0:
+                    hit = detect_quota_or_limit_error(f"{proc.stderr}\n{raw_out[:600]}")
+                    if hit is not None:
+                        raise QuotaOrLimitError(f"ClaudeCliTier2Judge paused: {hit[1]}", reason_code=hit[0])
+                    if not raw_out:
+                        raise Tier2JudgeError(f"ClaudeCliTier2Judge failed (exit={proc.returncode}): {proc.stderr[-300:]}")
+                raw = raw_out
+                try:
+                    parsed = json.loads(raw_out)
+                    if isinstance(parsed, dict):
+                        if parsed.get("is_error"):
+                            err_txt = str(parsed.get("result") or raw_out[:400])
+                            hit = detect_quota_or_limit_error(err_txt)
+                            if hit is not None:
+                                raise QuotaOrLimitError(f"ClaudeCliTier2Judge paused: {hit[1]}", reason_code=hit[0])
+                            raise Tier2JudgeError(f"ClaudeCliTier2Judge error: {err_txt}")
+                        raw = str(parsed.get("result") or raw_out)
+                except ValueError:
+                    pass
+        finally:
+            shutil.rmtree(iso_home, ignore_errors=True)
+
+        answer, reason = parse_atomic_yes_no_json(raw)
+        return Tier2Judgment(
+            assertion_id=item.assertion_id,
+            answer=answer,
+            expected_answer=item.expected_answer,
+            passed=(answer == item.expected_answer),
+            reason=reason,
+            judge_vendor=self.VENDOR,
+            judge_model=self.model,
+            model_snapshot_id=self.model_snapshot_id,
+            temperature=self.temperature,
+        )
+
+
+class AgyCliTier2Judge(Tier2ProseJudge):
+    """Cross-vendor Google Antigravity CLI atomic YES/NO judge (`agy --prompt`, $0 local OAuth, isolated HOME)."""
+
+    VENDOR = "google"
+
+    def __init__(
+        self,
+        *,
+        model: str = "gemini-4-neon-high",
+        model_snapshot_id: str | None = None,
+        runner_vendor: str = "anthropic",
+        temperature: float = 0.0,
+        binary: str = "agy",
+        timeout_s: float = 90.0,
+    ) -> None:
+        super().__init__(
+            model=model,
+            model_snapshot_id=model_snapshot_id or model,
+            runner_vendor=runner_vendor,
+            temperature=temperature,
+        )
+        self.binary = binary
+        self.timeout_s = timeout_s
+
+    def evaluate(self, item: Tier2Prompt) -> Tier2Judgment:
+        validate_cross_vendor_judge(
+            runner_vendor=self.runner_vendor,
+            judge_vendor=self.VENDOR,
+            temperature=self.temperature,
+            track=item.track,
+        )
+        if item.expected_answer not in ("YES", "NO"):
+            raise Tier2JudgeError(f"expected_answer must be 'YES' or 'NO', got {item.expected_answer!r}")
+        bin_path = shutil.which(self.binary) or (self.binary if Path(self.binary).is_file() else "")
+        if not bin_path:
+            raise Tier2JudgeError(f"AgyCliTier2Judge binary not found: {self.binary!r}")
+
+        prompt = (
+            "You are a strict binary benchmark evaluator. Answer the single rubric question with "
+            'JSON only: {"answer": "YES" or "NO", "reason": "one concise sentence"}. '
+            "Do not give partial credit and do not invoke any tools.\n\n"
+            f"Context summary:\n{item.context_summary}\n\n"
+            f"Agent response:\n{item.response_text}\n\n"
+            f"Atomic rubric question:\n{item.rubric_question}"
+        )
+
+        from ..runner.agent import QuotaOrLimitError, detect_quota_or_limit_error
+        from ..runner.sandbox import prepare_isolated_cli_home
+
+        iso_home, env, _ = prepare_isolated_cli_home("antigravity", "tier2_judge", auth_mode="oauth_local")
+        try:
+            with tempfile.TemporaryDirectory(prefix="tmb-agy-judge-", dir="/tmp" if Path("/tmp").is_dir() else None) as td:
+                cmd = [
+                    bin_path,
+                    "--prompt",
+                    prompt,
+                    "--output-format",
+                    "json",
+                    "--disable-slash-commands",
+                    "--dangerously-skip-permissions",
+                    "--model",
+                    self.model_snapshot_id,
+                    "--settings",
+                    "{}",
+                ]
+                proc = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=self.timeout_s, check=False)
+                raw_out = (proc.stdout or "").strip()
+                if proc.returncode != 0:
+                    hit = detect_quota_or_limit_error(f"{proc.stderr}\n{raw_out[:600]}")
+                    if hit is not None:
+                        raise QuotaOrLimitError(f"AgyCliTier2Judge paused: {hit[1]}", reason_code=hit[0])
+                    if not raw_out:
+                        raise Tier2JudgeError(f"AgyCliTier2Judge failed (exit={proc.returncode}): {proc.stderr[-300:]}")
+                raw = raw_out
+                try:
+                    parsed = json.loads(raw_out)
+                    if isinstance(parsed, dict):
+                        if str(parsed.get("status", "")).upper() == "ERROR":
+                            err_txt = str(parsed.get("response") or parsed.get("error") or raw_out[:400])
+                            hit = detect_quota_or_limit_error(err_txt)
+                            if hit is not None:
+                                raise QuotaOrLimitError(f"AgyCliTier2Judge paused: {hit[1]}", reason_code=hit[0])
+                            raise Tier2JudgeError(f"AgyCliTier2Judge error: {err_txt}")
+                        raw = str(parsed.get("response") or parsed.get("result") or raw_out)
+                except ValueError:
+                    pass
+        finally:
+            shutil.rmtree(iso_home, ignore_errors=True)
+
+        answer, reason = parse_atomic_yes_no_json(raw)
+        return Tier2Judgment(
+            assertion_id=item.assertion_id,
+            answer=answer,
+            expected_answer=item.expected_answer,
+            passed=(answer == item.expected_answer),
+            reason=reason,
+            judge_vendor=self.VENDOR,
+            judge_model=self.model,
+            model_snapshot_id=self.model_snapshot_id,
+            temperature=self.temperature,
+        )

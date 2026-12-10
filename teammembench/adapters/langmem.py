@@ -36,14 +36,47 @@ def _installed_pkg_version(name: str) -> str:
         return "not_installed"
 
 
+_FASTEMBED_CACHE: dict[str, Any] = {}
+_FASTEMBED_LOCK = threading.Lock()
+
+
+def _get_fastembed_fn(model_name: str) -> tuple[Callable[[list[str]], list[list[float]]], int]:
+    """Return a cached local ONNX `fastembed` embedding callable + vector dimension (zero OpenAI key)."""
+    try:
+        from fastembed import TextEmbedding  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise AdapterConfigurationError(
+            "LANGMEM_EMBED_MODEL=fastembed requires the `fastembed` package (`pip install fastembed`)."
+        ) from exc
+    with _FASTEMBED_LOCK:
+        emb = _FASTEMBED_CACHE.get(model_name)
+        if emb is None:
+            emb = TextEmbedding(model_name=model_name)
+            _FASTEMBED_CACHE[model_name] = emb
+    probe = list(emb.embed(["dimension probe"]))[0]
+    dims = len(probe)
+
+    def _embed(texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        return [list(map(float, vec)) for vec in emb.embed(texts)]
+
+    return _embed, dims
+
+
 def _default_store_factory(embed_spec: str, dims: int) -> Any:
     try:
         import langmem  # type: ignore[import-not-found]  # noqa: F401
         from langgraph.store.memory import InMemoryStore  # type: ignore[import-not-found]
     except ImportError as exc:
         raise AdapterConfigurationError(
-            "LangMemBackend requires the MIT `langmem`, `langgraph`, and `langchain-openai` packages (`pip install 'teammembench[langmem]'`)."
+            "LangMemBackend requires the MIT `langmem` and `langgraph` packages (`pip install 'teammembench[langmem]'`)."
         ) from exc
+    low = embed_spec.strip().lower()
+    if low in ("fastembed", "local") or low.startswith("fastembed:"):
+        model_name = embed_spec.split(":", 1)[1].strip() if ":" in embed_spec else "BAAI/bge-small-en-v1.5"
+        fn, local_dims = _get_fastembed_fn(model_name)
+        return InMemoryStore(index={"dims": local_dims, "embed": fn})
     return InMemoryStore(index={"dims": dims, "embed": embed_spec})
 
 
@@ -86,12 +119,18 @@ class LangMemBackend(MemoryBackend):
             "store": "langgraph_in_memory_store",
         }
 
+    def _is_local_embed(self) -> bool:
+        low = self.embed_spec.strip().lower()
+        return low in ("fastembed", "local") or low.startswith("fastembed:")
+
     def _require_configured(self) -> None:
         if self._store_factory is not None:
             return
+        if self._is_local_embed():
+            return
         if not self.openai_api_key:
             raise AdapterConfigurationError(
-                "LangMemBackend requires OPENAI_API_KEY for LangGraph InMemoryStore semantic indexing"
+                "LangMemBackend requires OPENAI_API_KEY (or set LANGMEM_EMBED_MODEL=fastembed for local zero-API embeddings)"
             )
         os.environ.setdefault("OPENAI_API_KEY", self.openai_api_key)
 

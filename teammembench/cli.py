@@ -17,7 +17,7 @@ from .runner.harnesses import HARNESS_DRIVERS
 from .runner.orchestrator import EXIT_PAUSED, run_suite
 from .runner.sandbox import NetworkPolicy
 from .schemas.task_schema import validate_task_dict
-from .scoring.tier2_judge import CodexCliTier2Judge, OpenAITier2Judge
+from .scoring.tier2_judge import AgyCliTier2Judge, ClaudeCliTier2Judge, CodexCliTier2Judge, OpenAITier2Judge
 from .verify.manifest import build_corpus_manifest, check_corpus_manifest
 from .verify.verifier import verify_run_bundle
 
@@ -251,6 +251,22 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 temperature=0.0,
                 binary=args.tier2_judge_bin or "codex",
             )
+        elif args.tier2_judge_driver == "claude_cli":
+            judge = ClaudeCliTier2Judge(
+                model=args.tier2_judge_model,
+                model_snapshot_id=args.tier2_judge_snapshot or args.tier2_judge_model,
+                runner_vendor=driver.VENDOR,
+                temperature=0.0,
+                binary=args.tier2_judge_bin or "claude",
+            )
+        elif args.tier2_judge_driver == "agy_cli":
+            judge = AgyCliTier2Judge(
+                model=args.tier2_judge_model,
+                model_snapshot_id=args.tier2_judge_snapshot or args.tier2_judge_model,
+                runner_vendor=driver.VENDOR,
+                temperature=0.0,
+                binary=args.tier2_judge_bin or "agy",
+            )
         else:
             judge = OpenAITier2Judge(
                 model=args.tier2_judge_model,
@@ -423,8 +439,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--reasoning-effort", default=None)
     p_run.add_argument("--tier2-judge-model", help="Optional cross-vendor Tier-2 prose judge model (e.g. gpt-5.6-luna)")
     p_run.add_argument("--tier2-judge-snapshot", help="Exact pinned Tier-2 judge snapshot ID")
-    p_run.add_argument("--tier2-judge-driver", default=None, choices=["openai_api", "codex_cli"], help="Tier-2 judge transport ('openai_api' default; 'codex_cli' for $0 local OAuth)")
-    p_run.add_argument("--tier2-judge-bin", help="Optional override path to codex CLI binary for --tier2-judge-driver=codex_cli")
+    p_run.add_argument("--tier2-judge-driver", default=None, choices=["openai_api", "codex_cli", "claude_cli", "agy_cli"], help="Tier-2 judge transport ('openai_api' default; 'claude_cli' / 'agy_cli' / 'codex_cli' for $0 local OAuth)")
+    p_run.add_argument("--tier2-judge-bin", help="Optional override path to CLI binary for --tier2-judge-driver=claude_cli|agy_cli|codex_cli")
     p_run.add_argument("--tasks-dir", help="Path to tasks directory")
     p_run.add_argument("--repo-root", help="Repository root")
     p_run.add_argument("--track", choices=["coding", "qa_release_ops", "conversational_planning"])
