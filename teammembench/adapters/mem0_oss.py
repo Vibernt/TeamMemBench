@@ -30,6 +30,7 @@ from .base import (
     RecordReceipt,
     WorkspaceHandle,
 )
+from .cli_openai_shim import local_cli_shim_enabled, resolve_local_shim_endpoint
 
 
 def _installed_mem0_version() -> str:
@@ -68,17 +69,27 @@ class Mem0OssBackend(MemoryBackend):
         self,
         *,
         openai_api_key: str | None = None,
+        openai_base_url: str | None = None,
         llm_model: str | None = None,
         embedder_model: str | None = None,
         base_dir: str | Path | None = None,
         memory_factory: Callable[[dict[str, Any]], Any] | None = None,
     ) -> None:
         self.openai_api_key = openai_api_key or os.environ.get("OPENAI_API_KEY") or ""
+        self.openai_base_url = openai_base_url or os.environ.get("TEAMMEMBENCH_LOCAL_LLM_URL") or os.environ.get("OPENAI_BASE_URL") or ""
         self.llm_model = llm_model or os.environ.get("MEM0_OSS_LLM_MODEL", "gpt-4o-mini")
         self.embedder_model = embedder_model or os.environ.get("MEM0_OSS_EMBEDDER_MODEL", "text-embedding-3-small")
         self.base_dir = Path(base_dir) if base_dir is not None else None
         self._memory_factory = memory_factory or _default_memory_factory
         self._custom_factory = memory_factory is not None
+
+    def _resolve_llm_auth(self) -> tuple[str, str | None]:
+        if self.openai_base_url:
+            return self.openai_api_key or "sk-local-cli-shim", self.openai_base_url.rstrip("/")
+        if local_cli_shim_enabled():
+            url, key = resolve_local_shim_endpoint()
+            return key, url
+        return self.openai_api_key, None
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -86,7 +97,7 @@ class Mem0OssBackend(MemoryBackend):
             "license": self.LICENSE,
             "package": "mem0ai",
             "package_version": _installed_mem0_version(),
-            "llm_provider": "openai",
+            "llm_provider": "local_cli_haiku_shim" if (self.openai_base_url or local_cli_shim_enabled()) else "openai",
             "llm_model": self.llm_model,
             "embedder_model": self.embedder_model,
             "vector_store": "qdrant_local",
@@ -95,38 +106,48 @@ class Mem0OssBackend(MemoryBackend):
     def _require_configured(self) -> None:
         if self._custom_factory:
             return
-        if not self.openai_api_key:
+        api_key, base_url = self._resolve_llm_auth()
+        if not api_key and not base_url:
             raise AdapterConfigurationError(
-                "Mem0OssBackend requires OPENAI_API_KEY for Mem0 OSS extraction LLM and embeddings"
+                "Mem0OssBackend requires OPENAI_API_KEY or TEAMMEMBENCH_USE_CLI_LLM_SHIM=1 for Mem0 OSS extraction LLM and embeddings"
             )
 
     def _build_config(self, store_dir: Path) -> dict[str, Any]:
         qdrant_dir = store_dir / "qdrant"
         history_db = store_dir / "history.db"
         qdrant_dir.mkdir(parents=True, exist_ok=True)
+        api_key, base_url = self._resolve_llm_auth()
+        llm_cfg: dict[str, Any] = {
+            "model": self.llm_model,
+            "api_key": api_key,
+            "temperature": 0.0,
+        }
+        emb_cfg: dict[str, Any] = {
+            "model": self.embedder_model,
+            "api_key": api_key,
+        }
+        qdrant_cfg: dict[str, Any] = {
+            "collection_name": f"tmb_{store_dir.name}",
+            "path": str(qdrant_dir),
+            "on_disk": True,
+        }
+        if base_url:
+            llm_cfg["openai_base_url"] = base_url
+            emb_cfg["openai_base_url"] = base_url
+            emb_cfg["embedding_dims"] = 384
+            qdrant_cfg["embedding_model_dims"] = 384
         return {
             "vector_store": {
                 "provider": "qdrant",
-                "config": {
-                    "collection_name": f"tmb_{store_dir.name}",
-                    "path": str(qdrant_dir),
-                    "on_disk": True,
-                },
+                "config": qdrant_cfg,
             },
             "llm": {
                 "provider": "openai",
-                "config": {
-                    "model": self.llm_model,
-                    "api_key": self.openai_api_key,
-                    "temperature": 0.0,
-                },
+                "config": llm_cfg,
             },
             "embedder": {
                 "provider": "openai",
-                "config": {
-                    "model": self.embedder_model,
-                    "api_key": self.openai_api_key,
-                },
+                "config": emb_cfg,
             },
             "history_db_path": str(history_db),
         }
@@ -259,7 +280,14 @@ class Mem0OssBackend(MemoryBackend):
         mem = target_handle.backend_state["memory"]
         lock: threading.RLock = target_handle.backend_state["lock"]
         with lock:
-            ans = mem.search(query_text, limit=limit, **scope_filter)
+            try:
+                ans = mem.search(query_text, limit=limit, **scope_filter)
+            except (TypeError, ValueError) as exc:
+                msg = str(exc)
+                if "filters=" in msg or "not supported in search" in msg or "unexpected keyword argument" in msg:
+                    ans = mem.search(query_text, top_k=limit, filters=scope_filter)
+                else:
+                    raise
         items: list[RecallItem] = []
         for row in self._extract_results(ans):
             if not isinstance(row, dict):

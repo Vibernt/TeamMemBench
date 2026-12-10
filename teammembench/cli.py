@@ -427,7 +427,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_run = sub.add_parser("run", help="Execute benchmark tasks and emit a verifiable run bundle (supports --resume)")
     p_run.add_argument("--resume", help="Resume a paused run directory from its atomic checkpoint.json")
-    p_run.add_argument("--adapter", help="Backend adapter ID (no_memory, flat_md_rg, harness_auto_md, chroma_rag, mem0_oss, graphiti, cognee, hindsight, langmem, letta, openviking, supermemory, mem0)")
+    p_run.add_argument("--adapter", help="Backend adapter ID (no_memory, flat_md_rg, harness_auto_md, qmd, claude_mem, chroma_rag, langmem, graphify, graphrag, lightrag, mem0_oss, graphiti, cognee, hindsight, letta, openviking, supermemory, mem0)")
     p_run.add_argument("--out-dir", help="Output directory for run bundle")
     p_run.add_argument("--driver", default=None, choices=["anthropic", "openai", "reference", "claude_code", "codex_cli", "hermes", "antigravity"])
     p_run.add_argument("--harness-bin", help="Optional override path to native CLI harness binary (claude, codex, hermes, agy)")

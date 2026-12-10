@@ -32,21 +32,32 @@ def test_adapter_registry_and_capabilities() -> None:
     adapters = {a["id"]: a for a in list_adapters()}
     assert set(adapters.keys()) == {
         "chroma_rag",
+        "claude_mem",
         "cognee",
         "flat_md_rg",
+        "graphify",
         "graphiti",
+        "graphrag",
         "harness_auto_md",
         "hindsight",
         "langmem",
         "letta",
+        "lightrag",
         "mem0",
         "mem0_oss",
         "no_memory",
         "openviking",
+        "qmd",
         "supermemory",
     }
     assert adapters["graphiti"]["capabilities"]["supports_temporal_valid_to"] is True  # type: ignore[index]
     assert adapters["graphiti"]["capabilities"]["supports_atomic_coord"] is False  # type: ignore[index]
+    assert adapters["qmd"]["capabilities"]["supports_rbac"] is True  # type: ignore[index]
+    assert adapters["qmd"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
+    assert adapters["claude_mem"]["capabilities"]["supports_in_place_revision"] is True  # type: ignore[index]
+    assert adapters["graphify"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
+    assert adapters["graphrag"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
+    assert adapters["lightrag"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
     assert adapters["chroma_rag"]["capabilities"]["supports_in_place_revision"] is True  # type: ignore[index]
     assert adapters["chroma_rag"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
     assert adapters["cognee"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
@@ -67,9 +78,12 @@ def test_external_adapters_fail_loudly_when_unconfigured(monkeypatch: pytest.Mon
         "LLM_API_KEY",
         "SUPERMEMORY_API_KEY",
         "CHROMA_RAG_EMBEDDER",
+        "LANGMEM_EMBED_MODEL",
         "HINDSIGHT_BASE_URL",
         "LETTA_BASE_URL",
         "OPENVIKING_URL",
+        "TEAMMEMBENCH_USE_CLI_LLM_SHIM",
+        "TEAMMEMBENCH_LOCAL_LLM_URL",
     ):
         monkeypatch.delenv(var, raising=False)
 
@@ -83,6 +97,8 @@ def test_external_adapters_fail_loudly_when_unconfigured(monkeypatch: pytest.Mon
         "hindsight",
         "langmem",
         "letta",
+        "lightrag",
+        "graphrag",
         "openviking",
     ):
         backend = get_adapter(name)

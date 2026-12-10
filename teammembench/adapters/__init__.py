@@ -25,28 +25,38 @@ from .base import (
     WorkspaceHandle,
 )
 from .chroma_rag import ChromaRagBackend
+from .claude_mem import ClaudeMemBackend
 from .cognee import CogneeBackend
 from .flat_md_rg import FlatMdRipgrepBackend
+from .graphify import GraphifyBackend
 from .graphiti import GraphitiBackend
+from .graphrag import GraphRagBackend
 from .harness_auto_md import HarnessAutoMdBackend
 from .hindsight import HindsightBackend
 from .langmem import LangMemBackend
 from .letta import LettaBackend
+from .lightrag import LightRagBackend
 from .mem0 import Mem0Backend
 from .mem0_oss import Mem0OssBackend
 from .no_memory import NoMemoryBackend
 from .openviking import OpenVikingBackend
+from .qmd import QmdBackend
 from .supermemory import SupermemoryBackend
 
 ADAPTER_REGISTRY: dict[str, type[MemoryBackend]] = {
     "no_memory": NoMemoryBackend,
     "flat_md_rg": FlatMdRipgrepBackend,
     "harness_auto_md": HarnessAutoMdBackend,
+    "qmd": QmdBackend,
+    "claude_mem": ClaudeMemBackend,
     "chroma_rag": ChromaRagBackend,
+    "langmem": LangMemBackend,
+    "graphify": GraphifyBackend,
+    "graphrag": GraphRagBackend,
+    "lightrag": LightRagBackend,
     "graphiti": GraphitiBackend,
     "cognee": CogneeBackend,
     "hindsight": HindsightBackend,
-    "langmem": LangMemBackend,
     "letta": LettaBackend,
     "openviking": OpenVikingBackend,
     "mem0_oss": Mem0OssBackend,
@@ -88,6 +98,7 @@ __all__ = [
     "AnchorDriftReport",
     "BackendAuditEvent",
     "ChromaRagBackend",
+    "ClaudeMemBackend",
     "CogneeBackend",
     "CoordClaim",
     "CoordRelease",
@@ -95,11 +106,14 @@ __all__ = [
     "CoordStatus",
     "FileAnchor",
     "FlatMdRipgrepBackend",
+    "GraphRagBackend",
+    "GraphifyBackend",
     "GraphitiBackend",
     "HarnessAutoMdBackend",
     "HindsightBackend",
     "LangMemBackend",
     "LettaBackend",
+    "LightRagBackend",
     "Mem0Backend",
     "Mem0OssBackend",
     "MemoryBackend",
@@ -108,6 +122,7 @@ __all__ = [
     "MemorySpace",
     "NoMemoryBackend",
     "OpenVikingBackend",
+    "QmdBackend",
     "RecallItem",
     "RecallQuery",
     "RecallResult",

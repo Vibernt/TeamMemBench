@@ -32,6 +32,7 @@ from .base import (
     RecordReceipt,
     WorkspaceHandle,
 )
+from .cli_openai_shim import local_cli_shim_enabled, resolve_local_shim_endpoint
 
 
 def _installed_cognee_version() -> str:
@@ -66,9 +67,19 @@ class _CogneeLoop:
             self._loop.close()
 
 
-def _default_cognee_module(root_dir: Path, api_key: str, llm_model: str) -> Any:
+def _default_cognee_module(root_dir: Path, api_key: str, llm_model: str, *, base_url: str | None = None) -> Any:
     os.environ["LLM_API_KEY"] = api_key
-    os.environ.setdefault("LLM_MODEL", llm_model)
+    os.environ["LLM_MODEL"] = llm_model
+    if base_url:
+        os.environ["LLM_PROVIDER"] = "openai"
+        os.environ["LLM_ENDPOINT"] = base_url
+        os.environ["EMBEDDING_PROVIDER"] = "openai"
+        os.environ["EMBEDDING_ENDPOINT"] = base_url
+        os.environ["EMBEDDING_API_KEY"] = api_key
+        os.environ["EMBEDDING_MODEL"] = "openai/text-embedding-3-small"
+        os.environ["EMBEDDING_DIMENSIONS"] = "384"
+        os.environ["OPENAI_BASE_URL"] = base_url
+        os.environ["OPENAI_API_KEY"] = api_key
     os.environ["DATA_ROOT_DIRECTORY"] = str(root_dir / "data")
     os.environ["SYSTEM_ROOT_DIRECTORY"] = str(root_dir / "system")
     (root_dir / "data").mkdir(parents=True, exist_ok=True)
@@ -136,9 +147,11 @@ class CogneeBackend(MemoryBackend):
     def _require_configured(self) -> None:
         if self._cognee_factory is not None:
             return
+        if local_cli_shim_enabled():
+            return
         if not self.api_key:
             raise AdapterConfigurationError(
-                "CogneeBackend requires LLM_API_KEY or OPENAI_API_KEY for Cognee knowledge-graph extraction"
+                "CogneeBackend requires LLM_API_KEY, OPENAI_API_KEY, or TEAMMEMBENCH_USE_CLI_LLM_SHIM=1 for Cognee extraction"
             )
 
     def _ensure_runtime(self) -> tuple[Any, _CogneeLoop, Path]:
@@ -150,11 +163,14 @@ class CogneeBackend(MemoryBackend):
                 else:
                     root = Path(tempfile.mkdtemp(prefix="tmb-cognee-")).resolve()
                 self._shared_root = root
-                self._shared_module = (
-                    self._cognee_factory(root)
-                    if self._cognee_factory is not None
-                    else _default_cognee_module(root, self.api_key, self.llm_model)
-                )
+                if self._cognee_factory is not None:
+                    self._shared_module = self._cognee_factory(root)
+                else:
+                    base_url: str | None = None
+                    key = self.api_key
+                    if local_cli_shim_enabled():
+                        base_url, key = resolve_local_shim_endpoint()
+                    self._shared_module = _default_cognee_module(root, key, self.llm_model, base_url=base_url)
                 self._shared_loop = _CogneeLoop()
             assert self._shared_loop is not None and self._shared_root is not None
             return self._shared_module, self._shared_loop, self._shared_root
@@ -283,7 +299,7 @@ class CogneeBackend(MemoryBackend):
                 )
             for idx, row in enumerate(raw_results or []):
                 if isinstance(row, dict):
-                    txt = str(row.get("text") or row.get("content") or row.get("answer") or json.dumps(row))
+                    txt = str(row.get("text") or row.get("content") or row.get("answer") or json.dumps(row, default=str))
                     rid = str(row.get("id") or f"cognee-{idx}")
                     score = row.get("score")
                 else:

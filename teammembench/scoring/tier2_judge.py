@@ -383,6 +383,8 @@ class ClaudeCliTier2Judge(Tier2ProseJudge):
                     '{"mcpServers":{}}',
                     "--tools",
                     "",
+                    "--system-prompt",
+                    "You are a strict binary benchmark evaluator. Output a single JSON object with keys answer (YES or NO) and reason. Never invoke tools.",
                     "--permission-mode",
                     "bypassPermissions",
                 ]

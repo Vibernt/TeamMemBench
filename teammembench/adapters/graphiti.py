@@ -33,6 +33,7 @@ from .base import (
     RecordReceipt,
     WorkspaceHandle,
 )
+from .cli_openai_shim import local_cli_shim_enabled, resolve_local_shim_endpoint
 
 
 def _installed_graphiti_version() -> str:
@@ -89,6 +90,8 @@ async def _default_graphiti_factory(
     falkor_host: str,
     falkor_port: int,
     falkor_database: str,
+    base_url: str | None = None,
+    api_key: str | None = None,
 ) -> Any:
     try:
         from graphiti_core import Graphiti  # type: ignore[import-not-found]
@@ -112,7 +115,30 @@ async def _default_graphiti_factory(
             ) from exc
         driver = KuzuDriver(db=str(store_dir / "graphiti_kuzu.db"))
 
-    client = Graphiti(graph_driver=driver)
+    kwargs: dict[str, Any] = {"graph_driver": driver}
+    if base_url:
+        try:
+            from graphiti_core.llm_client.config import LLMConfig  # type: ignore[import-not-found]
+            from graphiti_core.llm_client.openai_generic_client import OpenAIGenericClient  # type: ignore[import-not-found]
+            from graphiti_core.embedder.openai import OpenAIEmbedder, OpenAIEmbedderConfig  # type: ignore[import-not-found]
+            from graphiti_core.cross_encoder.openai_reranker_client import OpenAIRerankerClient  # type: ignore[import-not-found]
+
+            llm_cfg = LLMConfig(api_key=api_key or "sk-local-cli-shim", model="claude-haiku-5-5", small_model="claude-haiku-5-5", base_url=base_url)
+            kwargs["llm_client"] = OpenAIGenericClient(config=llm_cfg)
+            kwargs["embedder"] = OpenAIEmbedder(
+                config=OpenAIEmbedderConfig(
+                    api_key=api_key or "sk-local-cli-shim",
+                    embedding_model="BAAI/bge-small-en-v1.5",
+                    embedding_dim=384,
+                    base_url=base_url,
+                )
+            )
+            kwargs["cross_encoder"] = OpenAIRerankerClient(config=llm_cfg)
+        except ImportError:
+            os.environ["OPENAI_BASE_URL"] = base_url
+            os.environ["OPENAI_API_KEY"] = api_key or "sk-local-cli-shim"
+
+    client = Graphiti(**kwargs)
     if hasattr(client, "build_indices_and_constraints"):
         await client.build_indices_and_constraints()
     return client
@@ -162,9 +188,11 @@ class GraphitiBackend(MemoryBackend):
     def _require_configured(self) -> None:
         if self._client_factory is not None:
             return
+        if local_cli_shim_enabled():
+            return
         if not self.openai_api_key:
             raise AdapterConfigurationError(
-                "GraphitiBackend requires OPENAI_API_KEY for Graphiti entity/temporal extraction and embeddings"
+                "GraphitiBackend requires OPENAI_API_KEY or TEAMMEMBENCH_USE_CLI_LLM_SHIM=1 for Graphiti extraction and embeddings"
             )
 
     @staticmethod
@@ -198,6 +226,10 @@ class GraphitiBackend(MemoryBackend):
                 res = self._client_factory(root, db_name)
                 client = loop_thread.run(res) if asyncio.iscoroutine(res) else res
             else:
+                base_url: str | None = None
+                api_key = self.openai_api_key
+                if local_cli_shim_enabled():
+                    base_url, api_key = resolve_local_shim_endpoint()
                 client = loop_thread.run(
                     _default_graphiti_factory(
                         root,
@@ -205,6 +237,8 @@ class GraphitiBackend(MemoryBackend):
                         falkor_host=self.falkor_host,
                         falkor_port=self.falkor_port,
                         falkor_database=db_name,
+                        base_url=base_url,
+                        api_key=api_key,
                     )
                 )
         except Exception:

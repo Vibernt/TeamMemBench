@@ -47,7 +47,12 @@ TeamMemBench evaluates all memory systems across coding, QA & release ops, and m
 | `no_memory` | Local (100% offline) | Control baseline verifying tasks genuinely require memory (also used for Table 2 Frontier-Model `no_memory` controls, e.g. Opus / GPT-5.4). |
 | `flat_md_rg` | Local (100% offline) | Markdown hierarchy (`org/`, `repos/<repo>/`, `personas/<id>/`) with OS permission/sandbox boundaries + `rg` search. |
 | `harness_auto_md` | Local (100% offline) | Built-in harness default auto-memory (models Claude Code `MEMORY.md` 200-line / 25 KB auto-injected index + Codex `AGENTS.md` + Hermes `MEMORY.md`/`USER.md` + on-demand topic `.md` search). |
-| `chroma_rag` | Local self-hosted (`chromadb`, Apache 2.0) | Pure local vector RAG (`PersistentClient` + OpenAI `text-embedding-3-small` or local ONNX `all-MiniLM-L6-v2`) with zero LLM extraction overhead. |
+| `qmd` | Local (100% offline, MIT) | Local hybrid BM25 + dense ONNX `fastembed` (`BAAI/bge-small-en-v1.5`) + Reciprocal Rank Fusion (RRF) rerank Markdown search over OS-isolated Markdown folders. |
+| `claude_mem` | Local (100% offline, MIT) | Local SQLite + FTS5 + ONNX `fastembed` session-capture observation memory database. |
+| `graphify` | Local (100% offline, MIT) | Static local `tree-sitter` AST + document `networkx` entity knowledge graph with `fastembed` node embeddings and 1-hop graph expansion. |
+| `chroma_rag` | Local self-hosted (`chromadb`, Apache 2.0) | Pure local vector RAG (`PersistentClient` + local ONNX `all-MiniLM-L6-v2` or OpenAI embeddings) with zero LLM extraction overhead. |
+| `lightrag` | Local self-hosted (`lightrag-hku`, MIT) | Dual-level Knowledge Graph RAG pointed at the localhost Claude Haiku + `fastembed` OpenAI-compatible shim (zero OpenAI keys) or OpenAI API. |
+| `graphrag` | Local self-hosted (MIT) | Entity/relationship/community GraphRAG indexing (`networkx` + `fastembed`) pointed at the localhost Claude Haiku + `fastembed` shim or OpenAI API. |
 | `graphiti` | Local self-hosted (`graphiti-core`, Apache 2.0) | Bi-temporal Knowledge Graph (Zep) with native temporal edge invalidation (`supports_temporal_valid_to=True`), local embedded Kuzu or local FalkorDB. |
 | `cognee` | Local self-hosted (`cognee`, Apache 2.0) | Local Knowledge Graph + Vector (`add` -> `cognify` -> `search`, zero-Docker SQLite + LanceDB + graph store) partitioned by `dataset_name`. |
 | `hindsight` | Local self-hosted server (`hindsight-client`, MIT) | Reflective multi-bank memory (`retain` / `recall`) partitioned by `bank_id` against a local Hindsight server (`HINDSIGHT_BASE_URL`). |

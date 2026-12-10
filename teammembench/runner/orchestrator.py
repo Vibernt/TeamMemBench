@@ -503,6 +503,15 @@ def run_task(
         backend.cleanup_workspace(handle)
         shutil.rmtree(ws_root, ignore_errors=True)
 
+    # Check if the local CLI extractor shim hit an OAuth quota limit -> trigger clean auto-pause (exit 75)
+    from ..adapters.cli_openai_shim import check_global_shim_quota_error, drain_global_shim_usage
+
+    check_global_shim_quota_error()
+    shim_delta = drain_global_shim_usage()
+    if shim_delta:
+        spent.memory_internal_llm_usd = round(spent.memory_internal_llm_usd + float(shim_delta.get("internal_llm_usd", 0.0)), 8)
+        spent.memory_internal_tokens += int(shim_delta.get("internal_tokens", 0))
+
     if isolation_audits_out is not None:
         session_audits = [o.isolation_audit for o in all_outcomes if isinstance(o.isolation_audit, dict)]
         if session_audits:
