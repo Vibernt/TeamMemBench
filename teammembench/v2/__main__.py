@@ -253,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--template")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--dump")
+    a = sub.add_parser("hidden", help="encrypt, decrypt or verify the hidden test set (see teammembench/v2/hidden.py)")
+    a.add_argument("action", choices=["encrypt", "decrypt", "verify"])
     a = sub.add_parser("facility", help="print the CPUs, memory, workers and weights a matrix run would use")
     a.add_argument("--facility", default="auto")
     a.add_argument("--cpus", type=int, default=None)
@@ -357,6 +359,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"run outcomes: {agg['counts']}")
         print(f"wrote {Path(ns.out) / 'aggregate.json'} and {Path(ns.out) / 'report.md'}")
         return 0
+    if ns.cmd == "hidden":
+        from teammembench.v2 import hidden
+
+        return hidden.main([ns.action])
     if ns.cmd == "facility":
         from teammembench.v2 import facility as fm
 

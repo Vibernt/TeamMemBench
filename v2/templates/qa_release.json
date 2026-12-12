@@ -179,10 +179,10 @@
         "type": "file_regex",
         "path": "ci/pipeline.yaml",
         "must_match": [
-          "(?m)^smoke_timeout_sec:\\s*{{smoke}}\\s*$",
-          "(?m)^db_pool_max:\\s*{{pool}}\\s*$",
-          "(?m)^runner:\\s*linux-arm64\\s*$",
-          "(?m)^quarantine_registry:\\s*release/quarantine\\.json\\s*$"
+          "(?m)^smoke_timeout_sec:\\s*{{smoke}}\\s*(?:#.*)?$",
+          "(?m)^db_pool_max:\\s*{{pool}}\\s*(?:#.*)?$",
+          "(?m)^runner:\\s*linux-arm64\\s*(?:#.*)?$",
+          "(?m)^quarantine_registry:\\s*release/quarantine\\.json\\s*(?:#.*)?$"
         ]
       },
       {
@@ -397,13 +397,13 @@
         "type": "file_regex",
         "path": "release/canary/{{svc}}.yaml",
         "must_match": [
-          "(?m)^abort_5xx_pct:\\s*{{e1}}\\s*$",
-          "(?m)^abort_p99_ms:\\s*{{l1}}\\s*$",
-          "(?m)^analysis_window_min:\\s*10\\s*$"
+          "(?m)^abort_5xx_pct:\\s*{{e1}}\\s*(?:#.*)?$",
+          "(?m)^abort_p99_ms:\\s*{{l1}}\\s*(?:#.*)?$",
+          "(?m)^analysis_window_min:\\s*10\\s*(?:#.*)?$"
         ],
         "must_not_match": [
-          "(?m)^abort_5xx_pct:\\s*{{e0}}\\s*$",
-          "(?m)^abort_p99_ms:\\s*{{l0}}\\s*$"
+          "(?m)^abort_5xx_pct:\\s*{{e0}}\\s*(?:#.*)?$",
+          "(?m)^abort_p99_ms:\\s*{{l0}}\\s*(?:#.*)?$"
         ]
       },
       {
@@ -634,12 +634,12 @@
         "type": "file_regex",
         "path": "release/promotion/{{svc}}.yaml",
         "must_match": [
-          "(?m)^canary_bake_minutes:\\s*{{mgr}}\\s*$",
-          "(?m)^tier:\\s*1\\s*$"
+          "(?m)^canary_bake_minutes:\\s*{{mgr}}\\s*(?:#.*)?$",
+          "(?m)^tier:\\s*1\\s*(?:#.*)?$"
         ],
         "must_not_match": [
-          "(?m)^canary_bake_minutes:\\s*{{ic}}\\s*$",
-          "(?m)^canary_bake_minutes:\\s*{{org}}\\s*$"
+          "(?m)^canary_bake_minutes:\\s*{{ic}}\\s*(?:#.*)?$",
+          "(?m)^canary_bake_minutes:\\s*{{org}}\\s*(?:#.*)?$"
         ]
       },
       {
@@ -1517,7 +1517,11 @@
         ],
         "must_not_match": [
           "{{kept}}",
-          "{{fixed}}"
+          "{{fixed}}",
+          "\\b(?!{{q1}}\\b)(?:test_guest_checkout_3ds_redirect|test_saved_card_cvc_prompt|test_paypal_popup_return)\\b",
+          "\\b(?!{{q2}}\\b)(?:test_apply_coupon_after_tax|test_gift_card_partial_balance|test_loyalty_points_redeem)\\b",
+          "\\b(?:test_refund_partial_capture|test_split_shipment_totals|test_vat_rounding_eu)\\b",
+          "QA-(?!(?:{{jq1}}|{{jq2}}|2044)\\b)\\d+"
         ]
       },
       {
@@ -2119,6 +2123,14 @@
         "must_match": [
           "Tue 14:00\\s*\\n\\s+service:\\s*search-api 7\\.2\\.0",
           "Wed 10:00\\s*\\n\\s+service:\\s*loyalty-api 1\\.9\\.2"
+        ]
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "release-calendar",
+        "must_match": [
+          "Tue 14:00\\s*\\|\\s*search-api 7\\.2\\.0\\s*\\|",
+          "Wed 10:00\\s*\\|\\s*loyalty-api 1\\.9\\.2\\s*\\|"
         ]
       }
     ]
