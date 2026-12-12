@@ -85,6 +85,9 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
   tag) for the adapter. Letta Code replaces the agent and is not run. Ask the maintainers in Phase 3.
 - mem0's server authenticates callers but does not bind keys to `user_id`; Chroma 1.x has no built-in auth. Neither
   matters inside the harness (agents only reach their own scopes) but both are departures to log.
+- **Letta Code MemFS** is a separate S1 entry (`letta_code_memfs`, `runs_own_agent`). It needs an own-agent runner
+  that drives `letta -p` on the local backend with a per-run `LETTA_LOCAL_BACKEND_DIR`, the same task repo, turn cap
+  and grader; not built. Reported in its own table.
 
 ## 7. Template author notes to review
 

@@ -237,6 +237,10 @@ class SystemEntry:
     s2_team: str = ""  # documented team feature | multi-user primitive | harness composition | none
     s2_enforced_by: str = ""  # system (the server enforces per-user access) | harness (the adapter's id choice) | ""
     sources: tuple[str, ...] = field(default_factory=tuple)
+    # True when the system only works inside its own agent loop (it is the agent, not a store behind ours). Such
+    # entries are not used by the benchmark's agent, are never in `--systems all`, and are reported in a separate
+    # table, not ranked with the rest (v2/ADAPTER_SPEC.md §6.2).
+    runs_own_agent: bool = False
 
 
 TEAM_FEATURE, PRIMITIVE, COMPOSED = "documented team feature", "multi-user primitive", "harness composition"
@@ -327,6 +331,24 @@ SETUP_MATRIX: tuple[SystemEntry, ...] = (
                 sources=("https://raw.githubusercontent.com/letta-ai/letta/main/README.md",
                          "https://docs.letta.com/tutorials/shared-memory-blocks",
                          "https://docs.letta.com/letta-code/memfs/index.md")),
+    SystemEntry("letta_code_memfs", "Agent harness with own memory", "@letta-ai/letta-code (npm), local backend, MemFS",
+                {"S1": YES, "S2": NO, "S3": NO},
+                "not run: each agent has its own git repo of memory files; teammates share through git, which is S1",
+                True, False, YES,
+                notes="MemFS keeps each agent's memory as markdown files in a git repo the agent edits and commits; no "
+                      "vector index. It works only inside Letta Code's own agent loop, so it runs with Letta Code as "
+                      "the agent, set to the run's agent model, and is reported separately. Deleting a memory file "
+                      "leaves it in git history (X8 grades the current files; history is reported).",
+                open_questions=("How the harness drives Letta Code headlessly (`letta -p`, local backend, "
+                                "LETTA_LOCAL_BACKEND_DIR per run) with the same task repo, tools and turn cap.",
+                                "Whether background reflection subagents (dreaming) stay on, as Letta's default, or "
+                                "off for comparability; ask Letta's maintainers.",
+                                "S3 (shared docs + this personal memory) could be added later if the docs tools can be "
+                                "given to Letta Code."),
+                sources=("https://docs.letta.com/letta-code/memfs",
+                         "https://docs.letta.com/letta-code/local-mode",
+                         "https://raw.githubusercontent.com/letta-ai/letta-code/main/README.md"),
+                runs_own_agent=True),
     SystemEntry("hindsight", "Agent memory frameworks", "hindsight server + hindsight-client",
                 {"S1": YES, "S2": YES, "S3": YES},
                 "one server; memory bank per person plus a team bank", True, True, TBC,
@@ -363,6 +385,11 @@ def system_entry(system: str) -> SystemEntry:
     raise KeyError(system)
 
 
+def benchmark_agent_systems() -> list[str]:
+    """Systems used by the benchmark's own agent, in at least one confirmed setup (what `--systems all` means)."""
+    return [e.system for e in SETUP_MATRIX if not e.runs_own_agent and runnable_setups(e.system)]
+
+
 def runnable_setups(system: str) -> list[str]:
     """Setups the frozen run uses for a system. `to_confirm` is excluded until confirmed."""
     if system in BASELINE_ARMS:
@@ -375,7 +402,8 @@ def matrix_markdown() -> str:
     label = {YES: "yes", NO: "no", TBC: "to confirm"}
     rows = ["| System | Group | Package | S1 | S2 | S3 | S2 scoping |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for e in SETUP_MATRIX:
-        rows.append(f"| {e.system} | {e.group} | {e.package} | {label[e.setups['S1']]} | {label[e.setups['S2']]} | "
+        name = f"{e.system} (own agent)" if e.runs_own_agent else e.system
+        rows.append(f"| {name} | {e.group} | {e.package} | {label[e.setups['S1']]} | {label[e.setups['S2']]} | "
                     f"{label[e.setups['S3']]} | {e.s2_scoping} |")
     return "\n".join(rows)
 

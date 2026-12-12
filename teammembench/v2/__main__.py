@@ -83,9 +83,9 @@ def _matrix(ns: argparse.Namespace) -> int:
     templates = load_templates(ns.root)
     systems = _csv(ns.systems)
     if systems == ["all"]:
-        from teammembench.v2.contract import SETUP_MATRIX, runnable_setups
+        from teammembench.v2.contract import benchmark_agent_systems
 
-        systems = [e.system for e in SETUP_MATRIX if runnable_setups(e.system)]
+        systems = benchmark_agent_systems()  # own-agent entries (letta_code_memfs) are run and reported separately
     pc = PlanConfig(systems=systems, models=_csv(ns.models), repeats=ns.repeats,
                     seeds=[int(x) for x in _csv(ns.seeds)], baselines=_csv(ns.baselines),
                     template_ids=_csv(ns.templates) or None, max_turns=ns.max_turns, time_cap_s=ns.time_cap,

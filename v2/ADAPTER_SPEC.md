@@ -117,6 +117,7 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | cognee | LLM extraction and graphs | cognee | yes | yes | yes | cognee backend access control: user per person, dataset per scope with permissions |
 | graphiti | LLM extraction and graphs | graphiti-core | yes | yes | yes | one graph database; group_id per scope (private:<person>, team) |
 | letta | Agent memory frameworks | letta V1 API server, pinned to its last release + letta-client | yes | yes | yes | one Letta server; agent per person, shared memory blocks for the team |
+| letta_code_memfs (own agent) | Agent harness with own memory | @letta-ai/letta-code (npm), local backend, MemFS | yes | no | no | not run: each agent has its own git repo of memory files; teammates share through git, which is S1 |
 | hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
 | openviking | Agent memory frameworks | openviking server + client | yes | yes | yes | one OpenViking server; account per org, user per person (private memories), team knowledge in shared resources with ACL |
 | graphify | Code graphs | graphify (real package) | to confirm | no | to confirm | not run: local graph over a checkout |
@@ -142,6 +143,7 @@ adapter only ever queries the agent's own and the team's scopes).
 | cognee | yes | cognee API server with ENABLE_BACKEND_ACCESS_CONTROL=true | documented team feature | system | [1](https://docs.cognee.ai/core-concepts/multi-user-mode/permissions-system/overview) [2](https://raw.githubusercontent.com/topoteretes/cognee/main/cognee/api/v1/permissions/routers/get_permissions_router.py) |
 | graphiti | yes | graphiti-core against one shared graph database (Neo4j / FalkorDB) | multi-user primitive | harness | [1](https://raw.githubusercontent.com/getzep/graphiti/main/README.md) [2](https://help.getzep.com/graphiti/core-concepts/graph-namespacing) |
 | letta | yes | Letta V1 API server (Docker or `letta server`), pinned | documented team feature | harness | [1](https://raw.githubusercontent.com/letta-ai/letta/main/README.md) [2](https://docs.letta.com/tutorials/shared-memory-blocks) [3](https://docs.letta.com/letta-code/memfs/index.md) |
+| letta_code_memfs | no | — | — | — | [1](https://docs.letta.com/letta-code/memfs) [2](https://docs.letta.com/letta-code/local-mode) [3](https://raw.githubusercontent.com/letta-ai/letta-code/main/README.md) |
 | hindsight | yes | Hindsight API server (Docker, Postgres/pgvector) | harness composition | harness | [1](https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md) [2](https://hindsight.vectorize.io/developer/extensions) |
 | openviking | yes | openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys) | documented team feature | system | [1](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md) [2](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md) |
 
@@ -156,6 +158,18 @@ harness-composed layout (mem0's shared team `user_id`, Hindsight's team bank) is
 agent harness with its own agent loop and file-based memory (MemFS). Running it would replace the benchmark's agent,
 which the benchmark does not allow (every system is used by the same agent model through the same tools), so the last V1 release is pinned and reported as a retired release. Letta's maintainers
 are asked in Phase 3 whether they accept that or prefer exclusion.
+
+### 6.2 Systems that run their own agent
+
+Some memory systems only work inside their own agent loop: the system is the agent, not a store behind the
+benchmark's agent. These are marked "(own agent)" above and `runs_own_agent` in `contract.py`.
+
+- **letta_code_memfs** (S1): Letta Code with its MemFS memory, a git repo of markdown files per agent that the agent
+  edits and commits. It runs with Letta Code as the agent, set to the run's agent model, on the same tasks, task repo,
+  turn cap and grader. Probes and X8 read its memory files.
+- These entries are not in `--systems all` and the matrix planner refuses them: they need an own-agent runner, not
+  built yet. Their results go in a separate table, beside `harness_auto_md` and `flat_md_rg` (the closest
+  file-based entries), and are never ranked with systems used by the benchmark's agent, because the agent differs.
 
 ## 7. Baselines and controls
 

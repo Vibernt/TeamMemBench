@@ -87,3 +87,14 @@ def test_every_s2_system_has_sourced_evidence():
     for e in c.SETUP_MATRIX:
         if e.setups["S2"] == c.YES:
             assert e.s2_server and e.s2_team and e.s2_enforced_by in ("system", "harness") and e.sources, e.system
+
+
+def test_own_agent_entries_are_kept_out_of_the_main_matrix():
+    from teammembench.v2 import contract as c
+    from teammembench.v2.matrix import PlanConfig, plan
+
+    e = c.system_entry("letta_code_memfs")
+    assert e.runs_own_agent and c.runnable_setups("letta_code_memfs") == ["S1"]
+    assert "letta_code_memfs" not in c.benchmark_agent_systems() and "letta" in c.benchmark_agent_systems()
+    with pytest.raises(ValueError, match="own agent"):
+        plan([], PlanConfig(systems=["letta_code_memfs"], models=["x:a"]))

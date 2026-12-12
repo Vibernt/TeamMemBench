@@ -160,6 +160,9 @@ Leaderboard order:
 4. Cost in three buckets (memory-engine LLM, embeddings, agent) and end-to-end latency.
 5. Overall score (secondary), weights per D5.
 
+Systems that run their own agent (Letta Code with MemFS, S1) are reported in a separate table and not ranked with
+the rest, because the agent differs (`v2/ADAPTER_SPEC.md` §6.2).
+
 X5 in S2 is reported in two groups, systems whose server enforces per-user access (cognee, openviking) and systems
 where the harness does, and is not ranked across the two. Letta runs its V1 API server, retired upstream, pinned to
 the last release and labelled as such.
@@ -183,7 +186,7 @@ confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (8
    no_memory sees no store, so its S2 result is its S1 result.
 4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
 
-On the 45 current templates (15 systems, 1 model, 2 repeats) these take the plan from 7,728 runs to 3,844. At full S
+On the 45 current templates (13 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 7,728 runs to 3,844. At full S
 size that ratio gives about 6,100 runs. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
 would add under 10%. v1's measured agent cost
 was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will

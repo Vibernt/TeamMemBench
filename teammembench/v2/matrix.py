@@ -45,7 +45,7 @@ from typing import Any, Callable, Iterable
 
 from teammembench.v2.arms import InMemoryTestStore, place_task, task_stores
 from teammembench.v2.backend import MemoryBackendV2
-from teammembench.v2.contract import BASELINE_ARMS, SETUPS, runnable_setups
+from teammembench.v2.contract import BASELINE_ARMS, SETUPS, runnable_setups, system_entry
 from teammembench.v2.templates import COORD, instantiate
 
 RUN_SCHEMA = "teammembench.run.v2"
@@ -138,6 +138,10 @@ def cell_setups(cell: str) -> list[str]:
 
 def plan(templates: Iterable[dict[str, Any]], cfg: PlanConfig) -> Plan:
     """Every run of the matrix, after the cuts. Deterministic: the same inputs give the same run ids."""
+    for sysname in cfg.systems:
+        if sysname != TEST_STORE and system_entry(sysname).runs_own_agent:
+            raise ValueError(f"{sysname} runs its own agent loop; it needs the own-agent runner (not built yet) and is "
+                             "reported separately, so it is not part of this matrix")
     runs: list[RunSpec] = []
     aliases: list[dict[str, Any]] = []
     cells = [(c, "memory") for c in cfg.systems] + [(b, b) for b in cfg.baselines]
