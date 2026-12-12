@@ -44,4 +44,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.graphrag import GraphRagBackend  # needs its own venv: see facility.example.toml
 
         return GraphRagBackend
+    if system == "cognee":
+        from teammembench.v2.adapters.cognee import CogneeBackend
+
+        return CogneeBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
