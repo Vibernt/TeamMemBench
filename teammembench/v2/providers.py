@@ -280,7 +280,18 @@ class ScriptedProvider(Provider):
         return self.turns.pop(0)
 
 
-PROVIDERS = {"anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
+class DryProvider(ScriptedProvider):
+    """`dry:<label>`: answers "done" at once, spending nothing. Exercises the pipeline (build, ingest, snapshots,
+    grading, sharding, resume) end to end without a model; every run fails its checks. Never a scored arm."""
+
+    vendor = "dry"
+
+    def __init__(self, model: str = "noop", **_: Any) -> None:
+        super().__init__([])
+        self.model = f"dry-{model}"
+
+
+PROVIDERS = {"dry": DryProvider, "anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
              "gemini": GeminiProvider}
 
 

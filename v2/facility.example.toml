@@ -1,0 +1,37 @@
+# Facility file for `python -m teammembench.v2 matrix --facility v2/facility.example.toml ...`
+# Every value may be left out; "auto" detects. Command-line flags (--cpus, --memory-gb, --processes,
+# --threads-per-run, --concurrency MODEL=N, --default-concurrency) override this file.
+# Check what a file resolves to, without running anything:
+#   python -m teammembench.v2 facility --facility v2/facility.example.toml
+
+[machine]
+cpus = "auto"            # e.g. 12
+memory_gb = "auto"       # e.g. 64
+reserve_cpus = 1         # left for the OS, the editor, Docker's own VM overhead
+reserve_memory_gb = 6    # include Docker Desktop's VM if memory systems run in containers
+
+[parallel]
+processes = "auto"       # worker processes; each owns whole cells (one memory system never spans two processes)
+threads_per_run = 1      # OpenMP / BLAS / ONNX Runtime threads per worker; raise only for few, heavy local models
+model_concurrency = 8    # total parallel runs per agent model across all workers (the provider's rate limit)
+
+# Per-model totals; keys are the --models specs exactly (vendor:model).
+[models]
+# "anthropic:<model-id>" = 12
+# "openai:<model-id>" = 8
+
+# Per-system weights: CPU cores and GB one concurrent run holds (times the run's agents), and memory the system's
+# own server or database holds once per worker. Defaults are in teammembench/v2/facility.py; replace them with
+# measured numbers after the smoke runs (RUNNING.md, "Measuring weights").
+[systems.chroma]
+cpu = 1.0
+memory_gb = 1.0
+
+[systems.qmd]
+cpu = 2.0
+memory_gb = 3.0
+
+[systems.graphiti]
+cpu = 0.5
+memory_gb = 1.0
+service_memory_gb = 2.0

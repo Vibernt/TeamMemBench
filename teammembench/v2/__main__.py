@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -112,18 +113,106 @@ def _matrix(ns: argparse.Namespace) -> int:
     if not ns.out:
         print("--out is required to run", file=sys.stderr)
         return 2
-    conc = {}
+    from teammembench.v2 import facility as fac_mod
+
+    fac = fac_mod.load(ns.facility, cpus=ns.cpus, memory_gb=ns.memory_gb, processes=ns.processes,
+                       threads_per_run=ns.threads_per_run)
     for item in ns.concurrency:
         model, _, n = item.rpartition("=")
-        conc[model] = int(n)
-    ec = ExecConfig(out=Path(ns.out), concurrency=conc, default_concurrency=ns.default_concurrency,
-                    system_concurrency=ns.system_concurrency, smoke=ns.smoke, retries=ns.retries,
-                    reingest_per_repeat=ns.reingest_per_repeat, order_seed=ns.order_seed,
-                    keep_workdirs=ns.keep_workdirs, retry_failed=not ns.no_retry_failed,
-                    rerun_system_errors=ns.rerun_system_errors)
-    summary = Executor(p, templates, ec).execute()
-    print(json.dumps(summary, indent=2))
-    return 1 if summary.get("blocked") else 0
+        fac.model_concurrency[model] = int(n)
+    if ns.default_concurrency is not None:
+        fac.default_model_concurrency = ns.default_concurrency
+    costs = fac_mod.cell_costs(p.runs, fac)
+    workers = fac.processes or fac_mod.auto_processes(fac.usable_cpus, len(costs))
+    workers = max(1, min(workers, len(costs) or 1))
+    shards = fac_mod.assign_shards(costs, workers)
+    os.environ.update(fac.thread_env())
+
+    def exec_config(cells: set[str] | None, shard: str | None, n_workers: int) -> ExecConfig:
+        cpu, mem = fac.worker_budget(n_workers, cells or costs.keys())
+        models = {r.model for r in p.runs}
+        return ExecConfig(out=Path(ns.out), concurrency={m: fac.per_worker_model_concurrency(m, n_workers) for m in models},
+                          default_concurrency=fac.default_model_concurrency,
+                          system_concurrency=ns.system_concurrency, smoke=ns.smoke, retries=ns.retries,
+                          reingest_per_repeat=ns.reingest_per_repeat, order_seed=ns.order_seed,
+                          keep_workdirs=ns.keep_workdirs, retry_failed=not ns.no_retry_failed,
+                          rerun_system_errors=ns.rerun_system_errors,
+                          gate=fac_mod.ResourceGate(cpu, mem), weight=fac.weight, cells=cells, shard=shard,
+                          write_plan=shard is None)
+
+    if ns.shard:  # a worker process started by the parent below
+        i, n = (int(x) for x in ns.shard.split("/"))
+        if n != workers:
+            print(f"shard count mismatch: parent said {n}, this process computed {workers}", file=sys.stderr)
+            return 2
+        cells = {c for c, k in shards.items() if k == i}
+        summary = Executor(p, templates, exec_config(cells, ns.shard, n)).execute()
+        print(json.dumps(summary, indent=2))
+        return 1 if summary.get("blocked") else 0
+
+    print(json.dumps({"facility": fac.describe(), "workers": workers,
+                      "cells_per_worker": {i: sorted(c for c, k in shards.items() if k == i) for i in range(workers)}},
+                     indent=2))
+    if workers == 1:
+        summary = Executor(p, templates, exec_config(None, None, 1)).execute()
+        print(json.dumps(summary, indent=2))
+        return 1 if summary.get("blocked") else 0
+    return _run_workers(ns, p, templates, workers, fac)
+
+
+def _run_workers(ns: argparse.Namespace, p, templates, workers: int, fac) -> int:  # noqa: ANN001
+    """Start one worker process per shard, show progress, merge their summaries."""
+    import subprocess
+    import time
+
+    from teammembench.v2.matrix import Executor, ExecConfig, utc_now, write_json_atomic
+
+    out = Path(ns.out)
+    Executor(p, templates, ExecConfig(out=out)).write_plan_files()
+    (out / "logs").mkdir(parents=True, exist_ok=True)
+    (out / "shards").mkdir(parents=True, exist_ok=True)
+    argv = [a for a in ns.argv if a != "--plan-only"]
+    env = {**os.environ, **fac.thread_env(), "PYTHONUNBUFFERED": "1"}
+    procs = []
+    for i in range(workers):
+        log = (out / "logs" / f"worker-{i}.log").open("a", encoding="utf-8")
+        cmd = [sys.executable, "-m", "teammembench.v2", *argv, "--shard", f"{i}/{workers}"]
+        procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env), log))
+    total = len(p.runs)
+    ids = {r.run_id for r in p.runs}
+    last = -1
+    try:
+        while any(pr.poll() is None for pr, _ in procs):
+            time.sleep(ns.progress_every)
+            done = sum(1 for f in (out / "runs").glob("*.json") if f.stem in ids) if (out / "runs").exists() else 0
+            if done != last:
+                running = sum(pr.poll() is None for pr, _ in procs)
+                print(f"[{utc_now()}] {done}/{total} runs have results; {running}/{workers} workers running", flush=True)
+                last = done
+    except KeyboardInterrupt:
+        for pr, _ in procs:
+            pr.terminate()
+        raise
+    finally:
+        for _, log in procs:
+            log.close()
+    subs = []
+    for i in range(workers):
+        f = out / "shards" / f"summary-{i}of{workers}.json"
+        subs.append(json.loads(f.read_text()) if f.exists() else {"shard": f"{i}/{workers}", "missing": True})
+    codes = [pr.returncode for pr, _ in procs]
+    merged: dict = {"plan_hash": p.plan_hash, "planned": len(p.runs), "workers": workers, "worker_exit_codes": codes,
+                    "blocked": sorted(b for s in subs for b in s.get("blocked", [])), "finished_at": utc_now()}
+    for s in subs:
+        for k, v in s.items():
+            if isinstance(v, int) and k not in ("planned",):
+                merged[k] = merged.get(k, 0) + v
+    merged["shards"] = subs
+    write_json_atomic(out / "summary.json", merged)
+    print(json.dumps({k: v for k, v in merged.items() if k != "shards"}, indent=2))
+    if any(c != 0 for c in codes):
+        print("a worker exited with an error: see " + str(out / "logs"), file=sys.stderr)
+    return 1 if merged["blocked"] or any(c not in (0, 1) for c in codes) else 0
 
 
 def _solve_check(ns: argparse.Namespace) -> int:
@@ -164,6 +253,13 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--template")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--dump")
+    a = sub.add_parser("facility", help="print the CPUs, memory, workers and weights a matrix run would use")
+    a.add_argument("--facility", default="auto")
+    a.add_argument("--cpus", type=int, default=None)
+    a.add_argument("--memory-gb", type=float, default=None)
+    a.add_argument("--processes", type=int, default=None)
+    a.add_argument("--threads-per-run", type=int, default=None)
+    a.add_argument("--cells", type=int, default=20, help="cells the run would have (for the auto worker count)")
     a = sub.add_parser("solve-check", help="reference solutions must pass, plausible wrong end states must fail")
     a.add_argument("root", nargs="?", default="v2/templates")
     a.add_argument("--solvers", default="v2/solvers")
@@ -210,7 +306,17 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--out", default=None, help="result folder (required unless --plan-only)")
     a.add_argument("--concurrency", action="append", default=[], metavar="MODEL=N",
                    help="parallel runs for one model; repeatable")
-    a.add_argument("--default-concurrency", type=int, default=4)
+    a.add_argument("--default-concurrency", type=int, default=None,
+                   help="total parallel runs per model when not given by --concurrency (default: the facility's, 8)")
+    a.add_argument("--facility", default="auto", help="auto (detect CPUs and memory) or a TOML file; see "
+                   "v2/facility.example.toml")
+    a.add_argument("--cpus", type=int, default=None, help="override the facility's CPU count")
+    a.add_argument("--memory-gb", type=float, default=None, help="override the facility's memory")
+    a.add_argument("--processes", type=int, default=None, help="worker processes (default: facility; auto = about "
+                   "one per two usable cores, at most one per cell)")
+    a.add_argument("--threads-per-run", type=int, default=None, help="library thread pool size per worker")
+    a.add_argument("--progress-every", type=float, default=30.0, help="seconds between progress lines")
+    a.add_argument("--shard", default=None, help=argparse.SUPPRESS)
     a.add_argument("--system-concurrency", type=int, default=None, help="parallel runs per memory system")
     a.add_argument("--smoke", type=int, default=5)
     a.add_argument("--retries", type=int, default=2)
@@ -231,6 +337,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--boot", type=int, default=10_000, help="bootstrap resamples")
     a.add_argument("--seed", type=int, default=0)
     ns = p.parse_args(argv)
+    ns.argv = list(sys.argv[1:] if argv is None else argv)
     if ns.cmd == "matrix":
         return _matrix(ns)
     if ns.cmd == "judge":
@@ -249,6 +356,18 @@ def main(argv: list[str] | None = None) -> int:
         agg = run_aggregate(Path(ns.out), judge_spec=ns.judge, boot=ns.boot, seed=ns.seed)
         print(f"run outcomes: {agg['counts']}")
         print(f"wrote {Path(ns.out) / 'aggregate.json'} and {Path(ns.out) / 'report.md'}")
+        return 0
+    if ns.cmd == "facility":
+        from teammembench.v2 import facility as fm
+
+        f = fm.load(ns.facility, cpus=ns.cpus, memory_gb=ns.memory_gb, processes=ns.processes,
+                    threads_per_run=ns.threads_per_run)
+        workers = f.processes or fm.auto_processes(f.usable_cpus, ns.cells)
+        cpu, mem = f.worker_budget(workers)
+        print(json.dumps({**f.describe(), "workers_for_%d_cells" % ns.cells: workers,
+                          "per_worker_budget": {"cpu": round(cpu, 2), "memory_gb": round(mem, 2)},
+                          "weights": {c: f.weight(c) for c in sorted(set(fm.DEFAULT_WEIGHTS) | set(f.weights))},
+                          "thread_env": f.thread_env()}, indent=2))
         return 0
     if ns.cmd == "solve-check":
         return _solve_check(ns)

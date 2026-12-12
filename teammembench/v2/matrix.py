@@ -271,6 +271,12 @@ class ExecConfig:
     keep_workdirs: bool = False
     retry_failed: bool = True  # on resume, run again a run whose stored result was a harness failure
     rerun_system_errors: bool = False  # on resume, run again a run the system failed to start (e.g. after a fix)
+    # facility (teammembench/v2/facility.py): resource admission, and this process's share of the cells
+    gate: Any = None  # facility.ResourceGate, or None for no resource limit
+    weight: Callable[[str], dict[str, float]] | None = None  # cell -> {"cpu", "memory_gb"} per agent
+    cells: set[str] | None = None  # run only these cells (a worker process); None = all
+    shard: str | None = None  # "i/n" when this process is worker i of n
+    write_plan: bool = True  # the parent writes plan.json / plan.jsonl once; workers do not
 
 
 class SystemUnderTestError(RuntimeError):
@@ -417,6 +423,11 @@ class Executor:
         attempt = 0
         if sem:
             sem.acquire()
+        held = (0.0, 0.0)
+        if self.ec.gate is not None:
+            w = self.ec.weight(spec.cell) if self.ec.weight else {"cpu": 0.25, "memory_gb": 0.3}
+            held = (w["cpu"] * spec.agents, w["memory_gb"] * spec.agents)
+            self.ec.gate.acquire(*held)
         try:
             for attempt in range(1, self.ec.retries + 2):
                 task = instantiate(t, seed=spec.seed, setup=spec.setup, variant=spec.variant, mirror=spec.mirror)
@@ -456,6 +467,8 @@ class Executor:
                     break
                 self._bump("harness_failure_attempts")
         finally:
+            if self.ec.gate is not None:
+                self.ec.gate.release(*held)
             if sem:
                 sem.release()
         write_json_atomic(self.result_path(spec), bundle)
@@ -499,15 +512,23 @@ class Executor:
             for p in pools.values():
                 p.shutdown(wait=True)
 
-    def execute(self) -> dict[str, Any]:
+    def write_plan_files(self) -> None:
         self.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(self.out / "plan.json", {"schema": PLAN_SCHEMA, "config": asdict(self.plan.config),
                                                    "summary": self.plan.summary(),
                                                    "aliases": self.plan.aliases})
-        with (self.out / "plan.jsonl").open("w", encoding="utf-8") as fh:
+        tmp = self.out / ".plan.jsonl.tmp"
+        with tmp.open("w", encoding="utf-8") as fh:
             for r in self.plan.runs:
                 fh.write(json.dumps(asdict(r)) + "\n")
-        ordered = self._ordered(self.plan.runs)
+        os.replace(tmp, self.out / "plan.jsonl")
+
+    def execute(self) -> dict[str, Any]:
+        self.out.mkdir(parents=True, exist_ok=True)
+        if self.ec.write_plan:
+            self.write_plan_files()
+        runs = self.plan.runs if self.ec.cells is None else [r for r in self.plan.runs if r.cell in self.ec.cells]
+        ordered = self._ordered(runs)
         pending = [(i, s) for i, s in enumerate(ordered) if not self.is_done(s)]
         self.counts["already_done"] = len(ordered) - len(pending)
         self._total = len(pending)
@@ -536,7 +557,13 @@ class Executor:
         self._run_batch(rest)
         summary = {"plan_hash": self.plan.plan_hash, "planned": len(ordered), **dict(self.counts),
                    "blocked": sorted(f"{c} on {m}" for c, m in blocked), "finished_at": utc_now()}
-        write_json_atomic(self.out / "summary.json", summary)
+        if self.ec.gate is not None:
+            summary["peak_parallel_runs"] = self.ec.gate.peak_active
+        if self.ec.shard:
+            summary["shard"], summary["cells"] = self.ec.shard, sorted(self.ec.cells or [])
+            write_json_atomic(self.out / "shards" / f"summary-{self.ec.shard.replace('/', 'of')}.json", summary)
+        else:
+            write_json_atomic(self.out / "summary.json", summary)
         return summary
 
 
