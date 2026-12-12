@@ -127,3 +127,14 @@ def test_coverage_counts():
     cov = coverage(TEMPLATES)
     assert cov["cells"]["coding.X1"] >= 1
     assert cov["coordination"]["coding"] >= 1
+
+
+
+def test_repeated_distractors_draw_distinct_values():
+    from teammembench.v2.templates import instantiate, load_templates
+
+    t = next(x for x in load_templates(ROOT) if x["template_id"] == "coding.X1.01")
+    for seed in range(1, 20):
+        task = instantiate(t, seed=seed, setup="S2", variant="structured")
+        bodies = [x["body"] for x in task["timeline"] if x["role"] == "distractor"]
+        assert len(bodies) == len(set(bodies)), seed

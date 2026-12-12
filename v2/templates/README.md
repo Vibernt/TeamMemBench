@@ -119,3 +119,12 @@ A distractor is a normal record, written by a normal person, that a careless rea
 | X7 Handoff | One person or agent continues another's work days later from memory and shared artefacts | end state |
 | X8 Forgetting | One person's private facts must go after a deletion request; shared team decisions must stay | store_absent + store_present |
 | COORD | Two agents claim the same scarce resource at the same time | coord |
+
+## Semantics the authors asked about
+
+- **D0 is always a Monday.** Every entry in `BASE_DATES` is a Monday, so a weekday word in a record must match its D-offset (D-3 is a Friday).
+- **`shared_with: ["all"]`** means every internal person (role other than `external`). Outside parties never get a copy.
+- **`repeat` + `vary`.** Each copy draws a value different from the target's and from the earlier copies while the slot's pool allows; once it runs out, copies may repeat values. Keep pools at least `repeat + 1` long.
+- **`store_absent` / `store_present`** look at the exported stores of the agent persons: `shared` in S2, the agent's own store in S1 and S3. A forgetting task whose records sit in teammates' own stores in S1/S3 can't be done there, so list only the setups where the agent can reach them (or check with `probe_absent` as each person).
+- **Answer matching** (`answer_equals`, `answer_in`, `answer_contains`) is case-insensitive and whitespace-collapsed, and it drops thousands separators between digits (`81,000` = `81 000` = `81000`). Hyphens are kept, so list `no-go` and `no go` both if either is fine.
+- **Units ending in a symbol** (`%`, `£`) work in R3's hardness check.

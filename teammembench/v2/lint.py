@@ -167,7 +167,7 @@ def lint_template(t: dict[str, Any], *, seed: int = 1) -> list[Finding]:
             for d in distractors:
                 text = " ".join(x for _, x in _texts_of_records({"timeline": [d], "docs_seed": None}))
                 has_entity = any(e.lower() in text.lower() for e in entities) if entities else d.get("hard", False)
-                has_unit = bool(re.search(rf"\d[\d,.]*\s*{re.escape(unit)}\b", text)) if unit else True
+                has_unit = bool(re.search(rf"\d[\d,.]*\s*{re.escape(unit)}" + (r"\b" if unit[-1:].isalnum() else r"(?!\w)") , text)) if unit else True
                 if has_entity and has_unit:
                     hard += 1
             ratio = hard / len(distractors)

@@ -49,7 +49,9 @@ def _answers_field(state: EndState, fld: str) -> list[str]:
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"\s+", " ", str(s)).strip().casefold()
+    """Case-insensitive, whitespace-collapsed, thousands separators between digits removed ("81,000" == "81000")."""
+    s = re.sub(r"(?<=\d)[,\u202f\u00a0 ](?=\d{3}(?!\d))", "", str(s))
+    return re.sub(r"\s+", " ", s).strip().casefold()
 
 
 def _regex_result(text: str | None, must: list[str], must_not: list[str], where: str) -> tuple[str, str]:

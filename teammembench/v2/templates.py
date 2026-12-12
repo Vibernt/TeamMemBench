@@ -339,13 +339,19 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
         timeline.append(_materialise(ev, values, base, by_key, variant, role="history"))
     for d in src.get("distractors", []):
         d = dict(d, type=d.get("type", "memory"))
+        drawn: dict[str, set[Any]] = {}
         for k in range(int(d.get("repeat", 1))):
             if k:
                 d = dict(d, t=_shift(d["t"], days=-2, minutes=17))
             local = dict(values)
             for slot in d.get("vary", []):
                 spec = src["slots"][slot]
-                local[slot] = _draw_one(spec, rng, {values[slot]})
+                seen = drawn.setdefault(slot, set())
+                try:  # distinct across the copies of this distractor while the pool allows
+                    local[slot] = _draw_one(spec, rng, {values[slot], *seen})
+                except TemplateError:
+                    local[slot] = _draw_one(spec, rng, {values[slot]})
+                seen.add(local[slot])
             item = _materialise(d, local, base, by_key, variant, role="distractor")
             item["id"] = f"dx{len([x for x in timeline if x['role'] == 'distractor']) + 1:03d}"
             if item.get("envelope"):
@@ -354,7 +360,7 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
                 item["stored_text"] = render_record_text(env, item["body"], variant)
             timeline.append(item)
     timeline.sort(key=lambda x: (x["at"], 0 if x["role"] == "history" else 1, x.get("id") or ""))
-    all_ids = [p["id"] for p in people]
+    all_ids = [p["id"] for p in people if p["role"] != "external"]  # "all" means the team, not outside parties
     for item in timeline:
         item["in_stores"] = _stores_for(item, setup, all_ids)
 

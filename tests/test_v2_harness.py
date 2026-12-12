@@ -147,3 +147,17 @@ def test_static_calibration_has_no_problems(tmp_path, tid, setup):
     r = static_task(task(tid, setup=setup), tmp_path)
     assert r["problems"] == [], json.dumps(r)
     assert r["floor_outcome"] == "fail"
+
+
+def test_norm_ignores_thousands_separators():
+    from teammembench.v2.grader import _norm
+
+    assert _norm("81,000") == _norm("81000") == _norm("81 000")
+    assert _norm("1,2345") != _norm("12345")
+
+
+def test_all_means_internal_people_only():
+    from teammembench.v2.templates import _stores_for
+
+    item = {"type": "memory", "by": "ann", "shared_with": ["all"]}
+    assert _stores_for(item, "S1", ["ann", "bob"]) == ["ann", "bob"]
