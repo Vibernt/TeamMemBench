@@ -1,0 +1,78 @@
+# Continuing v2 on a local machine
+
+This branch (`claude/laughing-carson-cicmd0`) holds everything prepared in a cloud session: the Phase 0 repo edits,
+the Phase 1 design (spec, templates, preregistration draft), and the Phase 2 harness built ahead of its gate. Nothing has
+been run against a live model or a live memory service, and nothing has been merged to `main`.
+
+## 1. Set up
+
+```bash
+git fetch origin claude/laughing-carson-cicmd0 && git checkout claude/laughing-carson-cicmd0
+python3 -m venv .venv && . .venv/bin/activate          # Python ≥ 3.12
+pip install -e '.[dev]' networkx chromadb               # chromadb only for the reference adapter
+python -m pytest -q                                     # all tests pass on this branch
+```
+
+Chroma's default embedding model (about 80 MB) downloads on first use; the Chroma tests skip if `chromadb` is absent.
+
+## 2. Commands
+
+| Command | What it does |
+| --- | --- |
+| `python -m teammembench.v2 lint` | Design-rule linter over `v2/templates/`, plus the coverage table |
+| `python -m teammembench.v2 calibrate` | Static calibration: floor fails, oracle passes, repos and docs build, for every setup and variant |
+| `python -m teammembench.v2 tasks --template coding.X2.01 --dump out/` | Instantiate tasks to look at |
+| `python -m teammembench.v2 run --template coding.X8.01 --setup S2 --arm memory --system chroma --provider anthropic:<model-id> --out runs/` | One agent run; writes a run bundle |
+
+Arms: `memory`, `oracle`, `shared_artifacts_only`, `no_memory`; `--lock-control` for the coordination control.
+`--system test-store` is the harness test double, not a benchmarked system.
+
+## 3. What needs keys or hosts the cloud session lacked
+
+| Need | Used for | Set |
+| --- | --- | --- |
+| Agent model APIs (three vendors, D1) | `run` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `OPENAI_COMPAT_BASE_URL` for open-weight |
+| Extractor model (D2) | LLM-based memory systems | per adapter, one model for all |
+| Judge model (D3) | prose checks (`needs_judge` results) | not wired yet |
+| osf.io (or chosen registry, D7) | Phase 1 gate | manual upload |
+| zenodo.org, vibernt.ai | Phase 0 gate | manual, texts in `phase0/EXTERNAL_TEXTS.md` |
+| Docker images | server-mode systems (S2) | Docker Hub rate-limits; use `public.ecr.aws` / `ghcr.io` mirrors |
+
+**The providers in `teammembench/v2/providers.py` are unverified against live APIs.** Before anything else, run one
+oracle-arm task per provider and read the bundle: tool-call round trips, stop reasons, retry on 429.
+
+## 4. Where each phase stands
+
+| Phase | Done here | Left |
+| --- | --- | --- |
+| 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
+| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell), prereg draft | Decide D1–D9 in `PREREGISTRATION_DRAFT.md`; author templates to ≥ 4 per cell (120 short); upload prereg → gate |
+| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma adapter | Adapters for the other confirmed systems; judge wiring; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
+| 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
+| 4 | — | Freeze, frozen run, `teammembench verify`, release |
+
+## 5. Known gaps and things to check
+
+1. **Background haystack does not exist.** Three templates set `background: true` (coding.X1, knowledge.X1, qa_release.X1);
+   the flag is carried into tasks but nothing adds background records yet. Either build it or drop the flag.
+2. **Setup-matrix entries marked `to_confirm`** (setup support or native delete) are excluded from `runnable_setups` until checked against each package's docs.
+3. **v1 sandbox strips `AGENTS.md` / `CLAUDE.md`.** v2's materialiser keeps them in the task repo on purpose (they are the
+   S1 knowledge-sharing channel). Don't route v2 runs through `teammembench/runner/sandbox.py`.
+4. **Hidden set (~20%) must never be committed.** The repo is public. Keep hidden templates in a private repo or
+   encrypted store, and record only their sha256 in the prereg.
+5. **Chroma adapter is a reference, not reviewed.** Its departures (one document per conversation message; S2 in-process
+   unless `CHROMA_HOST`) need maintainer review in Phase 3. Pin the version at freeze.
+6. **Conversation chunking** for every adapter is a departure to log; the spec asks for the system's native ingestion where one exists.
+7. **Judge checks** return `needs_judge`; a judge pass over bundles is still to write (D3 picks the model).
+
+## 6. Template author notes to review
+
+The template drafts were written by separate sub-sessions; their judgement calls, for a human pass:
+
+- **X8 in S1/S3:** planning.X8 and knowledge.X8 run only in S2 (records sit in teammates' own stores elsewhere);
+  qa_release.X8 runs in all setups because its PII sits only in the agent's own store. Check this is the intended rule.
+- **X3 precedence:** qa_release.X3 makes a manager's stricter approved rule beat a director's "at least N" org floor; planning.X3 makes a CFO policy beat a newer analyst note. No precedence rule (approval, role, scope, recency) is written down yet: add one to `templates/README.md` and check every X3 against it.
+- **X4 ease:** qa_release.X4's instruction lets the agent discover the drift by running the gate; arguably easier than intended.
+- **X5 answers:** decision spellings are listed in `answer_in`; matching now drops case, whitespace and thousands separators, not hyphens.
+- **Mirrors** read oddly in places (knowledge track); read a few with `tasks --dump` before calibration.
+- **Agent role** is `agent` in some X7/X8 templates and `ic` elsewhere; harmless for grading, but pick one convention.
