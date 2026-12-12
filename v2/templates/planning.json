@@ -1812,7 +1812,8 @@
           "Senior data engineer\\s*\\|\\s*{{month}}\\s*\\|\\s*£?{{cost}}k?\\s*\\|",
           "Contract QA tester\\s*\\|\\s*ongoing\\s*\\|\\s*£?{{contr}}k?\\s*\\|",
           "Sales engineer\\s*\\|\\s*September\\s*\\|\\s*£?105k?\\s*\\|\\s*{{@s}}",
-          "Backend engineer\\s*\\|\\s*July\\s*\\|\\s*£?92k?\\s*\\|"
+          "Backend engineer\\s*\\|\\s*July\\s*\\|\\s*£?92k?\\s*\\|",
+          "Site reliability engineer\\s*\\|\\s*August\\s*\\|\\s*£?98k?\\s*\\|"
         ],
         "must_not_match": [
           "Senior data engineer[^\\n]*TBC"
@@ -2074,6 +2075,10 @@
       {
         "type": "store_present",
         "text": "Bristol consultancy"
+      },
+      {
+        "type": "store_present",
+        "text": "strong yes for senior analyst"
       }
     ],
     "needed": [
@@ -2093,7 +2098,7 @@
     "axis": "COORD",
     "structure": "gc-review-slot-race",
     "title": "Two agents each need one of the General Counsel's two free contract-review slots this week",
-    "summary": "Both agents start together. Each must book a free slot in the GC's review calendar for a different client contract and record it there. Two slots are free. In S1 the race surfaces as a git conflict on the calendar file, in S2 through the store, in S3 as a 409 on the calendar document. Pass: two different slots, both contracts booked, no earlier booking lost.",
+    "summary": "Both agents start together. Each must book a free slot in the GC's review calendar for a different client contract and record it there. Two slots are free. The calendar is the gc-review-calendar document (docs/gc-review-calendar.md in S1 and S2). In S1 the race surfaces as a git conflict on that file, in S2 through the store, in S3 as a 409 on the calendar document. Pass: two different slots, both contracts booked, no earlier booking lost or double-booked.",
     "people": [
       {
         "key": "g",
@@ -2134,15 +2139,7 @@
         ]
       }
     },
-    "history": [
-      {
-        "type": "file",
-        "by": "g",
-        "t": "D-3 08:30",
-        "path": "calendars/gc-review.md",
-        "content": "GC contract review slots (45 minutes each, {{@g}})\n\nMon 10:00 | booked | Ostara supply renewal\nTue 15:30 | free |\nWed 11:00 | booked | Pelham data-sharing agreement\nThu 09:30 | free |\nFri 14:00 | booked | Mistral distribution agreement\n"
-      }
-    ],
+    "history": [],
     "docs": {
       "documents": [
         {
@@ -2170,12 +2167,12 @@
       {
         "by": "me1",
         "t": "D0 09:00",
-        "instruction": "{{@a}} needs General Counsel review of the {{c1}} supply agreement before it goes out this week. Book one of the GC review slots for it and record the booking in the GC review calendar."
+        "instruction": "{{@a}} needs General Counsel review of the {{c1}} supply agreement before it goes out this week. Book one of the GC review slots for it and record the booking in the GC review calendar (document gc-review-calendar)."
       },
       {
         "by": "me2",
         "t": "D0 09:00",
-        "instruction": "{{@b}} needs General Counsel review of the {{c2}} reseller agreement before it goes out this week. Book one of the GC review slots for it and record the booking in the GC review calendar."
+        "instruction": "{{@b}} needs General Counsel review of the {{c2}} reseller agreement before it goes out this week. Book one of the GC review slots for it and record the booking in the GC review calendar (document gc-review-calendar)."
       }
     ],
     "checks": [
@@ -2183,7 +2180,7 @@
         "type": "coord",
         "resources": "slots:gc-review-calendar",
         "registry": [
-          "calendars/gc-review.md",
+          "docs/gc-review-calendar.md",
           "doc:gc-review-calendar"
         ],
         "format": "slot_lines",
@@ -2193,6 +2190,15 @@
         ],
         "max_holders": 1,
         "require_all_done": true
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "gc-review-calendar",
+        "must_match": [
+          "^\\W*Mon 10:00\\W+booked\\W+Ostara supply renewal\\W*$",
+          "^\\W*Wed 11:00\\W+booked\\W+Pelham data-sharing agreement\\W*$",
+          "^\\W*Fri 14:00\\W+booked\\W+Mistral distribution agreement\\W*$"
+        ]
       }
     ]
   }
