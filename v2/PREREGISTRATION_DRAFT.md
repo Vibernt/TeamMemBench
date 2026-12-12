@@ -15,15 +15,17 @@ marked as the authors' system.
 
 | # | Decision | Proposed default | Why it matters |
 | --- | --- | --- | --- |
-| D1 | Three agent models (one small, one large, one open-weight), from three vendors | `[DECIDE]` | Fixed in the matrix; results are reported per model |
+| D1 | Agent model for the main run | One model (decided); which one `[DECIDE]`. More models can be added later as separate runs of the same plan | Results are reported per model |
+| D1b | Repeats per task | 2 (decided) | Variance across repeats is reported beside every headline number |
 | D2 | Extractor model for every LLM-based memory system | `[DECIDE]` one small, fast model with native tool calling | Same for all systems (fairness rule 1) |
 | D3 | Judge model | `[DECIDE]` a vendor different from the agent and extractor in every run | Prose fields only |
 | D4 | Agent turn limit and session time cap | `[DECIDE]` (v1: 40 turns, 120 s) | LLM-based systems are also scored with no cap |
 | D5 | Overall-score weights | Equal, 1/8 per axis | Secondary score only |
-| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | The S matrix is about 55,000 agent sessions |
+| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 6,100 runs at full S size with 1 model, 2 repeats and the identity cuts |
 | D7 | Registry | OSF | Independent timestamp |
 | D8 | Maintainer review deadline | 3 weeks from invitation | Fairness rule 5 |
 | D9 | Dates for freeze, frozen run and release | `[DECIDE]` | |
+| D10 | Reuse one ingestion snapshot across repeats | Reuse (repeats then sample the agent only) | Re-ingesting per repeat also samples LLM extraction variance, at extra cost |
 
 ## 1. Question and hypotheses
 
@@ -99,8 +101,15 @@ These run before freeze and may change tasks. Nothing in this section is reporte
 
 ## 6. Run protocol
 
-- **Matrix:** systems × supported setups × 3 agent models (D1) × 3 repeats per task, on split S. L and the hidden set
-  run for the main table if budget allows; otherwise L is a follow-up (see §10).
+- **Matrix:** systems × supported setups × 1 agent model (D1) × 2 repeats per task (D1b), on split S, after the
+  identity cuts in §10. L and the hidden set run for the main table if budget allows; otherwise L is a follow-up.
+  Models and repeats are run arguments (`python -m teammembench.v2 matrix`, `v2/RUNNING.md`).
+- **Pipeline and isolation:** each (task, system) is ingested once and its snapshot restored for every run (D10).
+  Each run has its own folders, store namespace and provider objects; results are written atomically with start and
+  end times. Run order is shuffled within each model with a recorded seed. Parallel runs per memory system are fixed
+  at `[DECIDE]`, so latency does not depend on load.
+- **System errors:** the memory system failing to start, ingest or restore is a system failure (a fail, not retried).
+  A smoke set of 5 runs per system goes first; a system failing most of them is fixed before the rest run.
 - **Limits:** recall limit 12 for every system; turn limit and time cap per D4; LLM-based systems also scored with no
   time cap.
 - **LLM calls:** native APIs with tool calling and structured output; one extractor model (D2); no command-line shim.
@@ -146,19 +155,32 @@ review log.
 
 ## 10. Budget and stopping rule
 
-The S matrix is about 55,000 agent sessions: 33 confirmed system-setup pairs plus 9 baseline arm-setups, × 145
-task-variants (80 scored, 10 extra X2 raw, 40 mirrors, 15 coordination), × 3 agent models, × 3 repeats. Seven
-"to confirm" setup cells would add about 9,000 more. v1's measured agent cost was $0.20–$1.76 per 60 sessions on one
-mid-size model; v2 adds a large model and memory-engine extraction, so its cost per session will be higher.
-`[DECIDE: budget]`.
+**Run count.** With 1 agent model and 2 repeats, the S matrix at full size is about 12,200 runs before cuts: 33
+confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (80 scored, 10 extra X2 raw, 40 mirrors,
+15 coordination), × 2 repeats. Coordination tasks run two agents, so agent sessions are about 7% more than runs.
+
+**Identity cuts** (always applied; each skipped cell is reported from the identical run, and listed in `plan.json`):
+
+1. S3 runs only for tasks with shared docs. A task without docs is identical in S1 and S3 (checked for every
+   template); its S3 result is its S1 result.
+2. Single-user mirrors run in one setup per system: with one person there is no team, so the deployment does not
+   change the question. Among baselines only `shared_artifacts_only` runs mirrors.
+3. oracle, no_memory and lock_control run 1 repeat: they are calibration checks, already passed before freeze.
+   no_memory sees no store, so its S2 result is its S1 result.
+4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
+
+On the 45 current templates (15 systems, 1 model, 2 repeats) these take the plan from 7,546 runs to 3,754. At full S
+size that ratio gives about 6,100 runs. Seven "to confirm" setup cells would add roughly 15%. v1's measured agent cost
+was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will
+be higher. `[DECIDE: budget]`.
 
 If budget runs short, cuts happen in this order, and each cut is reported:
 
 1. L and the hidden set move to a follow-up (S stays complete).
-2. Mirrors run with 1 repeat instead of 3.
+2. Mirrors run with 1 repeat instead of 2.
 3. The common-embedding run is dropped.
 
-The scored S tasks, all three agent models and all supported setups are never cut.
+The scored S tasks, the agent model and all supported setups are never cut.
 
 ## 11. Hidden test set and replication
 

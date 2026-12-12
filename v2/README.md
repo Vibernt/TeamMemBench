@@ -21,6 +21,7 @@ The work runs in five phases. Each phase ends at a gate that must pass before th
 | Path | What it is |
 | --- | --- |
 | [`LOCAL_HANDOFF.md`](LOCAL_HANDOFF.md) | Setup, commands, keys needed, phase status and open items for continuing locally |
+| [`RUNNING.md`](RUNNING.md) | Running the matrix: pipeline stages, isolation, failures, run-count cuts |
 | [`phase0/EXTERNAL_TEXTS.md`](phase0/EXTERNAL_TEXTS.md) | Notes to paste into Zenodo, vibernt.ai and investor updates |
 | [`ADAPTER_SPEC.md`](ADAPTER_SPEC.md) | v2 tool contract, metadata every system receives, and deployment-setup mapping |
 | [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) | Draft preregistration for an independent registry, with open decisions marked |

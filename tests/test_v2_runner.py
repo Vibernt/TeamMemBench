@@ -195,3 +195,21 @@ def test_make_provider_and_missing_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(ProviderError):
         OpenAIProvider("m", transport=FakeTransport([])).complete("s", CONV[:1], TOOLS)
+
+
+def test_crash_in_one_coordination_agent_is_raised_not_graded(tmp_path):
+    from teammembench.v2.providers import ScriptedProvider
+    from teammembench.v2.runner import run_task
+    from teammembench.v2.templates import instantiate, load_templates
+
+    t = next(x for x in load_templates(Path(__file__).resolve().parents[1] / "v2" / "templates")
+             if x["template_id"] == "coding.COORD.01")
+    task = instantiate(t, seed=1, setup="S2", variant="structured")
+
+    class Boom(ScriptedProvider):
+        def complete(self, system, messages, tools):
+            raise RuntimeError("boom")
+
+    provs = {a["person"]: (Boom([]) if i == 0 else ScriptedProvider([])) for i, a in enumerate(task["agents"])}
+    with pytest.raises(RuntimeError, match="boom"):
+        run_task(task, arm="shared_artifacts_only", workdir=tmp_path / "w", providers=provs)

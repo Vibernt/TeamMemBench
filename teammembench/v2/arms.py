@@ -10,6 +10,9 @@
 
 from __future__ import annotations
 
+import copy
+import json
+from pathlib import Path
 import re
 import threading
 import time
@@ -105,6 +108,16 @@ class InMemoryTestStore(MemoryBackendV2):
     def export(self, store: str) -> list[str] | None:
         return [r["text"] for r in self._stores.get(store, {}).values()]
 
+    supports_snapshot = True
+
+    def snapshot(self, dest: Path) -> None:
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "stores.json").write_text(json.dumps(self._stores, sort_keys=True), encoding="utf-8")
+
+    def restore(self, src: Path, task: dict[str, Any], stores: list[str]) -> None:
+        self.provision(task, stores)
+        self._stores.update(copy.deepcopy(json.loads((src / "stores.json").read_text(encoding="utf-8"))))
+
     def teardown(self) -> None:
         self._stores.clear()
 
@@ -133,10 +146,15 @@ def store_key(task: dict[str, Any], person: str) -> str:
     return "shared" if task["setup"] == "S2" else person
 
 
+def task_stores(task: dict[str, Any]) -> list[str]:
+    """Every store a task uses: where its records go, plus each person's own."""
+    return sorted({s for x in task["timeline"] for s in x.get("in_stores", [])}
+                  | {store_key(task, p["id"]) for p in task["people"]})
+
+
 def place_task(backend: MemoryBackendV2, task: dict[str, Any]) -> list[str]:
     """Ingest a task's memory and conversation events in time order, where `in_stores` says. Returns store keys."""
-    stores = sorted({s for x in task["timeline"] for s in x.get("in_stores", [])}
-                    | {store_key(task, p["id"]) for p in task["people"]})
+    stores = task_stores(task)
     backend.provision(task, stores)
     for item in task["timeline"]:
         if item["type"] == "memory":

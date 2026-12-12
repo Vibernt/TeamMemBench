@@ -212,7 +212,26 @@ def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, p
 
 def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: dict[str, Provider] | Provider,
              backend_factory: Callable[[], MemoryBackendV2] | None = None, lock_control: bool = False,
-             max_turns: int = 40, time_cap_s: float | None = None) -> dict[str, Any]:
+             max_turns: int = 40, time_cap_s: float | None = None,
+             placer: Callable[[MemoryBackendV2, dict[str, Any]], Any] | None = None) -> dict[str, Any]:
+    """Run one task end to end and return its run bundle.
+
+    `placer` replaces `place_task` for the memory arm, e.g. to restore an ingestion snapshot (`teammembench.v2.matrix`).
+    The backend is torn down whatever happens."""
+    held: list[MemoryBackendV2] = []
+    try:
+        return _run_task(task, arm=arm, workdir=workdir, providers=providers, backend_factory=backend_factory,
+                         lock_control=lock_control, max_turns=max_turns, time_cap_s=time_cap_s, placer=placer,
+                         hold=held)
+    finally:
+        for b in held:
+            b.teardown()
+
+
+def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: dict[str, Provider] | Provider,
+              backend_factory: Callable[[], MemoryBackendV2] | None, lock_control: bool, max_turns: int,
+              time_cap_s: float | None, placer: Callable[[MemoryBackendV2, dict[str, Any]], Any] | None,
+              hold: list[MemoryBackendV2]) -> dict[str, Any]:
     if arm not in ("memory", "oracle", "shared_artifacts_only", "no_memory"):
         raise ValueError(f"unknown arm {arm!r}")
     if arm == "memory" and backend_factory is None:
@@ -229,9 +248,11 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
         backend = backend_factory()
     elif arm == "oracle":
         backend = OracleBackend(task["needed"])
+    if backend is not None:
+        hold.append(backend)
     t_index = time.monotonic()
     if backend is not None:
-        place_task(backend, task)
+        (placer if placer is not None and arm == "memory" else place_task)(backend, task)
     index_s = round(time.monotonic() - t_index, 3)
 
     docs = mat.docs if arm != "no_memory" else None
@@ -249,10 +270,15 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
         boxes[pid] = ToolBox(task, pid, arm=arm, repo=ws, backend=backend, docs=docs, docs_lock=docs_lock,
                              leases=leases, home=home)
 
+    crashes: list[BaseException] = []
+
     def go(agent: dict[str, Any]) -> None:
         prov = providers[agent["person"]] if isinstance(providers, dict) else providers
-        sessions[agent["person"]] = run_session(task, agent, boxes[agent["person"]], prov,
-                                                max_turns=max_turns, time_cap_s=time_cap_s)
+        try:
+            sessions[agent["person"]] = run_session(task, agent, boxes[agent["person"]], prov,
+                                                    max_turns=max_turns, time_cap_s=time_cap_s)
+        except BaseException as exc:  # noqa: BLE001 - re-raised below; a lost thread must not grade as a fail
+            crashes.append(exc)
 
     if len(task["agents"]) == 1:
         go(task["agents"][0])
@@ -262,6 +288,8 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
             th.start()
         for th in threads:
             th.join()
+    if crashes:
+        raise crashes[0]
 
     if len(task["agents"]) == 1:
         graded_repo = boxes[task["agents"][0]["person"]].repo
@@ -304,6 +332,4 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
         # per arm (preregistration §6); a sensitivity analysis counts them as fails.
         "harness_failure": any(s.stop == "provider_error" for s in sessions.values()),
     }
-    if backend is not None:
-        backend.teardown()
     return bundle

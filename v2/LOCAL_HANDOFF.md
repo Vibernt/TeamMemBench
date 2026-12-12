@@ -22,6 +22,7 @@ Chroma's default embedding model (about 80 MB) downloads on first use; the Chrom
 | `python -m teammembench.v2 lint` | Design-rule linter over `v2/templates/`, plus the coverage table |
 | `python -m teammembench.v2 calibrate` | Static calibration: floor fails, oracle passes, repos and docs build, for every setup and variant |
 | `python -m teammembench.v2 tasks --template coding.X2.01 --dump out/` | Instantiate tasks to look at |
+| `python -m teammembench.v2 matrix --systems all --models anthropic:<model-id> --repeats 2 --plan-only` | Run count for the whole matrix; drop `--plan-only` and add `--out` to run it as a pipeline (see `RUNNING.md`) |
 | `python -m teammembench.v2 run --template coding.X8.01 --setup S2 --arm memory --system chroma --provider anthropic:<model-id> --out runs/` | One agent run; writes a run bundle |
 
 Arms: `memory`, `oracle`, `shared_artifacts_only`, `no_memory`; `--lock-control` for the coordination control.
@@ -31,7 +32,7 @@ Arms: `memory`, `oracle`, `shared_artifacts_only`, `no_memory`; `--lock-control`
 
 | Need | Used for | Set |
 | --- | --- | --- |
-| Agent model APIs (three vendors, D1) | `run` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `OPENAI_COMPAT_BASE_URL` for open-weight |
+| Agent model API (one model for the main run, D1; more can be added per run) | `run`, `matrix` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `OPENAI_COMPAT_BASE_URL` for open-weight |
 | Extractor model (D2) | LLM-based memory systems | per adapter, one model for all |
 | Judge model (D3) | prose checks (`needs_judge` results) | not wired yet |
 | osf.io (or chosen registry, D7) | Phase 1 gate | manual upload |
@@ -46,8 +47,8 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
 | Phase | Done here | Left |
 | --- | --- | --- |
 | 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
-| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell, all five tracks), prereg draft | Decide D1–D9 in `PREREGISTRATION_DRAFT.md`; author templates to ≥ 4 per cell (120 short); upload prereg → gate |
-| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma adapter | Adapters for the other confirmed systems; judge wiring; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
+| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell, all five tracks), prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D10); author templates to ≥ 4 per cell (120 short); upload prereg → gate |
+| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma adapter (namespaced, snapshot-capable), matrix pipeline with snapshots, resume and smoke gate | Adapters for the other confirmed systems (implement `snapshot`/`restore` and a namespace where possible); judge and aggregate stages; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
 | 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
 | 4 | — | Freeze, frozen run, `teammembench verify`, release |
 

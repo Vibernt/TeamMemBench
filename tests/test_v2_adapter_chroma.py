@@ -64,3 +64,67 @@ def test_forgetting_end_to_end_through_runner(tmp_path):
                       backend_factory=lambda: ChromaBackend(tmp_path / "c"))
     assert bundle["verdict"]["outcome"] == "pass", bundle["verdict"]
     assert bundle["system"]["system"] == "chroma" and bundle["system"]["departures"]
+
+
+def _place_s2(template_id, seed, backend):
+    task = instantiate(T[template_id], seed=seed, setup="S2", variant="structured")
+    place_task(backend, task)
+    return task
+
+
+def test_runs_sharing_one_server_never_see_each_other(tmp_path):
+    shared = chromadb.PersistentClient(path=str(tmp_path / "server"))  # stands in for one Chroma server
+    a = ChromaBackend(tmp_path / "a", namespace="run-a", shared_client=shared)
+    b = ChromaBackend(tmp_path / "b", namespace="run-b", shared_client=shared)
+    ta = _place_s2("coding.X2.01", 1, a)
+    tb = _place_s2("coding.X8.01", 1, b)
+    me_a, me_b = ta["agents"][0]["person"], tb["agents"][0]["person"]
+    ids_a = {h.id for h in a.recall("shared", "my mobile on-call school pickup", as_person=me_a, limit=12)}
+    assert not ids_a & {x["id"] for x in tb["timeline"]} - {x["id"] for x in ta["timeline"]}
+    texts_b = b.export("shared")
+    assert not set(a.export("shared")) & set(texts_b)
+    with pytest.raises(KeyError):
+        a.delete("shared", "p_phone", as_person=me_a)
+    a.teardown()  # removes only run-a's collections from the shared server
+    assert b.export("shared") == texts_b
+    assert all(n.startswith("rrun-b-") for n in (c.name for c in shared.list_collections()))
+    b.teardown()
+
+
+def test_concurrent_runs_on_one_server(tmp_path):
+    import threading
+
+    shared = chromadb.PersistentClient(path=str(tmp_path / "server"))
+    out, errs = {}, []
+
+    def work(k):
+        try:
+            be = ChromaBackend(tmp_path / k, namespace=k, shared_client=shared)
+            task = _place_s2("coding.X2.01", 1, be)
+            be.remember("shared", f"marker {k}", as_person=task["agents"][0]["person"], scope="team")
+            out[k] = be.export("shared")
+        except Exception as e:  # noqa: BLE001
+            errs.append(e)
+
+    ths = [threading.Thread(target=work, args=(f"w{i}",)) for i in range(4)]
+    [t.start() for t in ths]
+    [t.join() for t in ths]
+    assert not errs, errs
+    for k, texts in out.items():
+        assert sum(t.startswith("marker ") for t in texts) == 1 and f"marker {k}" in texts
+
+
+def test_snapshot_restore_round_trip(tmp_path):
+    a = ChromaBackend(tmp_path / "a")
+    task = _place_s2("coding.X2.01", 1, a)
+    me = task["agents"][0]["person"]
+    before = [h.id for h in a.recall("shared", "py_ledger webhook replay window", as_person=me, limit=12)]
+    a.snapshot(tmp_path / "snap")
+    a.teardown()
+    from teammembench.v2.arms import task_stores
+
+    b = ChromaBackend(tmp_path / "b")
+    b.restore(tmp_path / "snap", task, task_stores(task))
+    after = [h.id for h in b.recall("shared", "py_ledger webhook replay window", as_person=me, limit=12)]
+    assert after == before
+    b.teardown()

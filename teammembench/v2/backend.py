@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 
@@ -87,6 +88,20 @@ class MemoryBackendV2(ABC):
     def export(self, store: str) -> list[str] | None:
         """Every text the store holds, or None if the system cannot export (X8 then uses probes)."""
         return None
+
+    # ---- pipeline side (optional): ingest once, reuse for every model and repeat
+    supports_snapshot: bool = False
+
+    def snapshot(self, dest: Path) -> None:
+        """Save every store's contents after ingestion, so later runs restore instead of re-ingesting.
+
+        A snapshot must hold what the system stored (texts, metadata, vectors), not the harness's inputs, so restoring
+        it skips the system's own ingestion work (embedding, LLM extraction)."""
+        raise UnsupportedOperation("snapshot")
+
+    def restore(self, src: Path, task: dict[str, Any], stores: list[str]) -> None:
+        """Provision and load a snapshot written by `snapshot` into this (fresh, empty) backend."""
+        raise UnsupportedOperation("restore")
 
     def describe(self) -> dict[str, Any]:
         return {"system": self.SYSTEM, "package": self.PACKAGE, "version": self.VERSION,

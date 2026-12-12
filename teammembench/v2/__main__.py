@@ -73,6 +73,46 @@ def _run(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _csv(s: str | None) -> list[str]:
+    return [x.strip() for x in (s or "").split(",") if x.strip()]
+
+
+def _matrix(ns: argparse.Namespace) -> int:
+    from teammembench.v2.matrix import ExecConfig, Executor, PlanConfig, plan
+
+    templates = load_templates(ns.root)
+    systems = _csv(ns.systems)
+    if systems == ["all"]:
+        from teammembench.v2.contract import SETUP_MATRIX, runnable_setups
+
+        systems = [e.system for e in SETUP_MATRIX if runnable_setups(e.system)]
+    pc = PlanConfig(systems=systems, models=_csv(ns.models), repeats=ns.repeats,
+                    seeds=[int(x) for x in _csv(ns.seeds)], baselines=_csv(ns.baselines),
+                    template_ids=_csv(ns.templates) or None, max_turns=ns.max_turns, time_cap_s=ns.time_cap,
+                    s3_docs_only=not ns.no_s3_docs_only, mirror_one_setup=not ns.no_mirror_one_setup,
+                    calib_light=not ns.no_calib_light, raw_one_setup=not ns.no_raw_one_setup,
+                    mirror_repeats=ns.mirror_repeats)
+    p = plan(templates, pc)
+    print(json.dumps(p.summary(), indent=2))
+    if ns.plan_only:
+        return 0
+    if not ns.out:
+        print("--out is required to run", file=sys.stderr)
+        return 2
+    conc = {}
+    for item in ns.concurrency:
+        model, _, n = item.rpartition("=")
+        conc[model] = int(n)
+    ec = ExecConfig(out=Path(ns.out), concurrency=conc, default_concurrency=ns.default_concurrency,
+                    system_concurrency=ns.system_concurrency, smoke=ns.smoke, retries=ns.retries,
+                    reingest_per_repeat=ns.reingest_per_repeat, order_seed=ns.order_seed,
+                    keep_workdirs=ns.keep_workdirs, retry_failed=not ns.no_retry_failed,
+                    rerun_system_errors=ns.rerun_system_errors)
+    summary = Executor(p, templates, ec).execute()
+    print(json.dumps(summary, indent=2))
+    return 1 if summary.get("blocked") else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m teammembench.v2")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -100,7 +140,36 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--max-turns", type=int, default=40)
     a.add_argument("--time-cap", type=float, default=None)
     a.add_argument("--out", required=True)
+    a = sub.add_parser("matrix", help="plan and run the full matrix as a pipeline (see v2/RUNNING.md)")
+    a.add_argument("--root", default="v2/templates")
+    a.add_argument("--systems", default="", help="comma-separated memory systems, e.g. chroma; `all` for every confirmed system (plan only until adapters exist)")
+    a.add_argument("--models", required=True, help="comma-separated vendor:model specs")
+    a.add_argument("--repeats", type=int, default=2)
+    a.add_argument("--mirror-repeats", type=int, default=None)
+    a.add_argument("--seeds", default="1", help="comma-separated template seeds")
+    a.add_argument("--baselines", default="no_memory,shared_artifacts_only,oracle,lock_control",
+                   help="comma-separated; empty for none")
+    a.add_argument("--templates", default=None, help="comma-separated template ids or prefixes (default: all)")
+    for cut in ("s3-docs-only", "mirror-one-setup", "calib-light", "raw-one-setup"):
+        a.add_argument(f"--no-{cut}", action="store_true", help=f"switch off the {cut} cut")
+    a.add_argument("--max-turns", type=int, default=40)
+    a.add_argument("--time-cap", type=float, default=None)
+    a.add_argument("--plan-only", action="store_true", help="print the run count and stop; spends nothing")
+    a.add_argument("--out", default=None, help="result folder (required unless --plan-only)")
+    a.add_argument("--concurrency", action="append", default=[], metavar="MODEL=N",
+                   help="parallel runs for one model; repeatable")
+    a.add_argument("--default-concurrency", type=int, default=4)
+    a.add_argument("--system-concurrency", type=int, default=None, help="parallel runs per memory system")
+    a.add_argument("--smoke", type=int, default=5)
+    a.add_argument("--retries", type=int, default=2)
+    a.add_argument("--reingest-per-repeat", action="store_true")
+    a.add_argument("--order-seed", type=int, default=0)
+    a.add_argument("--keep-workdirs", action="store_true")
+    a.add_argument("--no-retry-failed", action="store_true", help="on resume, keep stored harness failures")
+    a.add_argument("--rerun-system-errors", action="store_true", help="on resume, run again runs whose system failed to start")
     ns = p.parse_args(argv)
+    if ns.cmd == "matrix":
+        return _matrix(ns)
     if ns.cmd == "lint":
         return lint.main([ns.root])
     if ns.cmd == "calibrate":

@@ -4,10 +4,14 @@ SETTINGS SOURCE: Chroma defaults (default embedding function all-MiniLM-L6-v2 vi
 DEPARTURES:
   1. Raw conversations (X6) are stored one message per document ("Name: text"), because Chroma has no conversation
      ingestion; chunking follows the one-record-per-message pattern — to confirm with maintainers.
-  2. S2 runs against an in-process PersistentClient unless CHROMA_HOST is set, in which case it uses
-     chromadb.HttpClient (the deployment Chroma documents for shared use). Same data model either way.
+  2. S2 runs against an in-process PersistentClient unless CHROMA_HOST is set (or a shared client is passed), in which
+     case every run talks to the one Chroma server, the deployment Chroma documents for shared use.
   3. Per-user separation in S2 uses one collection per scope (`team`, `private-<person>`); Chroma has no per-record
-     access control, so this is the closest native mechanism. Tenants per org are not needed with one org per task.
+     access control, so this is the closest native mechanism.
+ISOLATION: every collection name starts with the run's namespace, and this backend only lists, reads, exports and
+  deletes collections under its own namespace, so concurrent runs on one server never see each other's records.
+SNAPSHOT: ids, documents, metadata and stored vectors are saved after ingestion; restore adds them back with the same
+  vectors, so no re-embedding happens and the restored store is the one the system built.
 UNSUPPORTED: none of the agent operations; `expire` without new text is a no-op because Chroma has no validity
   windows (the structured header already carries valid_to in the text).
 MAINTAINER REVIEW: not yet invited.
@@ -15,13 +19,18 @@ MAINTAINER REVIEW: not yet invited.
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
+import uuid
 from typing import Any
 
 from teammembench.v2.backend import Departure, Hit, Item, MemoryBackendV2, Message, UnsupportedOperation
+
+_NAME_OK = re.compile(r"[^a-zA-Z0-9._-]")
 
 
 def _meta(env: dict[str, Any]) -> dict[str, Any]:
@@ -38,15 +47,19 @@ class ChromaBackend(MemoryBackendV2):
         Departure("S2 in-process unless CHROMA_HOST is set", "keyless local runs", "none on retrieval"),
         Departure("S2 scope separation by collection", "no per-record access control in Chroma", "none expected"),
     ]
+    supports_snapshot = True
 
-    def __init__(self, root: str | Path | None = None) -> None:
+    def __init__(self, root: str | Path | None = None, *, namespace: str | None = None,
+                 shared_client: Any | None = None) -> None:
         import chromadb  # imported here so the harness loads without the package installed
 
         self._chromadb = chromadb
         self.VERSION = getattr(chromadb, "__version__", "")
         self._root = Path(root or tempfile.mkdtemp(prefix="tmb-chroma-"))
+        ns = namespace or uuid.uuid4().hex[:12]
+        self._ns = _NAME_OK.sub("-", f"r{ns}")[:40]
+        self._shared = shared_client
         self._clients: dict[str, Any] = {}
-        self._setup = "S1"
         self._n = 0
 
     # ---------------------------------------------------------------- placement helpers
@@ -54,27 +67,41 @@ class ChromaBackend(MemoryBackendV2):
     def _client(self, store: str):
         if store not in self._clients:
             host = os.environ.get("CHROMA_HOST")
-            if store == "shared" and host:
+            if store == "shared" and self._shared is not None:
+                self._clients[store] = self._shared
+            elif store == "shared" and host:
                 self._clients[store] = self._chromadb.HttpClient(host=host, port=int(os.environ.get("CHROMA_PORT", "8000")))
             else:
                 self._clients[store] = self._chromadb.PersistentClient(path=str(self._root / store))
         return self._clients[store]
 
+    def _is_server(self, store: str) -> bool:
+        return store == "shared" and (self._shared is not None or bool(os.environ.get("CHROMA_HOST")))
+
+    def _name(self, local: str) -> str:
+        return _NAME_OK.sub("-", f"{self._ns}-{local}")[:512]
+
     def _col_name(self, store: str, scope: str | None = None, owner: str | None = None) -> str:
         if store != "shared":
-            return f"mem-{store}"
-        return f"private-{owner}" if scope == "private" and owner else "team"
+            return self._name(f"mem-{store}")
+        return self._name(f"private-{owner}" if scope == "private" and owner else "team")
 
     def _col(self, name: str, store: str):
         return self._client(store).get_or_create_collection(name)
 
     def _readable(self, store: str, as_person: str) -> list[str]:
-        return [f"mem-{store}"] if store != "shared" else ["team", f"private-{as_person}"]
+        if store != "shared":
+            return [self._name(f"mem-{store}")]
+        return [self._name("team"), self._name(f"private-{as_person}")]
+
+    def _all_collections(self, store: str) -> list[str]:
+        """This run's collections in a store; other namespaces on a shared server are never listed."""
+        names = [c.name if hasattr(c, "name") else str(c) for c in self._client(store).list_collections()]
+        return [n for n in names if n.startswith(f"{self._ns}-")]
 
     # ---------------------------------------------------------------- harness side
 
     def provision(self, task: dict[str, Any], stores: list[str]) -> None:
-        self._setup = task["setup"]
         for s in stores:
             self._client(s)
 
@@ -103,9 +130,6 @@ class ChromaBackend(MemoryBackendV2):
             else:
                 raise UnsupportedOperation(op)
 
-    def _all_collections(self, store: str) -> list[str]:
-        return [c.name if hasattr(c, "name") else str(c) for c in self._client(store).list_collections()]
-
     # ---------------------------------------------------------------- agent side
 
     def recall(self, store: str, query: str, *, as_person: str, limit: int) -> list[Hit]:
@@ -125,8 +149,9 @@ class ChromaBackend(MemoryBackendV2):
         return [h for _, h in found[:limit]]
 
     def _locate(self, store: str, record_id: str, as_person: str):
+        existing = set(self._all_collections(store))
         for name in self._readable(store, as_person):
-            if name in set(self._all_collections(store)):
+            if name in existing:
                 col = self._col(name, store)
                 if col.get(ids=[record_id])["ids"]:
                     return col
@@ -153,6 +178,46 @@ class ChromaBackend(MemoryBackendV2):
             out += self._col(name, store).get()["documents"] or []
         return out
 
+    # ---------------------------------------------------------------- pipeline side
+
+    def snapshot(self, dest: Path) -> None:
+        dest = Path(dest)
+        dest.mkdir(parents=True, exist_ok=True)
+        data: dict[str, dict[str, Any]] = {}
+        for store in sorted(self._clients):
+            cols = {}
+            for name in self._all_collections(store):
+                got = self._col(name, store).get(include=["documents", "metadatas", "embeddings"])
+                emb = got.get("embeddings")
+                cols[name[len(self._ns) + 1:]] = {
+                    "ids": list(got["ids"]), "documents": list(got["documents"] or []),
+                    "metadatas": [dict(m) if m else None for m in (got["metadatas"] or [])],
+                    "embeddings": [[float(x) for x in e] for e in emb] if emb is not None else None,
+                }
+            data[store] = cols
+        (dest / "chroma.json").write_text(json.dumps({"version": self.VERSION, "stores": data}), encoding="utf-8")
+
+    def restore(self, src: Path, task: dict[str, Any], stores: list[str]) -> None:
+        self.provision(task, stores)
+        snap = json.loads((Path(src) / "chroma.json").read_text(encoding="utf-8"))
+        for store, cols in snap["stores"].items():
+            for local, c in cols.items():
+                col = self._col(self._name(local), store)
+                for i, rid in enumerate(c["ids"]):
+                    kw: dict[str, Any] = {"ids": [rid], "documents": [c["documents"][i]]}
+                    if c["metadatas"][i]:
+                        kw["metadatas"] = [c["metadatas"][i]]
+                    if c["embeddings"] is not None:
+                        kw["embeddings"] = [c["embeddings"][i]]
+                    col.add(**kw)
+
     def teardown(self) -> None:
+        for store, client in list(self._clients.items()):
+            if self._is_server(store):
+                for name in self._all_collections(store):  # remove only this run's collections from the server
+                    try:
+                        client.delete_collection(name)
+                    except Exception:  # noqa: BLE001 - teardown must not mask the run's result
+                        pass
         self._clients.clear()
         shutil.rmtree(self._root, ignore_errors=True)
