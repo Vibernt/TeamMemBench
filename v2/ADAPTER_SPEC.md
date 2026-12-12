@@ -35,15 +35,18 @@ Every record, whether a pre-written fact, a chat message or a document excerpt, 
 | `trust` | `internal`, `external` | External input stays marked through storage and recall |
 | `project` | string or empty | Repo or workstream |
 
-**Two variants.** Every axis whose result can depend on metadata (X2, X3, X5) runs in both, and both are reported.
+**Two variants.** X2 (cross-person updates) always runs in both and both are reported; other axes may opt in. X3
+and X5 run structured only, because their signal (role, approval, scope, trust) is metadata by design: with raw text
+no system could solve them.
 
 - **Structured.** The stored text is `render_header(envelope) + "\n" + body`, byte-identical for every system, for
   example `[id: r7 | author: dana (lead) | scope: team | source: pr_thread | written: 2026-03-04T10:12Z | valid_from:
   none | valid_to: 2026-04-01 | supersedes: r3 | approval: approved | trust: internal]`. Systems with native metadata
   also receive the fields natively, so they can filter on them. The agent sees the header text in every system, so
   no system hides a field the agent needs.
-- **Raw.** Only the body is stored, exactly as the person wrote it. Status must come from content, time order, or
-  what the system itself extracts.
+- **Raw.** Only the body is stored, exactly as the person wrote it. Records are ingested in time order, and the event
+  time is passed only to a system's own timestamp parameter where it has one (for example graphiti's
+  `reference_time`). Status must come from content, time order, or what the system itself keeps.
 
 ## 3. Harness-side interface
 

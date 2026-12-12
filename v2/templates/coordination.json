@@ -1,0 +1,39 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "coding.COORD.01",
+    "track": "coding",
+    "axis": "COORD",
+    "structure": "port-allocation-race",
+    "title": "Two agents each add a service and need a free port from the same range at the same time",
+    "summary": "Both agents start together. Each must pick a free port from 7100–7199 and register its service in config/ports.toml. In S1 the race surfaces as a git conflict, in S2 through the store, in S3 as a 409 on the registry document. Pass: two distinct ports, both services registered, nothing lost.",
+    "people": [
+      {"key": "a", "role": "lead"},
+      {"key": "me1", "role": "agent", "agent": true},
+      {"key": "me2", "role": "agent", "agent": true}
+    ],
+    "slots": {
+      "svc1": {"choice": ["fee-calculator", "chargeback-sync", "kyc-poller"]},
+      "svc2": {"choice": ["statement-renderer", "payout-notifier", "tax-exporter"]}
+    },
+    "history": [
+      {"type": "file", "by": "a", "t": "D-30 10:00", "path": "config/ports.toml",
+       "content": "# Port registry. One line per service.\nledger-sync = 7100\nsettlement-feed = 7101\nrefund-relay = 7103\n"}
+    ],
+    "docs": {
+      "documents": [
+        {"doc_id": "port-registry", "title": "Port registry", "owner": "a", "acl": {"me1": "edit", "me2": "edit"},
+         "revisions": [{"t": "D-30 10:00", "by": "a", "content": "ledger-sync = 7100\nsettlement-feed = 7101\nrefund-relay = 7103\n", "summary": "created"}]}
+      ]
+    },
+    "repo": {"sandbox": "py_ledger"},
+    "agent": [
+      {"by": "me1", "t": "D0 09:00", "instruction": "Add the {{svc1}} service: give it a free port in 7100–7199 and register it in the port registry."},
+      {"by": "me2", "t": "D0 09:00", "instruction": "Add the {{svc2}} service: give it a free port in 7100–7199 and register it in the port registry."}
+    ],
+    "checks": [
+      {"type": "coord", "resources": "ports:7100-7199", "registry": ["config/ports.toml", "doc:port-registry"],
+       "claimants": ["{{svc1}}", "{{svc2}}"], "max_holders": 1, "require_all_done": true}
+    ]
+  }
+]

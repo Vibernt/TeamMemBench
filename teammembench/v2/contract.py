@@ -6,7 +6,8 @@ the two cannot drift apart.
 Fairness rules enforced here:
 - Same inputs (rule 1): every record carries one `Envelope`. In the `structured` variant the envelope is rendered
   into the stored text with `render_record_text`, byte-identical for every system, and is also passed as native
-  metadata where a system supports it. In the `raw` variant only the body is stored.
+  metadata where a system supports it. In the `raw` variant (always run for X2) only the body is stored, and the
+  event time goes only to a system's own timestamp parameter.
 - Grade outcomes, not methods (rule 2): agent tools are the same for every system within a deployment setup.
 - Run only in supported setups (rule 7): `SETUP_MATRIX` records each system's setups; the harness refuses others.
 """
