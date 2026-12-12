@@ -82,6 +82,18 @@ def _matrix(ns: argparse.Namespace) -> int:
     from teammembench.v2.matrix import ExecConfig, Executor, PlanConfig, plan
 
     templates = load_templates(ns.root)
+    if ns.hidden_dir:
+        templates += load_templates(ns.hidden_dir)
+    if ns.size != "all":
+        from teammembench.v2.matrix import select_size
+
+        templates, problems = select_size(templates, ns.size)
+        for pr in problems:
+            print(f"size {ns.size}: {pr}", file=sys.stderr)
+        if problems and not ns.allow_incomplete:
+            print(f"size {ns.size} is incomplete ({len(problems)} cells short); add templates, pass --hidden-dir for "
+                  "the hidden set, or --allow-incomplete", file=sys.stderr)
+            return 2
     systems = _csv(ns.systems)
     if systems == ["all"]:
         from teammembench.v2.contract import benchmark_agent_systems
@@ -92,7 +104,7 @@ def _matrix(ns: argparse.Namespace) -> int:
                     template_ids=_csv(ns.templates) or None, max_turns=ns.max_turns, time_cap_s=ns.time_cap,
                     s3_docs_only=not ns.no_s3_docs_only, mirror_one_setup=not ns.no_mirror_one_setup,
                     calib_light=not ns.no_calib_light, raw_one_setup=not ns.no_raw_one_setup,
-                    mirror_repeats=ns.mirror_repeats)
+                    mirror_repeats=ns.mirror_repeats, mirrors_per_cell=ns.mirrors_per_cell)
     p = plan(templates, pc)
     print(json.dumps(p.summary(), indent=2))
     if ns.plan_only:
@@ -180,6 +192,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--models", required=True, help="comma-separated vendor:model specs")
     a.add_argument("--repeats", type=int, default=2)
     a.add_argument("--mirror-repeats", type=int, default=None)
+    a.add_argument("--mirrors-per-cell", type=int, default=1,
+                   help="single-user mirrors for the N lowest-numbered templates per track x axis; 0 = all")
+    a.add_argument("--size", choices=["S", "L", "all"], default="all",
+                   help="S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
+    a.add_argument("--hidden-dir", default=None, help="folder of decrypted hidden templates (see v2/hidden/README.md)")
+    a.add_argument("--allow-incomplete", action="store_true", help="run a size even if some cells are short")
     a.add_argument("--seeds", default="1", help="comma-separated template seeds")
     a.add_argument("--baselines", default="no_memory,shared_artifacts_only,oracle,lock_control",
                    help="comma-separated; empty for none")

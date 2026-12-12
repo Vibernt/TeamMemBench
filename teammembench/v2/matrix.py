@@ -20,6 +20,12 @@ Cuts (each on by default, each can be switched off; see `PlanConfig`):
   calib_light      oracle, no_memory and lock_control at 1 repeat; no_memory's S2 is identical to its S1.
   raw_one_setup    the raw X2 variant in one setup per system.
   mirror_repeats   repeats for mirrors (default: same as repeats).
+  mirrors_per_cell single-user mirrors for the lowest-numbered N templates of each track x axis (default 1, as the
+                   plan's 40 mirrors; 0 = every template). Penalties pair mirror and multiplayer runs by template.
+
+Sizes (`select_size`): S = templates .01-.02 of every axis (80 scored) plus COORD .01-.03 (15); L = .01-.05 (200
+scored; .05 is the hidden set, loaded from a separate folder) plus the same 15 COORD. Both sizes mirror the .01
+templates, so S and L penalties are measured on the same mirrors.
 
 Failures (preregistration §6): a provider, network or harness crash is a harness failure, retried, and excluded from
 the primary analysis if it persists. The memory system failing to start, ingest or restore is a system error: a fail,
@@ -46,7 +52,7 @@ from typing import Any, Callable, Iterable
 from teammembench.v2.arms import InMemoryTestStore, place_task, task_stores
 from teammembench.v2.backend import MemoryBackendV2
 from teammembench.v2.contract import BASELINE_ARMS, SETUPS, runnable_setups, system_entry
-from teammembench.v2.templates import COORD, instantiate
+from teammembench.v2.templates import AXES, COORD, instantiate
 
 RUN_SCHEMA = "teammembench.run.v2"
 PLAN_SCHEMA = "teammembench.plan.v2"
@@ -92,6 +98,53 @@ class PlanConfig:
     calib_light: bool = True
     raw_one_setup: bool = True
     mirror_repeats: int | None = None
+    mirrors_per_cell: int = 1
+
+
+# number of templates per track x axis in each size; COORD is sized separately (3 per track in both)
+SIZES: dict[str, dict[str, int]] = {"S": {"scored": 2, "coord": 3}, "L": {"scored": 5, "coord": 3}}
+
+
+def template_number(tid: str) -> int:
+    return int(tid.rsplit(".", 1)[1])
+
+
+def select_size(templates: Iterable[dict[str, Any]], size: str) -> tuple[list[dict[str, Any]], list[str]]:
+    """The templates of benchmark size S or L, and a list of problems (cells short of templates).
+
+    Selection is by template number, so adding templates never changes which ones a size contains."""
+    want = SIZES[size]
+    picked: list[dict[str, Any]] = []
+    cells: dict[tuple[str, str], list[int]] = {}
+    for t in templates:
+        n = template_number(t["template_id"])
+        limit = want["coord"] if t["axis"] == COORD else want["scored"]
+        if n <= limit:
+            picked.append(t)
+            cells.setdefault((t["track"], t["axis"]), []).append(n)
+    problems = []
+    tracks = sorted({t["track"] for t in templates})
+    for track in tracks:
+        for axis in (*AXES, COORD):
+            limit = want["coord"] if axis == COORD else want["scored"]
+            have = sorted(cells.get((track, axis), []))
+            missing = [i for i in range(1, limit + 1) if i not in have]
+            if missing:
+                problems.append(f"{track}.{axis}: missing " + ", ".join(f".{i:02d}" for i in missing))
+    return sorted(picked, key=lambda t: t["template_id"]), problems
+
+
+def mirror_templates(templates: Iterable[dict[str, Any]], per_cell: int) -> set[str]:
+    """Template ids that get single-user mirrors: the lowest-numbered `per_cell` per track x axis (0 = all)."""
+    eligible: dict[tuple[str, str], list[str]] = {}
+    for t in templates:
+        if t["axis"] != COORD and t.get("mirror", {}).get("mode") != "none":
+            eligible.setdefault((t["track"], t["axis"]), []).append(t["template_id"])
+    out: set[str] = set()
+    for ids in eligible.values():
+        ids.sort(key=template_number)
+        out.update(ids if per_cell <= 0 else ids[:per_cell])
+    return out
 
 
 @dataclass
@@ -145,12 +198,12 @@ def plan(templates: Iterable[dict[str, Any]], cfg: PlanConfig) -> Plan:
     runs: list[RunSpec] = []
     aliases: list[dict[str, Any]] = []
     cells = [(c, "memory") for c in cfg.systems] + [(b, b) for b in cfg.baselines]
+    templates = [t for t in templates if _selected(t["template_id"], cfg.template_ids)]
+    mirrored = mirror_templates(templates, cfg.mirrors_per_cell)
     for t in templates:
-        if not _selected(t["template_id"], cfg.template_ids):
-            continue
         is_coord = t["axis"] == COORD
         t_setups = list(t.get("setups", SETUPS))
-        mirrors = [False] + ([True] if not is_coord and t.get("mirror", {}).get("mode") != "none" else [])
+        mirrors = [False] + ([True] if t["template_id"] in mirrored else [])
         for seed in cfg.seeds:
             for variant in t.get("variants", ["structured"]):
                 for mirror in mirrors:

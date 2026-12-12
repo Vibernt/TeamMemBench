@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from teammembench.v2.arms import InMemoryTestStore
-from teammembench.v2.matrix import ExecConfig, Executor, PlanConfig, plan
+from teammembench.v2.matrix import ExecConfig, Executor, PlanConfig, mirror_templates, plan, select_size
 from teammembench.v2.providers import ScriptedProvider
 from teammembench.v2.templates import load_templates
 
@@ -57,6 +57,27 @@ def test_cuts_do_what_they_say():
     assert any("no_memory" in x for x in reasons)
     m1 = plan(TEMPLATES, PlanConfig(systems=["test-store"], models=["x:a"], repeats=2, mirror_repeats=1))
     assert all(r.repeat == 1 for r in m1.runs if r.kind == "mirror")
+
+
+def test_mirrors_per_cell_and_sizes():
+    one = plan(TEMPLATES, PlanConfig(systems=["test-store"], models=["x:a"], repeats=1))
+    every = plan(TEMPLATES, PlanConfig(systems=["test-store"], models=["x:a"], repeats=1, mirrors_per_cell=0))
+    mirrored = {r.template_id for r in one.runs if r.kind == "mirror"}
+    assert mirrored and all(tid.endswith(".01") for tid in mirrored)
+    assert {r.template_id for r in every.runs if r.kind == "mirror"} > mirrored
+    # at most one mirrored template per track x axis
+    cells = [tuple(t.split(".")[:2]) for t in mirror_templates(TEMPLATES, 1)]
+    assert len(cells) == len(set(cells))
+    # sizes select by number, so S never contains .03+ (except COORD) and adding templates cannot change it
+    s, _problems = select_size(TEMPLATES, "S")
+    for t in s:
+        n = int(t["template_id"].rsplit(".", 1)[1])
+        assert n <= (3 if t["axis"] == "COORD" else 2)
+    fake = [dict(t, template_id=t["template_id"].rsplit(".", 1)[0] + ".09") for t in TEMPLATES[:3]]
+    s2, _ = select_size(TEMPLATES + fake, "S")
+    assert [t["template_id"] for t in s2] == [t["template_id"] for t in s]
+    _l, problems_l = select_size(TEMPLATES, "L")
+    assert any(".05" in p for p in problems_l)  # the hidden set is not in the public folder
 
 
 def _small(tmp_path, **ec_kw):
