@@ -28,4 +28,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.mem0 import Mem0Backend
 
         return Mem0Backend
+    if system == "langmem":
+        from teammembench.v2.adapters.langmem import LangMemBackend
+
+        return LangMemBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
