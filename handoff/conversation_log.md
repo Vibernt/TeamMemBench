@@ -780,3 +780,9 @@ that Mac.
 | L | 6,890 / 12,939 | about 9 h at 12 (4.5 h at 24) | about 33 h at 12 (17 h at 24) |
 
 Add 15–30% for memory-system ingestion. Run `sandbox-check` on the Mac first: the macOS profile is untested.
+
+**Q (user):** "Yes" — to writing the 9 missing adapters in the cloud session, starting with those that need no external services.
+**A:** All 9 written, tested and pushed: mem0, langmem, lightrag, graphiti, graphrag, cognee, qmd, openviking, hindsight. With chroma, flat_md_rg and harness_auto_md, all 12 systems that `--systems all` selects have adapters. Each was tested offline, live with a test-only engine (Claude CLI for chat, MiniLM for embeddings), and end to end. Left for the Mac: installs (three own venvs), qmd's models, the real extractor, and weight/ingestion measurements. Details in `v2/SYSTEMS_SETUP.md`; summary in HANDOFF §4.5.
+
+**Q (user):** "Status ?"
+**A:** Adapter status table (done / in progress / next), then updates as each adapter landed.

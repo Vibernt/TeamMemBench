@@ -15,6 +15,8 @@ python -m pytest -q                                     # all tests pass on this
 
 Chroma's default embedding model (about 80 MB) downloads on first use; the Chroma tests skip if `chromadb` is absent.
 
+The other memory systems (installs, own venvs for graphrag/openviking/hindsight, qmd's models): `SYSTEMS_SETUP.md`.
+
 ## 2. Commands
 
 | Command | What it does |
@@ -51,8 +53,8 @@ prompt caching working (Anthropic needs a prompt above its per-model minimum, 51
 | Phase | Done here | Left |
 | --- | --- | --- |
 | 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
-| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 90 templates (2 per cell, all five tracks; set 2 in `*.set2.json`), prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D10); 5 more coordination templates for S (15); author templates to ≥ 4 per cell for L (80 short); upload prereg → gate |
-| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma, flat_md_rg and harness_auto_md adapters (namespaced, snapshot-capable), matrix pipeline with snapshots, resume and smoke gate, judge and aggregate stages, prompt caching in the providers | Adapters for the other confirmed systems (implement `snapshot`/`restore` and a namespace where possible); batch-API judging if wanted; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
+| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 175 public templates (4 per cell, 15 COORD) + 40 hidden (encrypted), reference solvers for all, prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D4, D9); upload prereg → gate |
+| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, adapters for all 12 systems in the run (namespaced, snapshot-capable; `SYSTEMS_SETUP.md`), matrix pipeline with snapshots, resume and smoke gate, facility-aware workers, judge and aggregate stages, prompt caching in the providers | Install the systems and verify each with the real extractor; Letta Code own-agent runner; claude_mem and graphify once confirmed; batch-API judging if wanted; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
 | 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
 | 4 | — | Freeze, frozen run, `teammembench verify`, release |
 
@@ -81,7 +83,8 @@ prompt caching working (Anthropic needs a prompt above its per-model minimum, 51
 9. **Aggregate reads H3's family as one Holm family per setup over system × axis** (S1 confirmatory). The
    preregistration's wording ("per axis per setup") could also mean one family per axis; decide before the freeze.
 10. **Memory-engine LLM and embedding costs** are not in run bundles yet; the cost table says "not recorded yet"
-    until adapters report them in `describe()` or per call.
+    until adapters report them in `describe()` or per call. Ingestion *time* is recorded per snapshot
+    (`ingest_s`, `snapshot_s` in `snapshots/*/meta.json`); token use is not.
 
 ## 6. S2 and Letta (checked online 2026-12-12)
 

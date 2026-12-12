@@ -12,8 +12,8 @@ nothing is merged to `main`, and no pull request exists.
 | `conversation_log.md` | Every question asked in the session and every substantial answer, in order |
 | `context_summaries.md` | The session's three context summaries: the fullest record of what was built and checked in each part |
 
-Elsewhere in the repo: `v2/README.md` (index), `v2/RUNNING.md` (running the matrix), `v2/LOCAL_HANDOFF.md` (setup,
-gaps, author notes), `v2/PREREGISTRATION_DRAFT.md`, `v2/ADAPTER_SPEC.md`, `v2/templates/README.md`.
+Elsewhere in the repo: `v2/README.md` (index), `v2/RUNNING.md` (running the matrix), `v2/SYSTEMS_SETUP.md` (install and notes per memory system),
+`v2/LOCAL_HANDOFF.md` (setup, gaps, author notes), `v2/PREREGISTRATION_DRAFT.md`, `v2/ADAPTER_SPEC.md`, `v2/templates/README.md`.
 
 ---
 
@@ -23,7 +23,7 @@ gaps, author notes), `v2/PREREGISTRATION_DRAFT.md`, `v2/ADAPTER_SPEC.md`, `v2/te
 | --- | --- | --- |
 | 0 Corrections | README/docs notices, `KNOWN_ISSUES.md`, SPEC/prereg wording, paste-ready external texts (`v2/phase0/EXTERNAL_TEXTS.md`) | Zenodo note, vibernt.ai note, investor correction, posts; then the gate |
 | 1 Design | Adapter spec and setup matrix (S2 evidence checked online), docs workspace, template format + linter, templates for S complete and L public complete (see §4), hidden set tooling, preregistration draft | Decide D1–D4, D9 (§5); upload the preregistration (OSF) → gate |
-| 2 Harness | Materialiser, grader, runner, arms, CLI, providers with prompt caching, judge, aggregate, matrix pipeline (snapshots, resume, smoke gate), facility-aware parallelism with worker processes, agent sandbox, reference-solution checker, three adapters (chroma, flat_md_rg, harness_auto_md), dry and CLI test providers | Verify providers live; adapters for the other 9 confirmed systems; Letta Code own-agent runner; live calibration |
+| 2 Harness | Materialiser, grader, runner, arms, CLI, providers with prompt caching, judge, aggregate, matrix pipeline (snapshots, resume, smoke gate), facility-aware parallelism with worker processes, agent sandbox, reference-solution checker, adapters for all 12 systems in the run (tested offline, live with a test-only engine, and end to end; `v2/SYSTEMS_SETUP.md`), dry and CLI test providers, test-only engine shim | Verify providers live; install the systems and pull qmd's models (§2.1); Letta Code own-agent runner; live calibration; measure weights and ingestion |
 | 3 Maintainer review | Invitation text and log | Send; 3-week window |
 | 4 Frozen run | — | Freeze, run, verify, release |
 
@@ -35,6 +35,7 @@ Checks at the end of the session:
 - **solve-check, hidden:** 40 templates, 5,658 end states, 0 unexpected.
 - **Hidden archive:** the decrypt round trip is byte-identical.
 - **Smoke runs:** sandboxed real-model runs, S1/S2/S3, end to end.
+- **Adapters:** every adapter's own tests pass, and an end-to-end matrix run passed for each (§4.5).
 
 ---
 
@@ -54,6 +55,11 @@ python -m pytest -q                                         # all green
 python -m teammembench.v2 sandbox-check                     # must print "ok": true (macOS profile is untested: check!)
 python -m teammembench.v2 facility                          # what the machine offers: CPUs, memory, workers
 ```
+
+Then install the memory systems: `v2/SYSTEMS_SETUP.md` §2. Three get their own venv: graphrag, and the openviking
+and hindsight servers. qmd needs `qmd pull`, about 2 GB of models from huggingface.co. Run
+`python -m pytest -q tests/test_v2_adapter_*.py`: tests that need a missing package, server or model are skipped,
+so read the skip list.
 
 ### 2.2 Keys
 
@@ -133,9 +139,26 @@ Measured mean run time:
 | L / 2 | about 9 h | about 4.5 h | about 33 h | about 17 h |
 
 What to add on top:
-- **Ingestion by the 8 LLM-extracting systems:** once per (task, system), then snapshotted, so repeats reuse it.
-  Estimate +15–30%.
-- **Service start-up** (Docker Desktop, graphiti's database): a few minutes, once.
+- **Ingestion by the LLM-extracting systems:** once per (task, system), then snapshotted, so both repeats reuse it.
+  Measured with the test-only engine, the median placement per snapshot was:
+
+  | System | Median placement |
+  | --- | --- |
+  | lightrag | 266 s |
+  | graphiti | 207 s |
+  | openviking | 125 s |
+  | mem0 | 90 s |
+  | hindsight | 66 s |
+  | cognee | 50 s |
+  | langmem, qmd | about 2 s |
+  | graphrag | builds in `snapshot()`, not measured |
+
+  Summed over all snapshots, that is about 53 h for S and about 106 h for L. At 12 in flight it adds about 4.5 h
+  (S) and 9 h (L). A direct extractor API is likely 2–4 times faster than the shim, so expect about +1.5 h for S and
+  +3 h for L. Check `snapshots/*/meta.json` (`ingest_s`, `snapshot_s`) on the first runs. Details:
+  `v2/SYSTEMS_SETUP.md` §3.
+- **Service start-up:** openviking and hindsight start one server per run (about 4 s and a few s); graphiti and
+  cognee run embedded. No Docker is needed unless you point a system at a shared server.
 
 The run resumes after an interrupt: rerun the same command with the same `--out`, and finished runs are skipped.
 
@@ -267,6 +290,34 @@ already applied.
 - The v1 sandbox strips `AGENTS.md`/`CLAUDE.md`; v2 keeps them (S1's knowledge-sharing channel).
 - Docs workspace limits for authors (seed replay order, one-comment threads); see `v2/LOCAL_HANDOFF.md` §5.
 
+### 4.5 Memory-system adapters (all 12 in the run)
+
+Each adapter was written against the package's own docs and source. It uses the system's documented defaults and
+native paths, and logs every departure in its header and `describe()`. Full table and notes: `v2/SYSTEMS_SETUP.md`.
+
+| | Systems |
+| --- | --- |
+| S1, S2, S3 | chroma, mem0, langmem, graphiti, cognee, openviking, hindsight |
+| S1, S3 only | flat_md_rg, harness_auto_md, lightrag (no S2 support), graphrag, qmd (single-user index) |
+| S2 scope enforced by the system itself | cognee (its permissions), openviking (server ACL); the others by the harness |
+| Own venv | graphrag (`--cell-python`), openviking server, hindsight server |
+| Not run end to end in the default mode | qmd (its models need huggingface.co, blocked in the cloud; tested in keyword-only mode) |
+
+End-to-end results: 8/8 for mem0, langmem, graphiti, cognee, openviking and hindsight; 6/6 for lightrag; 4/6 for
+graphrag; 5/6 for qmd in keyword-only test mode.
+- **graphrag:** both fails were raw coding.X2.01. With default entity types, the technical records yielded no
+  relationships, so the index build aborted and the memory stayed empty. Defaults were kept.
+- **qmd:** the fail was an agent outcome.
+
+Every restore made zero model calls.
+
+Findings to know when reading results:
+- **graphrag** drops entities outside the largest connected component (`use_lcc`, issue #2427).
+- **mem0**'s export leaves out `history.db`.
+- **langmem**'s X6 path could not be exercised through the CLI shim.
+- **hindsight**'s extractor omitted a credential-like value.
+- **graphiti**'s ingestion is the costliest.
+
 ---
 
 ## 5. Open decisions and open work
@@ -277,7 +328,9 @@ already applied.
 | H3 Holm family reading (per setup over system × axis, or per axis) | You, before the freeze |
 | X3 precedence rule ("approved beats proposed, then the more specific approved rule"; an approval above the approver's delegated limit does not count, as in planning.X3.04) written into the template README and checked against every X3 | A short human pass |
 | Over-strict answer checks named in §4.2b (e.g. X6.03 and X7.04 in qa_release) | Optional loosening with `answer_regex` after live calibration shows false fails |
-| Adapters for langmem, qmd, claude_mem, mem0, graphrag, lightrag, cognee, graphiti, hindsight, openviking (and graphify if confirmed) | Local machine with keys and Docker |
+| Install the 12 systems, pull qmd's models, run the model-gated adapter tests and one end-to-end check per system with the real extractor | Local machine (`v2/SYSTEMS_SETUP.md`) |
+| Per-system decisions: mem0 history.db and X8; graphrag default-settings findings; langmem X6 pilot check; hindsight's secret-shaped values at extraction | You, after the pilot (`v2/SYSTEMS_SETUP.md` §4) |
+| claude_mem and graphify (setup support `to_confirm`; graphify's package unknown) | Confirm, then write adapters |
 | Letta Code MemFS own-agent runner | Local machine |
 | Provider verification against live APIs | Keys |
 | Memory-engine LLM/embedding costs in bundles | Adapters to report them |

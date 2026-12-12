@@ -392,9 +392,12 @@ class Executor:
                 ingest_s = round(time.monotonic() - t0, 3)
                 tmp = self.out / "snapshots" / f".{key}.tmp"
                 shutil.rmtree(tmp, ignore_errors=True)
-                b.snapshot(tmp / "data")
+                t1 = time.monotonic()
+                b.snapshot(tmp / "data")  # lazy indexers (graphrag, qmd) build their index here
+                snapshot_s = round(time.monotonic() - t1, 3)
                 write_json_atomic(tmp / "meta.json", {"key": key, "task_id": task["task_id"], "cell": spec.cell,
                                                       "system": b.describe(), "ingest_s": ingest_s,
+                                                      "snapshot_s": snapshot_s,
                                                       "created_at": utc_now()})
                 shutil.rmtree(d, ignore_errors=True)
                 os.replace(tmp, d)
