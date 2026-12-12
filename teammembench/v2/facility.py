@@ -47,7 +47,7 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
     "graphrag": {"cpu": 0.75, "memory_gb": 1.5},
     "lightrag": {"cpu": 0.5, "memory_gb": 0.75},  # measured: about 0.4 cores, 0.8 GB peak incl. the test embedder
     "cognee": {"cpu": 0.75, "memory_gb": 1.5},
-    "graphiti": {"cpu": 0.5, "memory_gb": 1.0},
+    "graphiti": {"cpu": 0.5, "memory_gb": 0.75},  # embedded Relate; a Neo4j/FalkorDB server is a service
     "hindsight": {"cpu": 0.75, "memory_gb": 1.5},
     "openviking": {"cpu": 0.75, "memory_gb": 1.5},
     "graphify": {"cpu": 0.75, "memory_gb": 1.5},

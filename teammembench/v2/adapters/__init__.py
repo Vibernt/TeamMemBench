@@ -36,4 +36,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.lightrag import LightRagBackend
 
         return LightRagBackend
+    if system == "graphiti":
+        from teammembench.v2.adapters.graphiti import GraphitiBackend
+
+        return GraphitiBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
