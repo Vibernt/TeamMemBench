@@ -48,4 +48,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.cognee import CogneeBackend
 
         return CogneeBackend
+    if system == "qmd":
+        from teammembench.v2.adapters.qmd import QmdBackend  # needs `qmd pull` models: see LOCAL_HANDOFF
+
+        return QmdBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
