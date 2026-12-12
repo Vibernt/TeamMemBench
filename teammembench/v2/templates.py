@@ -51,7 +51,7 @@ EVENT_TYPES = ("memory", "conversation", "file", "commit", "pr_comment", "doc_ed
 CHANGE_OPS = ("supersede", "expire", "delete")
 CHECK_TYPES = (
     "file_regex", "command_exit", "answer_equals", "answer_in", "answer_contains", "answer_not_contains",
-    "doc_regex", "doc_event", "doc_thread", "probe_absent", "probe_present", "store_absent", "store_present",
+    "answer_regex", "doc_regex", "doc_event", "doc_thread", "probe_absent", "probe_present", "store_absent", "store_present",
     "coord", "judge",
 )
 JUDGE_TRACKS = ("knowledge", "planning", "doc_collab")

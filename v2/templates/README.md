@@ -86,6 +86,7 @@ A distractor is a normal record, written by a normal person, that a careless rea
 | `file_regex` | `path`, `must_match`, `must_not_match` | Repo file matches all and none |
 | `command_exit` | `command`, `expected_exit` | Command (tests, gate) exits as expected |
 | `answer_equals` / `answer_in` / `answer_contains` / `answer_not_contains` | `field`, `value` / `values` / `text` | The agent's final JSON answer field |
+| `answer_regex` | `field`, `must_match`, `must_not_match` (regex lists) | Some value of the field matches every `must_match` and no `must_not_match`, case-insensitive, on the normalised value. For answers with several right wordings ("annual" or "yearly") |
 | `doc_regex` | `doc_id`, `must_match`, `must_not_match` | Final document head revision |
 | `doc_event` | `op`, `outcome`, optional `actor`, `min`, `max` | Docs event log counts |
 | `doc_thread` | `doc_id`, `anchor_contains`, `resolved` | A thread's final state |

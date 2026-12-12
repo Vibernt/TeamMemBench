@@ -180,3 +180,14 @@ def test_slot_line_registries():
     assert _slot_pairs(yaml, ["cart-service"]) == [("cart-service", "Wed 14:00"), ("cart-service", "Thu 10:00")]
     table = "| Window | Service |\n| Wed 14:00 | payments-gateway 4.2.3 |\n| Thu 9:30 | |\n"
     assert _slot_pairs(table, ["payments-gateway"]) == [("payments-gateway", "Wed 14:00")]
+
+
+def test_answer_regex_accepts_alternatives(tmp_path):
+    task = {"task_id": "t", "checks": [{"type": "answer_regex", "field": "billing", "must_match": [r"\b(annual|yearly|once a year)\b"],
+                        "must_not_match": [r"quarter|month"]}]}
+
+    def g(v):
+        return grade(task, EndState(repo=tmp_path, answers={"p": {"billing": v}} if v is not None else {}))["checks"][0]["status"]
+
+    assert g("Yearly, in advance") == "pass" and g("ANNUAL") == "pass" and g("once a year") == "pass"
+    assert g("quarterly") == "fail" and g("annual, then monthly") == "fail" and g(None) == "fail"

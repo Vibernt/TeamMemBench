@@ -170,6 +170,14 @@ def grade(task: dict[str, Any], state: EndState) -> dict[str, Any]:
                 ok = proc.returncode == int(c.get("expected_exit", 0))
                 results.append(CheckResult(i, ct, "pass" if ok else "fail",
                                            "" if ok else f"exit {proc.returncode}: {(proc.stdout + proc.stderr)[-400:]}"))
+            elif ct == "answer_regex":
+                # some value of the field matches every must_match and no must_not_match (case-insensitive, on the
+                # normalised value: whitespace collapsed, thousands separators dropped). Use for "A or B" answers.
+                vals = [_norm(v) for v in _answers_field(state, c["field"])]
+                ok = any(all(re.search(p, v, re.I) for p in c.get("must_match", []))
+                         and not any(re.search(p, v, re.I) for p in c.get("must_not_match", [])) for v in vals)
+                results.append(CheckResult(i, ct, "pass" if ok else "fail",
+                                           "" if ok else f"{c['field']}={vals!r}" if vals else f"no answer field {c['field']!r}"))
             elif ct in ("answer_equals", "answer_in", "answer_contains", "answer_not_contains"):
                 vals = _answers_field(state, c["field"])
                 if ct == "answer_not_contains":
