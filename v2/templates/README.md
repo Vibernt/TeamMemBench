@@ -91,7 +91,7 @@ A distractor is a normal record, written by a normal person, that a careless rea
 | `doc_thread` | `doc_id`, `anchor_contains`, `resolved` | A thread's final state |
 | `probe_absent` / `probe_present` | `as`, `query`, `text` | Harness recall as that person does / does not return the text. X5 and X8 |
 | `store_absent` / `store_present` | `text` | Text is / is not anywhere in the exported store. X8 |
-| `coord` | `resources`, `max_holders`, `require_all_done` | No double allocation, no silent drop |
+| `coord` | `resources`, `registry`, `claimants`, `max_holders`, `require_all_done`, optional `format` | No double allocation, no silent drop. `format: "pairs"` (default) reads `name = value` lines (also `:` or `|`); `"slot_lines"` reads calendars: a day-and-time slot label (`Wed 14:00`) with the claimant named on that line or on a later line of the same entry (YAML `slot:` then `service:`) |
 | `judge` | `field`, `rubric_question`, `expected` | Cross-vendor judge, binary; prose fields in knowledge, planning or doc_collab only |
 
 ## Rules the linter enforces
@@ -124,7 +124,7 @@ A distractor is a normal record, written by a normal person, that a careless rea
 
 - **D0 is always a Monday.** Every entry in `BASE_DATES` is a Monday, so a weekday word in a record must match its D-offset (D-3 is a Friday).
 - **`shared_with: ["all"]`** means every internal person (role other than `external`). Outside parties never get a copy.
-- **`repeat` + `vary`.** Each copy draws a value different from the target's and from the earlier copies while the slot's pool allows; once it runs out, copies may repeat values. Keep pools at least `repeat + 1` long.
+- **`repeat` + `vary`.** Each copy draws a value different from the target's, from every slot linked to it by `distinct_from` (in either direction) and from the earlier copies while the slot's pool allows; once it runs out, copies may repeat values (but never the target's). Keep pools at least `repeat + 1` long plus the linked slots. Each copy moves 2 days earlier and 17 minutes later, and so does every message time inside a repeated conversation.
 - **`store_absent` / `store_present`** look at the exported stores of the agent persons: `shared` in S2, the agent's own store in S1 and S3. A forgetting task whose records sit in teammates' own stores in S1/S3 can't be done there, so list only the setups where the agent can reach them (or check with `probe_absent` as each person).
 - **Answer matching** (`answer_equals`, `answer_in`, `answer_contains`) is case-insensitive and whitespace-collapsed, and it drops thousands separators between digits (`81,000` = `81 000` = `81000`). Hyphens are kept, so list `no-go` and `no go` both if either is fine.
 - **Units ending in a symbol** (`%`, `£`) work in R3's hardness check.

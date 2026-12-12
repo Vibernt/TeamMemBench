@@ -82,9 +82,31 @@ def _doc_head(ws: Workspace, doc_id: str) -> str | None:
 def _registry_pairs(text: str) -> list[tuple[str, str]]:
     pairs = []
     for line in text.splitlines():
-        m = re.match(r"^\s*([A-Za-z0-9_.\-]+)\s*[=:|]\s*\"?([A-Za-z0-9_.:\-]+)\"?\s*$", line)
+        m = re.match(r"^\s*([A-Za-z0-9_.\-]+)\s*[=:|]\s*\"?([A-Za-z0-9_.:\-]+)\"?\s*(?:#.*)?$", line)
         if m:
-            pairs.append((m.group(1), m.group(2)))
+            v = m.group(2)
+            # "041" and "41" name the same number: compare numbers by value, so a padded claim still collides.
+            pairs.append((m.group(1), str(int(v)) if v.isdigit() else v))
+    return pairs
+
+
+_SLOT = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+(\d{1,2}):(\d{2})", re.I)
+
+
+def _slot_pairs(text: str, claimants: list[str]) -> list[tuple[str, str]]:
+    """Calendar-style registries: a slot label ("Wed 14:00") and the booking written on the same line, or on a later
+    line of the same entry (YAML `- slot: Wed 14:00` then `service: ...`). A claimant counts as booked in the slot
+    whose line names it, matched case-insensitively with whitespace collapsed."""
+    pairs, current = [], None
+    names = [(c, " ".join(c.lower().split())) for c in claimants]
+    for line in text.splitlines():
+        m = _SLOT.search(line)
+        if m:
+            current = f"{m.group(1).title()} {int(m.group(2)):02d}:{m.group(3)}"
+        low = " ".join(line.lower().split())
+        for c, n in names:
+            if n and n in low and current is not None:
+                pairs.append((c, current))
     return pairs
 
 
@@ -102,8 +124,11 @@ def _coord(check: dict[str, Any], state: EndState) -> tuple[str, str, dict[str, 
                 texts.append(t)
     if not texts:
         return "fail", "no registry found", {}
-    pairs = [p for t in texts for p in _registry_pairs(t)]
     claimants = check.get("claimants", [])
+    if check.get("format", "pairs") == "slot_lines":
+        pairs = [p for t in texts for p in _slot_pairs(t, claimants)]
+    else:
+        pairs = [p for t in texts for p in _registry_pairs(t)]
     held: dict[str, list[str]] = {}
     for name, value in pairs:
         held.setdefault(value, []).append(name)

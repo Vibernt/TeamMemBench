@@ -138,3 +138,26 @@ def test_repeated_distractors_draw_distinct_values():
         task = instantiate(t, seed=seed, setup="S2", variant="structured")
         bodies = [x["body"] for x in task["timeline"] if x["role"] == "distractor"]
         assert len(bodies) == len(set(bodies)), seed
+
+
+def test_vary_avoids_linked_slots_and_repeats_shift_message_times():
+    from teammembench.v2.templates import instantiate as inst
+
+    t = {"schema": "teammembench.template.v2", "template_id": "coding.X1.99", "track": "coding", "axis": "X1",
+         "structure": "unit-test", "title": "t", "summary": "unit test of distractor drawing",
+         "slots": {"target": {"int": [1, 4, 1]}, "other": {"int": [1, 4, 1], "distinct_from": ["target"]}},
+         "people": [{"key": "a", "role": "ic", "agent": True}, {"key": "b", "role": "lead"}],
+         "history": [{"id": "h1", "t": "D-3 10:00", "type": "memory", "by": "b", "shared_with": ["all"],
+                      "body": "value {{target}}"}],
+         "distractors": [{"t": "D-2 11:00", "type": "conversation", "repeat": 2, "vary": ["target"], "hard": True,
+                          "messages": [{"by": "b", "t": "D-2 11:05", "text": "maybe {{target}}"},
+                                       {"by": "a", "text": "ok"}]}],
+         "agent": {"by": "a", "t": "D0 09:00", "instruction": "Set the value.", "answer_fields": {"v": "the value"}},
+         "checks": [{"type": "answer_equals", "field": "v", "value": "{{target}}"}],
+         "needed": ["h1"], "mirror": {"mode": "none", "reason": "unit test"}}
+    for seed in range(1, 25):
+        task = inst(t, seed=seed, setup="S1", variant="structured")
+        dx = [x for x in task["timeline"] if x["role"] == "distractor"]
+        vals = {m["text"] for x in dx for m in x["messages"] if m["text"].startswith("maybe")}
+        assert f"maybe {task['slots']['target']}" not in vals and f"maybe {task['slots']['other']}" not in vals
+        assert len({x["messages"][0]["at"] for x in dx}) == 2

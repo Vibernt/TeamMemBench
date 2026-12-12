@@ -343,14 +343,24 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
         for k in range(int(d.get("repeat", 1))):
             if k:
                 d = dict(d, t=_shift(d["t"], days=-2, minutes=17))
+                if d.get("messages"):  # messages with their own times move with the conversation
+                    d["messages"] = [dict(m, t=_shift(m["t"], days=-2, minutes=17)) if m.get("t") else m
+                                     for m in d["messages"]]
             local = dict(values)
             for slot in d.get("vary", []):
                 spec = src["slots"][slot]
                 seen = drawn.setdefault(slot, set())
+                # never the slot's own value, nor a value of a slot it must differ from (either direction)
+                linked = set(spec.get("distinct_from", [])) | {o for o, sp in src["slots"].items()
+                                                               if slot in sp.get("distinct_from", [])}
+                must = {values[slot], *(values[o] for o in linked if o in values)}
                 try:  # distinct across the copies of this distractor while the pool allows
-                    local[slot] = _draw_one(spec, rng, {values[slot], *seen})
+                    local[slot] = _draw_one(spec, rng, must | seen)
                 except TemplateError:
-                    local[slot] = _draw_one(spec, rng, {values[slot]})
+                    try:
+                        local[slot] = _draw_one(spec, rng, must)
+                    except TemplateError:  # pool too small to avoid linked slots: as before, avoid only its own value
+                        local[slot] = _draw_one(spec, rng, {values[slot]})
                 seen.add(local[slot])
             item = _materialise(d, local, base, by_key, variant, role="distractor")
             item["id"] = f"dx{len([x for x in timeline if x['role'] == 'distractor']) + 1:03d}"

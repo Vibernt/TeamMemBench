@@ -161,3 +161,22 @@ def test_all_means_internal_people_only():
 
     item = {"type": "memory", "by": "ann", "shared_with": ["all"]}
     assert _stores_for(item, "S1", ["ann", "bob"]) == ["ann", "bob"]
+
+
+def test_registry_numbers_compare_by_value():
+    from teammembench.v2.grader import _registry_pairs
+
+    assert _registry_pairs("alice = 041\nbob: 41\ncarol = blue-7\n") == [("alice", "41"), ("bob", "41"), ("carol", "blue-7")]
+    assert _registry_pairs('CHK-2250 = "2.4.4"  # hotfix\n# CHK-1 = 2.4.1\n') == [("CHK-2250", "2.4.4")]
+
+
+def test_slot_line_registries():
+    from teammembench.v2.grader import _slot_pairs
+
+    md = "- Tue 10:00-11:00: onboarding (Zofia)\n- Wed 14:00-15:00: Security  Questionnaire walkthrough\n- Thu 11:00-12:00:\n"
+    assert _slot_pairs(md, ["security questionnaire walkthrough", "renewal pricing review"]) == [
+        ("security questionnaire walkthrough", "Wed 14:00")]
+    yaml = "windows:\n  - slot: Wed 14:00\n    service: cart-service 3.0.0\n  - slot: Thu 10:00\n    service: cart-service 3.0.0\n"
+    assert _slot_pairs(yaml, ["cart-service"]) == [("cart-service", "Wed 14:00"), ("cart-service", "Thu 10:00")]
+    table = "| Window | Service |\n| Wed 14:00 | payments-gateway 4.2.3 |\n| Thu 9:30 | |\n"
+    assert _slot_pairs(table, ["payments-gateway"]) == [("payments-gateway", "Wed 14:00")]

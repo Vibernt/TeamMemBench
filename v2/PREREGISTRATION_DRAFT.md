@@ -21,7 +21,7 @@ marked as the authors' system.
 | D3 | Judge model | `[DECIDE]` a vendor different from the agent and extractor in every run | Prose fields only |
 | D4 | Agent turn limit and session time cap | `[DECIDE]` (v1: 40 turns, 120 s) | LLM-based systems are also scored with no cap |
 | D5 | Overall-score weights | Equal, 1/8 per axis | Secondary score only |
-| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 5,700 runs at full S size with 1 model, 2 repeats and the identity cuts |
+| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 7,600 runs (8,700 agent sessions) at full S size with 1 model, 2 repeats and the identity cuts (measured on 90 of S's 95 templates) |
 | D7 | Registry | OSF | Independent timestamp |
 | D8 | Maintainer review deadline | 3 weeks from invitation | Fairness rule 5 |
 | D9 | Dates for freeze, frozen run and release | `[DECIDE]` | |
@@ -172,9 +172,11 @@ review log.
 
 ## 10. Budget and stopping rule
 
-**Run count.** With 1 agent model and 2 repeats, the S matrix at full size is about 11,600 runs before cuts: 31
-confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (80 scored, 10 extra X2 raw, 40 mirrors,
-15 coordination), × 2 repeats. Coordination tasks run two agents, so agent sessions are about 7% more than runs.
+**Run count.** With 1 agent model and 2 repeats, the S matrix at full size is about 15,250 runs before cuts (12
+systems with a confirmed setup, 31 system-setup pairs, plus the baselines; 80 scored templates, each with a
+single-user mirror, X2 also in the raw variant, and 15 coordination templates). Measured on the 90 templates written
+so far (all 80 scored, 10 of the 15 coordination): 14,820 runs before cuts. Coordination tasks run two agents, so
+agent sessions are about 9% more than runs.
 
 **Identity cuts** (always applied; each skipped cell is reported from the identical run, and listed in `plan.json`):
 
@@ -186,8 +188,9 @@ confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (8
    no_memory sees no store, so its S2 result is its S1 result.
 4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
 
-On the 45 current templates (12 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 7,190 runs to 3,550. At full S
-size that ratio gives about 5,700 runs. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
+On the 90 current templates (12 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 14,820
+runs to 7,263 (7,994 agent sessions). With the 5 coordination templates S still lacks, about 7,600 runs and 8,700
+sessions. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
 would add under 10%. v1's measured agent cost
 was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will
 be higher. `[DECIDE: budget]`.

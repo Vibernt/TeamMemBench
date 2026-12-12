@@ -25,7 +25,7 @@ The work runs in five phases. Each phase ends at a gate that must pass before th
 | [`phase0/EXTERNAL_TEXTS.md`](phase0/EXTERNAL_TEXTS.md) | Notes to paste into Zenodo, vibernt.ai and investor updates |
 | [`ADAPTER_SPEC.md`](ADAPTER_SPEC.md) | v2 tool contract, metadata every system receives, and deployment-setup mapping |
 | [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) | Draft preregistration for an independent registry, with open decisions marked |
-| [`templates/`](templates/) | v2 task templates (8 axes × 5 tracks, mirrors, coordination); one per cell so far |
+| [`templates/`](templates/) | v2 task templates (8 axes × 5 tracks, mirrors, coordination); two per cell so far (`<track>.json` is set 1, `<track>.set2.json` set 2) |
 | [`phase3/MAINTAINER_REVIEW.md`](phase3/MAINTAINER_REVIEW.md) | Maintainer invitation text and review log |
 | `../teammembench/docsws/` | Simulated docs workspace used by setup S3 and the document-collaboration track |
 | `../teammembench/v2/` | Template schema, linter, materialiser, grader, arms, runner, providers, CLI (`python -m teammembench.v2`) |

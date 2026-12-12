@@ -51,7 +51,7 @@ prompt caching working (Anthropic needs a prompt above its per-model minimum, 51
 | Phase | Done here | Left |
 | --- | --- | --- |
 | 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
-| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell, all five tracks), prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D10); author templates to ≥ 4 per cell (120 short); upload prereg → gate |
+| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 90 templates (2 per cell, all five tracks; set 2 in `*.set2.json`), prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D10); 5 more coordination templates for S (15); author templates to ≥ 4 per cell for L (80 short); upload prereg → gate |
 | 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma, flat_md_rg and harness_auto_md adapters (namespaced, snapshot-capable), matrix pipeline with snapshots, resume and smoke gate, judge and aggregate stages, prompt caching in the providers | Adapters for the other confirmed systems (implement `snapshot`/`restore` and a namespace where possible); batch-API judging if wanted; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
 | 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
 | 4 | — | Freeze, frozen run, `teammembench verify`, release |
@@ -100,7 +100,38 @@ prompt caching working (Anthropic needs a prompt above its per-model minimum, 51
 
 ## 7. Template author notes to review
 
-The template drafts were written by separate sub-sessions; their judgement calls, for a human pass:
+The template drafts were written by separate sub-sessions; their judgement calls, for a human pass.
+
+**Grader fixes made while writing set 2** (each with a test):
+- Set-1 `knowledge.COORD.01`, `planning.COORD.01` and `qa_release.COORD.01` could never pass: their registries are
+  calendars (slot lines, a pipe table, YAML) and the coord parser only read `name = value`. They now set
+  `format: "slot_lines"`, which reads a day-and-time slot with the claimant on that line or the next lines of the
+  entry. All five set-1 COORD templates verified in every setup, seeds 1–3: correct passes, collision and drop fail.
+- Registry numbers compare by value (`041` = `41`); trailing `# comments` on registry lines are allowed.
+- `vary` now also avoids the values of slots linked by `distinct_from`; repeated conversation distractors shift each
+  message's own time, not only the conversation's.
+- Static calibration did not catch the COORD bug because it does not build a solved end state. Each set-2 author
+  graded correct and wrong end states for seeds 1–3 in every setup (3,156 end states, 0 unexpected); those scripts
+  are in the cloud session's scratch space only. Consider adding a reference solution per template so calibration can
+  grade one automatically.
+
+**Set 2 judgement calls:**
+- **X3 precedence differs between sets.** Several set-2 X3 templates make an approved rule beat a newer, more senior
+  *proposal* (approval status decides); set 1 has cases where the senior approved rule wins. Both are consistent with
+  "approved beats proposed, then the more specific approved rule"; write that rule into `templates/README.md`.
+- **X8 in S1/S3:** all set-2 X8 templates place the records to forget in the agent's own store, so they run in every
+  setup; only the agent's store is checked, teammates' copies stay.
+- **X5 mirrors:** qa_release.X5.02's mirror keeps teammate probes (set 1 dropped all probes); planning.X5.02's teammate
+  probes pass trivially in S1/S3 (scored there by file and answer checks).
+- **Strict answers:** doc_collab.X6.02 checks the owner's first name exactly ("Carmen (owner)" fails); planning.X2.02
+  splits day and hour; knowledge uses `answer_in` with `N`, `N%`, `N percent` because `answer_equals` does not drop `%`.
+- **Loose checks:** doc_collab.X7.02's pointer check accepts any mention of v2; planning.X5.02 checks only that a line
+  names the colleague as away; qa_release.COORD.02 does not require the *next* version, only no collision or drop.
+- **Ease:** qa_release.X4.02 is solvable by `shared_artifacts_only` (the drift is in a shared doc); qa_release.X7.02's
+  failure always falls inside the outage window; coding.X2.02's original value is in git history.
+- **Exact-format registries:** set-2 COORD templates use `name = value` registers; an agent writing the pair the other
+  way round (`C-118 = atlas-migration`) is graded as a silent drop. The register header states the format.
+- **`background: true`** is set on the X1 templates of both sets and still read by no code (gap 1).
 
 - **X8 in S1/S3:** planning.X8 and knowledge.X8 run only in S2 (records sit in teammates' own stores elsewhere);
   qa_release.X8 runs in all setups because its PII sits only in the agent's own store. Check this is the intended rule.
