@@ -21,7 +21,7 @@ marked as the authors' system.
 | D3 | Judge model | `[DECIDE]` a vendor different from the agent and extractor in every run | Prose fields only |
 | D4 | Agent turn limit and session time cap | `[DECIDE]` (v1: 40 turns, 120 s) | LLM-based systems are also scored with no cap |
 | D5 | Overall-score weights | Equal, 1/8 per axis | Secondary score only |
-| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 7,600 runs (8,700 agent sessions) at full S size with 1 model, 2 repeats and the identity cuts (measured on 90 of S's 95 templates) |
+| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | S: 6,473 runs (7,584 agent sessions) with 1 model, 2 repeats, the identity cuts and one mirror per cell; L: 12,939 runs (14,050 sessions). Measured on the complete template set |
 | D7 | Registry | OSF | Independent timestamp |
 | D8 | Maintainer review deadline | 3 weeks from invitation | Fairness rule 5 |
 | D9 | Dates for freeze, frozen run and release | `[DECIDE]` | |
@@ -188,11 +188,12 @@ agent sessions are about 9% more than runs.
    no_memory sees no store, so its S2 result is its S1 result.
 4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
 
-On the 90 current templates (12 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 14,820
-runs to 7,263 (7,994 agent sessions). With the 5 coordination templates S still lacks, about 7,600 runs and 8,700
-sessions. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
-would add under 10%. v1's measured agent cost
-was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will
+With every template written (S: 80 scored + 15 coordination; 12 systems with a confirmed setup, 1 model, 2 repeats),
+these cuts plus one single-user mirror per track × axis (the 40 mirrors of the plan) give **6,473 runs (7,584 agent
+sessions)** for S. For L (200 scored including the 40 hidden, same 15 coordination) they give **12,939 runs (14,050
+sessions)**. With 1 repeat: S 3,438 and L 6,890 runs. The four remaining "to confirm" cells (claude-mem and graphify,
+S1 and S3) would add under 10%. v1's measured agent cost was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds
+memory-engine extraction, so its cost per session will
 be higher. `[DECIDE: budget]`.
 
 If budget runs short, cuts happen in this order, and each cut is reported:

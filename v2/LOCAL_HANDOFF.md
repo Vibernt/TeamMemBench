@@ -58,13 +58,14 @@ prompt caching working (Anthropic needs a prompt above its per-model minimum, 51
 
 ## 5. Known gaps and things to check
 
-1. **Background haystack does not exist.** Three templates set `background: true` (coding.X1, knowledge.X1, qa_release.X1);
-   the flag is carried into tasks but nothing adds background records yet. Either build it or drop the flag.
+1. **Background haystack: decided not to build** (handoff T7). X1 difficulty comes from distractors, as the plan says.
+   The `background: true` flag on three templates is carried but unused.
 2. **Setup-matrix entries marked `to_confirm`** (setup support or native delete) are excluded from `runnable_setups` until checked against each package's docs.
 3. **v1 sandbox strips `AGENTS.md` / `CLAUDE.md`.** v2's materialiser keeps them in the task repo on purpose (they are the
    S1 knowledge-sharing channel). Don't route v2 runs through `teammembench/runner/sandbox.py`.
-4. **Hidden set (~20%) must never be committed.** The repo is public. Keep hidden templates in a private repo or
-   encrypted store, and record only their sha256 in the prereg.
+4. **Hidden set (~20%) must never be committed in plain text.** The repo is public. Done: 40 templates are committed
+   only as `v2/hidden/hidden_set.tar.gz.enc` plus a sha256 manifest. Decrypt with `hidden decrypt` and
+   `TMB_HIDDEN_PASSPHRASE`, which was given in chat only. Record the manifest hash in the prereg.
 5. **Chroma adapter is a reference, not reviewed.** Its departures (one document per conversation message; S2 in-process
    unless `CHROMA_HOST`) need maintainer review in Phase 3. Pin the version at freeze.
 6. **Conversation chunking** for every adapter is a departure to log; the spec asks for the system's native ingestion where one exists.

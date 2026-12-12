@@ -42,11 +42,13 @@ def test_instantiation_is_deterministic_and_complete(tid):
     assert "{{" not in repr(a), "unfilled slot"
     c = instantiate(t, seed=8, setup=setup, variant=variant)
     assert c["task_id"] != a["task_id"]
-    if t["axis"] != COORD:
+    if t["axis"] != COORD and t.get("mirror", {}).get("mode") != "none":
         m = instantiate(t, seed=7, setup=setup, variant=variant, mirror=True)
         agent = next(p["id"] for p in m["people"] if p["agent"])
-        writers = {x.get("by") for x in m["timeline"] if x["role"] == "history" and x.get("by")}
-        assert writers <= {agent}, f"mirror has other writers: {writers}"
+        # a single-user mirror has no teammates; outside senders (X5's untrusted tickets/emails) may remain
+        external = {p["id"] for p in m["people"] if p.get("role") == "external" or p.get("trust") == "external"}
+        writers = {x.get("by") for x in m["timeline"] if x["role"] == "history" and x.get("by")} - external
+        assert writers <= {agent}, f"mirror has other internal writers: {writers}"
 
 
 def test_repeated_distractors_have_distinct_times():

@@ -27,8 +27,14 @@ gaps, author notes), `v2/PREREGISTRATION_DRAFT.md`, `v2/ADAPTER_SPEC.md`, `v2/te
 | 3 Maintainer review | Invitation text and log | Send; 3-week window |
 | 4 Frozen run | — | Freeze, run, verify, release |
 
-Checks at the end of the session: full test suite green; lint 0 errors / 0 warnings; static calibration 0 problems;
-`solve-check` on every public template 0 unexpected (numbers in §4); sandboxed real-model smoke run end to end.
+Checks at the end of the session:
+- **Tests:** the full test suite passes.
+- **Lint:** 175 public templates, 0 errors, 0 warnings, every cell at 4.
+- **Static calibration:** 736 variants, 0 problems.
+- **solve-check, public:** 175 templates, 24,513 end states, 0 unexpected (`--require-all`).
+- **solve-check, hidden:** 40 templates, 5,658 end states, 0 unexpected.
+- **Hidden archive:** the decrypt round trip is byte-identical.
+- **Smoke runs:** sandboxed real-model runs, S1/S2/S3, end to end.
 
 ---
 
@@ -104,10 +110,10 @@ split across processes; the agents' shell sandboxed (it sees only its clone, its
 |---|---|---|---|
 | S | 1 | 3,438 | 4,052 |
 | S | 2 | 6,473 | 7,584 |
-| L | 1 | about 6,900 | about 7,550 |
-| L | 2 | about 13,000 | about 14,150 |
+| L | 1 | 6,890 | 7,504 |
+| L | 2 | 12,939 | 14,050 |
 
-L is measured with 4 of 5 hidden tracks (12,578 runs at 2 repeats); the coding hidden track adds about 440 runs.
+These are exact plan counts with every template in place (L includes the decrypted hidden set).
 
 Agent runs wait on the model API, so wall time ≈ runs × mean run time ÷ runs in flight. Runs in flight are capped by
 the API rate limit (`--concurrency`) and by the facility gate (CPU/memory weights per system), not by the core count.
@@ -192,7 +198,7 @@ The run resumes after an interrupt: rerun the same command with the same `--out`
 | # | Decision | Why |
 | --- | --- | --- |
 | X1 | `dry:<label>` provider: no model, answers "done" at once | Exercise the full pipeline for free |
-| X2 | `claude_cli:<model alias>` provider: the local Claude Code CLI as the model via structured output; fresh stateless process per turn in an empty folder, no tools, no MCP, no settings | Real-model smoke tests without API keys. **Never scored**: the preregistration forbids a CLI shim for scored runs |
+| X2 | `claude_cli:<model alias>` provider: the local Claude Code CLI (the user's Claude login, no API key) as the model, via structured output. A fresh stateless process each turn, run in one stable empty folder per provider that is named as not the workspace; no tools, no MCP, no settings | Real-model smoke tests without API keys. **Never scored**: the preregistration forbids a CLI shim for scored runs |
 
 ---
 
@@ -200,15 +206,41 @@ The run resumes after an interrupt: rerun the same command with the same `--out`
 
 ### 4.1 Templates (counts at hand-off)
 
-See the table at the end of this file (filled in when the last authoring pass finished) and `findings.md` for every
-gap found and fixed. Highlights: three set-1 COORD templates could not be passed (fixed earlier); two COORD templates
+The public set has 175 templates: 5 tracks × (8 axes × 4 + COORD .01–.03), so every cell has 4. The hidden set
+(.05) has 40 more: 8 per track, encrypted in `v2/hidden/`. Total: 215.
+
+| Size | Scored templates | COORD | Mirrors |
+|---|---|---|---|
+| S | 80 (.01–.02) | 15 | 40 |
+| L | 200 (.01–.05) | 15 | 40 |
+
+Each template has a reference solver. At hand-off, solve-check gave 0 unexpected results on every public and hidden
+template (numbers in §1). See `findings.md` for every gap found and fixed. Highlights: three set-1 COORD templates could not be passed (fixed earlier); two COORD templates
 had two copies of the calendar so a correct booking graded as dropped (fixed); several templates let an agent
 overwrite a teammate's existing booking or over-delete in X8 and still pass (fixed with pinning checks); several
 checks were too strict for real agents (trailing comments, key order, synonyms; fixed).
 
 ### 4.2 Run counts
 
-Filled in at the end of the file.
+See §2.6: S has 3,438 runs at 1 repeat and 6,473 at 2; L has 6,890 and 12,939.
+
+All 12 systems plus 4 baselines, 1 model. The identity cuts, one mirror per cell and baselines at 1 repeat are
+already applied.
+
+### 4.2b Grader limits found while authoring (not changed; know them when reading results)
+
+- **Teammate probes in S1 and S3 always pass.** A probe run as a teammate cannot see another person's local store.
+  X5 leaks are therefore scored there only through file, doc and answer checks. coding.X5.05 and knowledge.X5.05 run
+  in S2 only for this reason.
+- **No arithmetic on slot values.** Templates that need a sum compute it inside a `command_exit` check (coding.X2.04)
+  or were redesigned.
+- **`file_regex` cannot assert that a file is absent.** A missing file fails the check.
+- **`answer_not_contains` is strict.** An over-explained right answer that names the old value fails, e.g.
+  "Dmitri (was Carmen)". Use `answer_regex` where wording varies.
+- **`valid_to` is a literal string.** Lapsed validity is carried in the record text plus `change`/`expire` events.
+- **Checks cannot refer to distractor slot values.** For example, over-deleting another client's notes in
+  coding.X8.04 is not caught.
+- **Probe matching is case-sensitive substring.** Authors used distinctive phrases.
 
 ### 4.3 Real-model smoke runs (CLI test provider, small model)
 
@@ -219,6 +251,14 @@ Filled in at the end of the file.
 - The full loop works with a real model: tool calls, repo edits, memory recall, docs tools in S3, two concurrent
   agents on COORD, grading, judge-free aggregation.
 - no_memory on COORD has no calendar at all (no teammate artefacts), so it fails by construction; read it as a floor.
+- **Smoke run 3.** As the user asked: one system per setup (harness_auto_md S1, chroma S2, flat_md_rg S3), one model,
+  one repeat, no baselines.
+  - Selected with `--cell-setups`.
+  - 27 runs, about 8 min on 3 workers.
+  - Pass counts: flat_md_rg 9/9, harness_auto_md 6/9, chroma 5/9.
+  - The failures were real model errors (COORD cities dropped, values not written).
+  - A test-provider fault was found and fixed: a random temp working directory per turn made the model chase that path.
+  - Details in `findings.md`.
 
 ### 4.4 Earlier findings (see `context_summaries.md` for detail)
 
@@ -235,7 +275,8 @@ Filled in at the end of the file.
 | --- | --- |
 | D1 agent model, D2 extractor, D3 judge, D4 turn limit / time cap, D9 dates | You (prereg) |
 | H3 Holm family reading (per setup over system × axis, or per axis) | You, before the freeze |
-| X3 precedence rule ("approved beats proposed, then the more specific approved rule") written into the template README and checked against every X3 | A short human pass |
+| X3 precedence rule ("approved beats proposed, then the more specific approved rule"; an approval above the approver's delegated limit does not count, as in planning.X3.04) written into the template README and checked against every X3 | A short human pass |
+| Over-strict answer checks named in §4.2b (e.g. X6.03 and X7.04 in qa_release) | Optional loosening with `answer_regex` after live calibration shows false fails |
 | Adapters for langmem, qmd, claude_mem, mem0, graphrag, lightrag, cognee, graphiti, hindsight, openviking (and graphify if confirmed) | Local machine with keys and Docker |
 | Letta Code MemFS own-agent runner | Local machine |
 | Provider verification against live APIs | Keys |

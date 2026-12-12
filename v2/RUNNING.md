@@ -109,6 +109,7 @@ python -m teammembench.v2 solve-check v2/templates_hidden --solvers v2/templates
 | Reference solutions | `python -m teammembench.v2 solve-check` | for seeds 1–3 × setups × variants × mirror: each template's correct end states pass, its plausible wrong ones fail for the named reason, and doing nothing fails (`v2/solvers/`, format in `teammembench/v2/solved.py`) |
 | Dry pipeline | `python -m teammembench.v2 matrix ... --models dry:x --allow-unsandboxed --out /tmp/dry` | the whole pipeline (build, ingest, snapshots, workers, resume, aggregate) with no model; every run fails its checks |
 | Smoke with a real model, no API key | `--models claude_cli:<model alias>` | drives the local Claude Code CLI as the model through structured output. **Test only**: never scored (the preregistration forbids a CLI shim), marked `test_only` in usage |
+| One system per setup (quick cross-setup check) | `--cell-setups harness_auto_md=S1,chroma=S2,flat_md_rg=S3 --baselines "" --repeats 1` | restricts each named cell to the listed setups (`+` joins several, e.g. `flat_md_rg=S1+S3`); cells not named keep all their setups |
 
 ## Pipeline
 
