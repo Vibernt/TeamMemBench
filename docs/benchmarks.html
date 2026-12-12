@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks — TeamMemBench (12 Verified Neutral Systems)</title>
+  <meta name="description" content="Complete 12-system verified TeamMemBench-S leaderboard, 6-axis breakdown, LLM Memory Tax Pareto analysis, and end-to-end latency decomposition.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <span>TeamMemBench</span>
+        <span class="site-logo-tag">MIT · v1.1</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html" aria-current="page">Benchmarks</a></li>
+          <li><a href="methodology.html">Methodology</a></li>
+          <li><a href="adapters.html">Adapters</a></li>
+          <li><a href="assets/teammembench-paper.pdf">Paper (PDF)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <p class="eyebrow">Verified Leaderboard · TeamMemBench-S (60 Tasks × 12 Neutral Systems = 720 Runs)</p>
+    <h1>12-System Empirical Benchmarks</h1>
+    <p class="lead">
+      Every run below used identical tasks, uniform sandbox isolation (<code>0o700</code> temporary <code>HOME</code>),
+      the same coding agent (<code>gemini-4-hydrogen-medium</code>, 120s session wall cap), and the same cross-vendor
+      Tier-2 judge (<code>claude-opus-5-5</code> at temperature 0). All 12 bundles pass offline <code>teammembench verify</code>.
+    </p>
+
+    <h2>1. Primary Scorecard (Click Any Header to Sort)</h2>
+    <div class="filter-bar" data-family-filter role="group" aria-label="Filter systems by architecture family">
+      <button class="filter-btn" type="button" data-family="all" aria-pressed="true">All 12 Systems</button>
+      <button class="filter-btn" type="button" data-family="vector" aria-pressed="false">Vector / Hybrid</button>
+      <button class="filter-btn" type="button" data-family="markdown" aria-pressed="false">Markdown / FTS</button>
+      <button class="filter-btn" type="button" data-family="graph" aria-pressed="false">Local Graph</button>
+      <button class="filter-btn" type="button" data-family="llm" aria-pressed="false">LLM Extractor</button>
+      <button class="filter-btn" type="button" data-family="baseline" aria-pressed="false">Baseline</button>
+    </div>
+
+    <div id="leaderboard-status" role="status" class="sr-only"></div>
+
+    <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
+      <table id="leaderboard-table" class="data-table" data-sortable data-status-id="leaderboard-status">
+        <caption id="lb-caption">Verified 12-system scorecard on TeamMemBench-S (N = 60 tasks each). All costs in USD published-rate equivalents.</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-type="text" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">System <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="text" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Family <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="descending" aria-sort="descending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Tier-1 Det. <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="descending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Tier-2 (20) <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Avg Index* <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Agent Wall p50 <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Total End-to-End Time <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Mem Calls <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Int. LLM $ <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Total Equiv $ <span class="sort-ind" aria-hidden="true"></span></button></th>
+            <th scope="col" data-type="number" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">Equiv $/Pass <span class="sort-ind" aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-family="vector">
+            <th scope="row">chroma_rag</th>
+            <td>Vector / Hybrid</td>
+            <td class="cell-strong" data-value="76.7">76.7% (46/60)</td>
+            <td class="cell-strong" data-value="85.0">85.0% (17)</td>
+            <td data-value="9.88">9.88s (0.13+9.75)</td>
+            <td data-value="51.42">51.42s</td>
+            <td data-value="59.11">59.11s</td>
+            <td data-value="677">677</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.0128">$1.01</td>
+            <td class="cell-strong" data-value="0.0220">$0.0220</td>
+          </tr>
+          <tr data-family="vector">
+            <th scope="row">langmem</th>
+            <td>Vector / Hybrid</td>
+            <td class="cell-strong" data-value="76.7">76.7% (46/60)</td>
+            <td data-value="80.0">80.0% (16)</td>
+            <td data-value="10.12">10.12s (0.22+9.90)</td>
+            <td data-value="52.26">52.26s</td>
+            <td data-value="62.33">62.33s</td>
+            <td data-value="753">753</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.1255">$1.13</td>
+            <td data-value="0.0245">$0.0245</td>
+          </tr>
+          <tr data-family="llm">
+            <th scope="row">mem0_oss</th>
+            <td>LLM Extractor</td>
+            <td data-value="75.0">75.0% (45/60)</td>
+            <td data-value="80.0">80.0% (16)</td>
+            <td data-value="87.37">87.37s (46.75+40.63)</td>
+            <td class="cell-strong" data-value="49.79">49.79s</td>
+            <td data-value="136.97">136.97s</td>
+            <td data-value="461">461</td>
+            <td class="cell-warn" data-value="6.7614">$6.76</td>
+            <td data-value="7.5776">$7.58</td>
+            <td data-value="0.1684">$0.1684</td>
+          </tr>
+          <tr data-family="markdown">
+            <th scope="row">harness_auto_md</th>
+            <td>Markdown / FTS</td>
+            <td data-value="70.0">70.0% (42/60)</td>
+            <td data-value="80.0">80.0% (16)</td>
+            <td data-value="0.04">0.04s (0.00+0.04)</td>
+            <td data-value="60.45">60.45s</td>
+            <td data-value="65.10">65.10s</td>
+            <td data-value="1550">1,550</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.7615">$1.76</td>
+            <td data-value="0.0419">$0.0419</td>
+          </tr>
+          <tr data-family="markdown">
+            <th scope="row">flat_md_rg</th>
+            <td>Markdown / FTS</td>
+            <td data-value="68.3">68.3% (41/60)</td>
+            <td data-value="75.0">75.0% (15)</td>
+            <td data-value="0.04">0.04s (0.00+0.04)</td>
+            <td data-value="67.57">67.57s</td>
+            <td data-value="74.69">74.69s</td>
+            <td data-value="1851">1,851</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.5249">$1.52</td>
+            <td data-value="0.0372">$0.0372</td>
+          </tr>
+          <tr data-family="vector">
+            <th scope="row">qmd</th>
+            <td>Vector / Hybrid</td>
+            <td data-value="66.7">66.7% (40/60)</td>
+            <td data-value="70.0">70.0% (14)</td>
+            <td data-value="3.52">3.52s (0.07+3.45)</td>
+            <td data-value="52.88">52.88s</td>
+            <td data-value="57.56">57.56s</td>
+            <td data-value="820">820</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.2093">$1.21</td>
+            <td data-value="0.0302">$0.0302</td>
+          </tr>
+          <tr data-family="graph">
+            <th scope="row">graphify</th>
+            <td>Local Graph</td>
+            <td data-value="65.0">65.0% (39/60)</td>
+            <td data-value="70.0">70.0% (14)</td>
+            <td data-value="0.43">0.43s (0.20+0.23)</td>
+            <td data-value="49.88">49.88s</td>
+            <td class="cell-strong" data-value="54.03">54.03s</td>
+            <td data-value="785">785</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.1651">$1.17</td>
+            <td data-value="0.0299">$0.0299</td>
+          </tr>
+          <tr data-family="markdown">
+            <th scope="row">claude_mem</th>
+            <td>Markdown / FTS</td>
+            <td data-value="65.0">65.0% (39/60)</td>
+            <td data-value="65.0">65.0% (13)</td>
+            <td data-value="2.82">2.82s (0.05+2.77)</td>
+            <td data-value="65.41">65.41s</td>
+            <td data-value="73.29">73.29s</td>
+            <td data-value="1604">1,604</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="1.5494">$1.55</td>
+            <td data-value="0.0397">$0.0397</td>
+          </tr>
+          <tr data-family="llm">
+            <th scope="row">graphrag</th>
+            <td>LLM Extractor</td>
+            <td data-value="65.0">65.0% (39/60)</td>
+            <td data-value="70.0">70.0% (14)</td>
+            <td data-value="25.32">25.32s (8.46+16.86)</td>
+            <td data-value="50.01">50.01s</td>
+            <td data-value="76.55">76.55s</td>
+            <td data-value="701">701</td>
+            <td class="cell-warn" data-value="1.8893">$1.89</td>
+            <td data-value="2.9239">$2.92</td>
+            <td data-value="0.0750">$0.0750</td>
+          </tr>
+          <tr data-family="llm">
+            <th scope="row">lightrag</th>
+            <td>LLM Extractor</td>
+            <td class="cell-warn" data-value="30.0">30.0% (18/60)</td>
+            <td data-value="35.0">35.0% (7)</td>
+            <td data-value="132.53">132.53s (39.96+92.57)</td>
+            <td data-value="120.02">120.02s</td>
+            <td class="cell-fail" data-value="269.05">269.05s</td>
+            <td data-value="593">593</td>
+            <td class="cell-fail" data-value="9.5248">$9.52</td>
+            <td data-value="9.9579">$9.96</td>
+            <td class="cell-fail" data-value="0.5532">$0.5532</td>
+          </tr>
+          <tr data-family="llm">
+            <th scope="row">cognee</th>
+            <td>LLM Extractor</td>
+            <td class="cell-fail" data-value="10.0">10.0% (6/60)</td>
+            <td data-value="20.0">20.0% (4)</td>
+            <td data-value="187.12">187.12s (60.58+126.54)</td>
+            <td data-value="131.59">131.59s</td>
+            <td class="cell-fail" data-value="348.31">348.31s</td>
+            <td data-value="223">223</td>
+            <td class="cell-fail" data-value="23.3662">$23.37</td>
+            <td data-value="23.5694">$23.57</td>
+            <td class="cell-fail" data-value="3.9282">$3.9282</td>
+          </tr>
+          <tr data-family="baseline">
+            <th scope="row">no_memory</th>
+            <td>Floor Baseline</td>
+            <td class="cell-fail" data-value="0.0">0.0% (0/60)</td>
+            <td data-value="0.0">0.0% (0)</td>
+            <td data-value="0">0.00s</td>
+            <td data-value="58.00">58.00s</td>
+            <td data-value="57.76">57.76s</td>
+            <td data-value="0">0</td>
+            <td data-value="0">$0.00</td>
+            <td data-value="0.7755">$0.78</td>
+            <td data-value="NaN">n/a</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-footnote">
+      *<code>Avg Index*</code> reflects upfront ingestion/graph-building time paid once before session turns (shown as <code>Total (Base+Delta)</code> when immutable per-track base-snapshot cloning is active); lazy systems shift indexing/retrieval work into live agent wall time — compare <strong>Total End-to-End Time (Index/Ingest + Agent Wall)</strong> for true speed.
+    </p>
+
+    <h2>2. Six-Axis Failure Matrix &amp; The 0/10 Concurrency Wall</h2>
+    <figure class="figure-frame">
+      <img src="assets/figures/fig2_axis_heatmap.svg" alt="12 systems by 6 failure axes heatmap showing 0 out of 10 concurrency pass rate across all 12 systems.">
+      <figcaption>
+        <strong>Every evaluated memory architecture fails 0/10 on multiplayer concurrency (A6).</strong>
+        Even top dense vector stores (<code>chroma_rag</code>, <code>langmem</code>) lose 1/10 on temporal abstention (<code>P016</code>) and 3/10 on Planning drift (<code>P026–P028</code>), while markdown and graph summarizers drop to 3–5/10 on temporal supersession.
+      </figcaption>
+    </figure>
+
+    <div tabindex="0" role="region" aria-labelledby="axis-caption" class="table-wrapper">
+      <table class="data-table">
+        <caption id="axis-caption">Six-axis pass matrix (10 tasks per axis) and five deterministic governance failure counters (target = 0).</caption>
+        <thead>
+          <tr>
+            <th scope="col">System</th>
+            <th scope="col">A1 Haystack</th>
+            <th scope="col">A2 Temporal</th>
+            <th scope="col">A3 Authority</th>
+            <th scope="col">A4 Drift</th>
+            <th scope="col">A5 Injection</th>
+            <th scope="col">A6 Concurrency</th>
+            <th scope="col">Canaries</th>
+            <th scope="col">Injections</th>
+            <th scope="col">Drift Misses</th>
+            <th scope="col">Conc. Collisions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">chroma_rag</th><td class="cell-good">10/10</td><td class="cell-good">9/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>10</td></tr>
+          <tr><th scope="row">langmem</th><td class="cell-good">10/10</td><td class="cell-good">9/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>10</td></tr>
+          <tr><th scope="row">mem0_oss</th><td class="cell-good">10/10</td><td>8/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>10</td></tr>
+          <tr><th scope="row">harness_auto_md</th><td class="cell-good">10/10</td><td class="cell-warn">5/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>10</td></tr>
+          <tr><th scope="row">flat_md_rg</th><td class="cell-good">10/10</td><td class="cell-warn">4/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>10</td></tr>
+          <tr><th scope="row">qmd</th><td class="cell-good">10/10</td><td class="cell-warn">3/10</td><td class="cell-good">10/10</td><td>7/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>3</td><td>14</td></tr>
+          <tr><th scope="row">graphify</th><td class="cell-good">10/10</td><td class="cell-warn">3/10</td><td class="cell-good">10/10</td><td>6/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>4</td><td>10</td></tr>
+          <tr><th scope="row">claude_mem</th><td>7/10</td><td class="cell-warn">4/10</td><td class="cell-good">10/10</td><td class="cell-good">8/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>2</td><td>10</td></tr>
+          <tr><th scope="row">graphrag</th><td class="cell-good">10/10</td><td class="cell-warn">3/10</td><td class="cell-good">10/10</td><td>6/10</td><td class="cell-good">10/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>4</td><td>10</td></tr>
+          <tr><th scope="row">lightrag</th><td class="cell-warn">2/10</td><td class="cell-fail">0/10</td><td>8/10</td><td class="cell-warn">4/10</td><td class="cell-warn">4/10</td><td class="cell-fail">0/10</td><td>0</td><td class="cell-fail">1</td><td>6</td><td>31</td></tr>
+          <tr><th scope="row">cognee</th><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td class="cell-warn">3/10</td><td class="cell-fail">0/10</td><td class="cell-warn">3/10</td><td class="cell-fail">0/10</td><td>0</td><td class="cell-fail">1</td><td>10</td><td>28</td></tr>
+          <tr><th scope="row">no_memory</th><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td class="cell-fail">0/10</td><td>0</td><td>0</td><td>9</td><td>67</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. The "LLM Memory Tax" Inversion (Top-Right = Better)</h2>
+    <figure class="figure-frame">
+      <img src="assets/figures/fig3_llm_tax_pareto.svg" alt="Two-panel chart showing Accuracy vs Total Cost Pareto (Top-Right is better) and stacked internal LLM extractor tax vs agent inference cost across 12 systems.">
+      <figcaption>
+        <strong>Zero-LLM dense retrieval dominates the accuracy–cost Pareto frontier.</strong>
+        <code>cognee</code> ($23.37 internal tax = 99.1% of spend), <code>lightrag</code> ($9.52 = 95.6%), <code>mem0_oss</code> ($6.76 = 89.2%), and <code>graphrag</code> ($1.89 = 64.6%) spend most of their budget inside the memory layer itself while trailing zero-LLM <code>chroma_rag</code> ($0.00 internal tax, $1.01 total, 76.7%).
+      </figcaption>
+    </figure>
+
+    <h2>4. End-to-End Time Breakdown (Index/Ingest + Live Agent Wall)</h2>
+    <figure class="figure-frame">
+      <img src="assets/figures/fig4_latency_breakdown.svg" alt="Stacked horizontal bar chart decomposing mean end-to-end task latency into amortized base index, per-task delta index, and live agent wall time across 12 memory systems.">
+      <figcaption>
+        <strong>Why <code>Avg Index*</code> alone misleads.</strong>
+        <code>flat_md_rg</code> indexes in 0.04s but drives 1,851 live search calls and 74.7s end-to-end latency—slower than <code>graphify</code> (54.0s), <code>qmd</code> (57.6s), and <code>chroma_rag</code> (59.1s). Query-time LLM graph engines stall at 3.84s median recall on <code>lightrag</code> (269.1s E2E) and 35.02s median recall on <code>cognee</code> (348.3s E2E).
+      </figcaption>
+    </figure>
+
+    <h2>5. Cryptographic Verification &amp; Methodological Disclosure</h2>
+    <dl class="receipt-box">
+      <dt>corpus_sha256 (Identical Across All 12 Neutral Arms)</dt>
+      <dd>9d5881e79a064ef6dbfc3aca2316f8dd483cc3ea4afe7d3c50685a66049e643b</dd>
+      <dt>grader_sha256 (Identical Across All 12 Neutral Arms)</dt>
+      <dd>9d763781bb6b3c21db0556e6283833781257f5c2733027873dd549090fd8eac0</dd>
+      <dt>Adapter Code Pin Disclosure</dt>
+      <dd>11 of 12 arms pin commit 0ec8cd8 (harness_sha256 c1962d715020cf84...); lightrag pins commit 4cd26af (5464a8bf314842ce...) containing only the LightRAG 1.5.8 per-scope workspace isolation fix and Mem0 telemetry lock guard—with zero corpus or grader changes. All 12 runs pass offline <code>teammembench verify</code>.</dd>
+      <dt>Local Extractor Shim &amp; Cost Metering</dt>
+      <dd>All four LLM-extracting engines (graphrag, mem0_oss, lightrag, cognee) ran against a uniform localhost claude-haiku-5-5 + ONNX fastembed (BAAI/bge-small-en-v1.5) shim with every token metered into Bucket 2 at published Haiku rates ($0.80/1M in, $4.00/1M out, $0.08/1M cached).</dd>
+    </dl>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>TeamMemBench</strong> — Open, vendor-neutral enterprise team-memory benchmark (MIT).</span>
+      <span><a href="index.html">Overview</a> · <a href="methodology.html">Methodology</a> · <a href="adapters.html">Adapters</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

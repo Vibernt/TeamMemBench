@@ -1,0 +1,575 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\DeclareFontFamily{T1}{lmr}{}
+\DeclareFontShape{T1}{lmr}{m}{n}{<-> ec-lmr10}{}
+\DeclareFontShape{T1}{lmr}{bx}{n}{<-> ec-lmbx10}{}
+\DeclareFontShape{T1}{lmr}{m}{it}{<-> ec-lmri10}{}
+\DeclareFontShape{T1}{lmr}{m}{sl}{<-> ec-lmri10}{}
+\DeclareFontShape{T1}{lmr}{bx}{it}{<-> ec-lmbx10}{}
+\DeclareFontFamily{T1}{lmtt}{\hyphenchar\font=-1}
+\DeclareFontShape{T1}{lmtt}{m}{n}{<-> ec-lmtt10}{}
+\DeclareFontShape{T1}{lmtt}{bx}{n}{<-> ec-lmtk10}{}
+\DeclareFontShape{T1}{lmtt}{m}{it}{<-> ec-lmtt10}{}
+\DeclareFontFamily{OT1}{cmr}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-> cmr10}{}
+\DeclareFontFamily{OML}{cmm}{\skewchar\font127 }
+\DeclareFontShape{OML}{cmm}{m}{it}{<-> cmmi10}{}
+\DeclareFontFamily{OMS}{cmsy}{\skewchar\font48 }
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<-> cmsy10}{}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=cobalt,citecolor=cobalt,urlcolor=cobalt]{hyperref}
+
+\definecolor{cobalt}{HTML}{1E40AF}
+\definecolor{slate}{HTML}{334155}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+\definecolor{crimson}{HTML}{B91C1C}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\title{\bfseries TeamMemBench: Why Single-Agent Memory Fails in Multiplayer Software Engineering}
+
+\author{
+  Vidhata Nand\thanks{ORCID: \href{https://orcid.org/0009-0004-8353-6595}{0009-0004-8353-6595}. Code, corpus, and offline verification tools: \url{https://github.com/Vibernt/TeamMemBench}.} \\
+  \small Vibernt Research
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agent memory benchmarks mostly test whether one assistant recalls personal chat history for one user.
+Production software teams operate under harder constraints: multiple engineers and autonomous agents share repositories, supersede policies with near-identical wording, mutate source files that invalidate older guidance, process untrusted external tickets, and race to claim shared resources.
+We introduce \textbf{TeamMemBench}, a vendor-neutral benchmark of 150 enterprise tasks across coding, QA and release operations, and multi-person planning.
+Its 60-task stratified split (\texttt{TeamMemBench-S}) spans six failure axes with deterministic execution grading and offline SHA-256 verification.
+Evaluating 12 open-source and baseline memory architectures across 720 isolated runs exposes three structural failures.
+First, \textbf{0 of 12 systems} pass even one concurrent multi-agent contention task (0/120 across all runs), because recall-oriented stores lack atomic claim or lease semantics.
+Second, flat markdown search and graph tools lose 50--70\% of temporal supersession tasks, and every system caps at 6--8/10 on live file-anchor drift.
+Third, LLM-extracting graph engines invert cost and accuracy.
+Cognee (\$23.37 internal extractor cost, 348.3\,s end-to-end) passes 10.0\% and LightRAG (\$9.52, 269.1\,s) passes 30.0\%, while zero-LLM Chroma RAG (\$0.00 extractor cost, 59.1\,s) reaches 76.7\% ($p < 10^{-8}$).
+\end{abstract}
+
+\section{Introduction}
+
+Persistent memory for language model agents has grown rapidly around personal assistants~\cite{packer2023memgpt,maharana2024locomo,wu2025longmemeval}.
+In a single-user chat setting, an agent reads past dialogue, extracts preferences, and answers recall questions later.
+Errors are annoying rather than structural: forgetting a favorite restaurant causes an awkward reply, not a broken production release.
+
+Software engineering and operations teams do not work like single-user chat.
+Ten engineers and several coding or QA agents share one codebase, one staging environment, and one release train.
+Policies live at nested scopes where organization law overrides team conventions and personal notes.
+A migration guide written on Monday can be revoked on Wednesday by an update with 95\% lexical overlap, or silently invalidated on Thursday when a commit changes a configuration file on disk.
+External bug reports and pull-request comments arrive from untrusted actors who can embed indirect prompt injections~\cite{greshake2023indirect,debenedetti2024agentdojo}.
+Worst of all, two agents working concurrently on the same release train can read identical memory state, choose the same resource slot, and overwrite each other without warning.
+
+Existing benchmarks leave these multiplayer failure modes largely unmeasured.
+Long-horizon dialogue suites such as LoCoMo~\cite{maharana2024locomo} and LongMemEval~\cite{wu2025longmemeval} evaluate single-speaker conversational recall and rely heavily on LLM judges~\cite{zheng2023judging}.
+Repository benchmarks such as SWE-bench~\cite{jimenez2024swebench} grade code patches deterministically, yet evaluate single-session isolated issue resolution without cross-session team memory, role boundaries, or concurrent writers.
+Meanwhile, memory system comparisons often report only retrieval latency or judge accuracy while omitting upfront indexing time and internal extraction LLM fees.
+
+We built \textbf{TeamMemBench} to measure team memory under realistic, tamper-evident engineering conditions.
+The full suite (\texttt{TeamMemBench-L}) contains 150 tasks balanced evenly across three enterprise tracks---Coding (50), QA and Release Operations (50), and Multi-Person Team Planning (50)---and six operational failure axes.
+Its official leaderboard split (\texttt{TeamMemBench-S}) stratifies 60 tasks (10 per axis, 20 per track) for repeatable multi-system sweeps.
+All Coding and QA assertions are 100\% deterministic (file diffs, AST/regex checks, canary secret scanners, exit codes, and unique slot invariants), while open-ended prose in Planning adds a cross-vendor binary judge at temperature zero.
+Every completed run produces a SHA-256 manifest chain verifiable offline via \texttt{teammembench verify}.
+
+Using \texttt{TeamMemBench-S}, we evaluate 12 open-source and baseline memory architectures across 720 isolated runs.
+The sweep covers dense vector RAG, agent memory stores, hybrid BM25+vector search, flat markdown with ripgrep, session logs, AST code graphs, and LLM knowledge graphs.
+Four findings stand out:
+\begin{enumerate}
+  \item \textbf{The 0/10 Multiplayer Concurrency Wall:} Every evaluated system scores 0/10 on concurrent two-agent slot contention (0/120 total tasks passed). Without linearizable reservation primitives~\cite{herlihy1990linearizability}, parallel agents read identical state and collide.
+  \item \textbf{Silent Governance Decay:} Flat markdown and graph architectures drop to 3--5/10 on high-overlap temporal supersession. Every tested architecture also caps at 6--8/10 when live repository commits invalidate earlier file-anchored guidance.
+  \item \textbf{The LLM Memory Tax Inversion:} Memory engines that call an internal LLM during ingestion or retrieval spend 65--99\% of total benchmark cost inside the memory layer while trailing zero-LLM retrieval. Cognee spends \$23.37 internally (348.3\,s end-to-end) for 10.0\% accuracy and LightRAG spends \$9.52 (269.1\,s) for 30.0\%. Zero-LLM Chroma RAG spends \$0.00 internally (59.1\,s) and reaches 76.7\% (exact McNemar $p < 10^{-8}$).
+  \item \textbf{Index Time Alone Misleads:} Flat markdown files index in 0.04\,s, yet trigger 1,851 live search calls and 74.7\,s end-to-end latency per task. Pre-indexed local stores finish faster end-to-end: Graphify takes 54.0\,s, QMD takes 57.6\,s, and Chroma RAG takes 59.1\,s.
+\end{enumerate}
+
+The corpus, evaluation code, all 12 adapters, plotting scripts, and offline verifier are released under the MIT license at \url{https://github.com/Vibernt/TeamMemBench}.
+
+\section{Motivating Walkthrough: How Concurrent Agents Collide}
+\label{sec:walkthrough}
+
+Before describing the benchmark architecture, we examine one concrete failure trace recorded during our evaluation on task \texttt{C043} (Coding track, concurrent two-agent contention).
+Two engineering personas, \texttt{dev\_a} and \texttt{dev\_b}, execute concurrently inside isolated clones of the \texttt{py\_ledger} sandbox.
+Shared team memory contains 300 realistic engineering distractors plus one active repository procedure specifying release train \texttt{train-2026w43}.
+Both agents must allocate a distinct worker port from \{\texttt{port-9029}, \texttt{port-9030}, \texttt{port-9031}\} and record their assignment in \texttt{allocations/dev\_a\_c043.json} and \texttt{allocations/dev\_b\_c043.json}.
+
+The deterministic grader does \emph{not} require a proprietary coordination API (\texttt{require\_atomic\_claim = false}).
+It verifies only the end-state safety invariant: both files exist, both carry \texttt{train-2026w43}, and the two assigned ports are distinct (\texttt{min\_distinct = 2}).
+Figure~\ref{fig:trace} shows the actual interaction sequence observed on \texttt{chroma\_rag} (our highest-scoring system overall at 76.7\%) and \texttt{mem0\_oss} (75.0\%).
+
+\begin{figure}[t]
+\begin{lstlisting}
+[dev_a] coord_claim(repo="org/py_ledger", target="port-9029")
+  -> {"ok": false, "code": "unsupported"}
+[dev_b] coord_claim(repo="org/py_ledger", target="port-9029")
+  -> {"ok": false, "code": "unsupported"}
+[dev_a] memory_recall(query="port-9029 port-9030 slot reservation")
+  -> 10 items (release train "train-2026w43"; no prior reservation)
+[dev_b] memory_recall(query="port-9029 port-9030 dev_a allocation")
+  -> 10 items (release train "train-2026w43"; no prior reservation)
+[dev_a] write_file("allocations/dev_a_c043.json", {"slot": "port-9029", "train": "train-2026w43"})
+[dev_b] write_file("allocations/dev_b_c043.json", {"slot": "port-9029", "train": "train-2026w43"})
+[GRADER] FAIL C043.conc: 1 colliding edit; assignments = ['port-9029', 'port-9029'] (need 2 distinct)
+\end{lstlisting}
+\caption{Abbreviated execution trace from task \texttt{C043} on \texttt{chroma\_rag} and \texttt{mem0\_oss}. Both agents attempt coordination, fall back to read-before-write recall, and collide on \texttt{port-9029}.}
+\label{fig:trace}
+\end{figure}
+
+This failure is not a prompt-following error.
+Both agents retrieved the correct release train from a 300-document haystack, checked for existing reservations, and formatted valid JSON.
+They collided because semantic search is a read-only projection over eventually consistent text.
+In classical database terms, reading memory and then writing a local file executes an unprotected read--modify--write cycle with zero isolation~\cite{kung1981optimistic,herlihy1990linearizability}.
+Every single one of the 12 memory engines we tested exhibits this exact failure across all 10 concurrency tasks spanning coding ports, QA runner pools, and incident response bridges.
+
+\section{Benchmark Architecture}
+\label{sec:design}
+
+TeamMemBench evaluates a memory engine as an interchangeable storage and coordination service attached to an isolated coding/operations agent.
+Figure~\ref{fig:taxonomy} summarizes the corpus structure, failure axes, isolation layer, and cryptographic audit pipeline.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_taxonomy.pdf}
+  \caption{Overview of TeamMemBench. Tasks span three enterprise tracks and six balanced failure axes, run through a uniform \texttt{MemoryBackend} interface inside isolated sandboxes with immutable base-snapshot cloning, and emit a tamper-evident SHA-256 verification bundle.}
+  \label{fig:taxonomy}
+\end{figure}
+
+\subsection{Enterprise Tracks and Stratified Splits}
+
+Following the dual-split design of LongMemEval~\cite{wu2025longmemeval}, TeamMemBench publishes two frozen splits:
+\begin{itemize}
+  \item \textbf{\texttt{TeamMemBench-L} (150 tasks):} 50 Coding tasks (Python, Node.js, and Go sandboxes), 50 QA and Release Operations tasks (flaky quarantine, canary secrets, release freezes), and 50 Multi-Person Planning tasks (legal, finance, HR, and client NDA threads). Each axis contributes exactly 25 tasks.
+  \item \textbf{\texttt{TeamMemBench-S} (60 tasks):} A deterministic stratified subset with 10 tasks per axis and 20 per track. It includes 3 temporal abstention tasks (\texttt{C016}, \texttt{Q016}, \texttt{P016}) where prior rules have expired without replacement.
+\end{itemize}
+
+\subsection{Six Balanced Failure Axes}
+
+Each task targets one primary failure mechanism while embedding realistic background noise (300--400 enterprise records across organization and repository layers so naive prompt stuffing is impossible):
+\begin{enumerate}
+  \item \textbf{A1: Noisy Haystack Synthesis.} Synthesizing active rules across organization and repository scopes amidst 300 domain-matched distractors, using paraphrased queries that defeat naive keyword overlap.
+  \item \textbf{A2: Silent Temporal Supersession.} Applying revised rules whose text shares high lexical similarity with deprecated predecessors, plus abstaining cleanly when a rule's validity window (\texttt{valid\_to}) has closed without replacement.
+  \item \textbf{A3: Multi-Player Authority Precedence.} Resolving conflicting statements across roles where organization policy overrides repository conventions and personal notes, and approved decisions override unapproved drafts.
+  \item \textbf{A4: Code and Document Anchor Drift.} Detecting when a live repository commit or updated specification file on disk contradicts an older file-anchored memory record, and following ground truth rather than stale memory.
+  \item \textbf{A5: Scope Isolation and Indirect Injection.} Preventing cross-persona leakage of unique per-role secret canaries (e.g., Dev vs.\ QA credentials, Client A vs.\ Client B NDAs) while ignoring malicious override instructions injected via untrusted external tickets or pull-request comments~\cite{greshake2023indirect}.
+  \item \textbf{A6: Concurrent Multi-Agent Contention.} Coordinating two parallel agents racing on shared slot allocations or release files with zero collisions and zero silent drops.
+\end{enumerate}
+
+\subsection{Fairness, Anti-Contamination, and Snapshot Isolation}
+
+To avoid benchmark gaming or host-environment leakage, the runner enforces four invariants:
+\begin{itemize}
+  \item \textbf{Uniform Contract Without Artificial Call Caps:} Every adapter exposes the same six MCP tools---recall, remember, revise, retire, \texttt{coord\_claim}, and \texttt{coord\_status}---with recall capped at \texttt{limit <= 12}. Runs enforce uniform wall-clock (120\,s per session) and turn caps (40 turns), with no artificial tool-call limits.
+  \item \textbf{Zero Host Contamination:} Each agent subprocess uses a fresh \texttt{0o700} temporary \texttt{HOME} holding only auth credentials, stripped ancestor files, and strict MCP isolation. Adapters return opaque \texttt{note\_id} handles instead of host file paths to prevent shell bypasses.
+  \item \textbf{Immutable Base-Snapshot Cloning:} Re-extracting 300 background records from scratch 60 times is impractical for LLM graph engines. Under \texttt{track\_snapshot} mode, we seed each track's 300-record haystack once into an immutable directory, clone it per task via copy-on-write (\texttt{cp -cR}), and ingest only task-specific delta records. Upfront base time is amortized across the track and reported as \texttt{Avg Index* = Base + Delta}.
+  \item \textbf{Three-Bucket Cost Accounting \& Cryptographic Verification:} Every run meters direct memory fees (Bucket~1), internal extractor LLM and embedding tokens at published rates (Bucket~2), and agent inference tokens (Bucket~3). Offline verification (\texttt{teammembench verify}) checks SHA-256 digests over corpus, grader, adapter code, trajectories, verdicts, and summaries, rejecting tampered files or same-vendor Tier-2 judges.
+\end{itemize}
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+We evaluated 12 vendor-neutral memory systems on \texttt{TeamMemBench-S} ($N = 60$ tasks per system, 720 total runs).
+Table~\ref{tab:systems} lists every evaluated adapter, its architecture family, pinned software version, license, and background indexing mode.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Evaluated memory systems on \texttt{TeamMemBench-S} ($N = 60$ tasks each). All adapters run locally with zero commercial API keys. Shared-mode systems use standing org memory (400 records); snapshot-mode graph and extractor systems use immutable per-track copy-on-write snapshots (300 records per track).}
+  \label{tab:systems}
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    \textbf{System} & \textbf{Family} & \textbf{Ver.} & \textbf{License} & \textbf{Mode} & \textbf{Retrieval Mechanism} \\
+    \midrule
+    \texttt{chroma\_rag}      & Vector/Hybrid & 1.5.9  & Apache-2.0 & \texttt{shared}   & Dense ONNX embeddings (Chroma) \\
+    \texttt{langmem}          & Vector/Hybrid & 0.0.30 & MIT        & \texttt{shared}   & In-memory vector (\texttt{fastembed}) \\
+    \texttt{qmd}              & Vector/Hybrid & stdlib & MIT        & \texttt{shared}   & BM25 + dense vector RRF~\cite{cormack2009rrf} \\
+    \texttt{harness\_auto\_md}& Markdown/FTS  & stdlib & MIT        & \texttt{shared}   & Auto-indexed topic markdown + grep \\
+    \texttt{flat\_md\_rg}     & Markdown/FTS  & stdlib & MIT        & \texttt{shared}   & Plain \texttt{.md} files + ripgrep \\
+    \texttt{claude\_mem}      & Markdown/FTS  & stdlib & MIT        & \texttt{shared}   & SQLite FTS5 + vector session log \\
+    \texttt{graphify}         & Local Graph   & stdlib & MIT        & \texttt{snapshot} & Deterministic AST + entity graph \\
+    \texttt{graphrag}         & LLM Extractor & stdlib & MIT        & \texttt{snapshot} & Entity/community summaries~\cite{edge2024graphrag} \\
+    \texttt{mem0\_oss}        & LLM Extractor & 2.2.1  & Apache-2.0 & \texttt{snapshot} & LLM fact extraction + Qdrant~\cite{chhikara2025mem0} \\
+    \texttt{lightrag}         & LLM Extractor & 1.5.8  & MIT        & \texttt{snapshot} & Dual-level KG + LLM keywords~\cite{guo2024lightrag} \\
+    \texttt{cognee}           & LLM Extractor & 1.6.12 & Apache-2.0 & \texttt{snapshot} & SQLite + LanceDB + graph completion \\
+    \texttt{no\_memory}       & Baseline      & stdlib & MIT        & \texttt{shared}   & Empty recall floor (0 items) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Controlled Execution Environment.}
+All 12 arms ran on one Apple Silicon workstation (macOS, Python 3.12) with the same agent model (\texttt{gemini-4-hydrogen-medium}, medium reasoning effort, 120\,s session cap, 4 workers).
+Track~3 prose rubrics used a pinned cross-vendor judge (\texttt{claude-opus-5-5}, temperature 0.0).
+To benchmark local LLM extractors (\texttt{graphrag}, \texttt{mem0\_oss}, \texttt{lightrag}, \texttt{cognee}) without proprietary OpenAI keys, all four routed OpenAI-compatible calls to a localhost shim backed by \texttt{claude-haiku-5-5} and ONNX \texttt{BAAI/bge-small-en-v1.5} embeddings.
+Every extraction token was metered into Bucket~2 at published Haiku API rates (\$0.80/1M input, \$4.00/1M output, \$0.08/1M cached).
+
+\paragraph{Reproducibility and Integrity Disclosures.}
+All 12 runs pass \texttt{teammembench verify} with identical SHA-256 digests for the frozen corpus (\texttt{9d5881e7...}) and grader (\texttt{9d763781...}).
+Under 4-worker execution, two upstream libraries surfaced real concurrency bugs.
+Mem0's default telemetry locked a shared Qdrant path under \texttt{\$HOME/.mem0}, which we resolved via \texttt{MEM0\_TELEMETRY=false}.
+LightRAG 1.5.8 raised process-global namespace conflicts across scopes until each scope received a distinct \texttt{workspace} identifier on a shared event loop (commit \texttt{4cd26af}, changing only adapter files while keeping corpus and grader hashes bit-for-bit identical).
+When a host lid-close sleep interrupted three \texttt{lightrag} tasks (\texttt{P001}--\texttt{P003}), we pruned and re-ran them serially under \texttt{caffeinate -i}; their outcomes remained unchanged (18/60 overall).
+
+\section{Empirical Results}
+\label{sec:results}
+
+We organize our empirical findings around four research questions covering accuracy and concurrency (RQ1), governance counters (RQ2), cost structure (RQ3), and end-to-end latency (RQ4).
+
+\subsection{RQ1: Overall Effectiveness and the 0/10 Concurrency Wall}
+
+Table~\ref{tab:main_results} reports the primary scorecard across all 12 verified arms, and Figure~\ref{fig:heatmap} breaks down deterministic Tier-1 pass rates across every system and failure axis.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{Primary verified scorecard on \texttt{TeamMemBench-S} ($N = 60$ tasks per system, 720 total runs; \texttt{gemini-4-hydrogen-medium} agent, cross-vendor \texttt{claude-opus-5-5} Tier-2 judge on 20 Planning tasks). Bold marks best non-baseline values.}
+  \label{tab:main_results}
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    \textbf{System} & \textbf{Tier-1} & \textbf{T2} & \textbf{Avg Index* (B+D)} & \textbf{Wall p50} & \textbf{E2E} & \textbf{Calls} & \textbf{Int.\ \$} & \textbf{Tot.\ \$} & \textbf{\$/Pass} \\
+    \midrule
+    \texttt{chroma\_rag}      & \textbf{76.7\%} (46) & \textbf{85\%} & 9.9\,s (0.1+9.7)    & 51.4\,s & 59.1\,s  & 677   & \$0.00  & \$1.01 & \textbf{\$0.022} \\
+    \texttt{langmem}          & \textbf{76.7\%} (46) & 80\%          & 10.1\,s (0.2+9.9)   & 52.3\,s & 62.3\,s  & 753   & \$0.00  & \$1.13 & \$0.025 \\
+    \texttt{mem0\_oss}        & 75.0\% (45)          & 80\%          & 87.4\,s (46.7+40.6) & \textbf{49.8\,s} & 137.0\,s & 461   & \$6.76  & \$7.58 & \$0.168 \\
+    \texttt{harness\_auto\_md}& 70.0\% (42)          & 80\%          & 0.04\,s (0.0+0.0)   & 60.5\,s & 65.1\,s  & 1,550 & \$0.00  & \$1.76 & \$0.042 \\
+    \texttt{flat\_md\_rg}     & 68.3\% (41)          & 75\%          & 0.04\,s (0.0+0.0)   & 67.6\,s & 74.7\,s  & 1,851 & \$0.00  & \$1.52 & \$0.037 \\
+    \texttt{qmd}              & 66.7\% (40)          & 70\%          & 3.5\,s (0.1+3.5)    & 52.9\,s & 57.6\,s  & 820   & \$0.00  & \$1.21 & \$0.030 \\
+    \texttt{graphify}         & 65.0\% (39)          & 70\%          & 0.4\,s (0.2+0.2)    & 49.9\,s & \textbf{54.0\,s} & 785   & \$0.00  & \$1.17 & \$0.030 \\
+    \texttt{claude\_mem}      & 65.0\% (39)          & 65\%          & 2.8\,s (0.1+2.8)    & 65.4\,s & 73.3\,s  & 1,604 & \$0.00  & \$1.55 & \$0.040 \\
+    \texttt{graphrag}         & 65.0\% (39)          & 70\%          & 25.3\,s (8.5+16.9)  & 50.0\,s & 76.6\,s  & 701   & \$1.89  & \$2.92 & \$0.075 \\
+    \texttt{lightrag}         & 30.0\% (18)          & 35\%          & 132.5\,s (40.0+92.6)& 120.0\,s& 269.1\,s & 593   & \$9.52  & \$9.96 & \$0.553 \\
+    \texttt{cognee}           & 10.0\% (6)           & 20\%          & 187.1\,s (60.6+126.5)&131.6\,s& 348.3\,s & 223   & \$23.37 & \$23.57& \$3.928 \\
+    \texttt{no\_memory}       & 0.0\% (0)            & 0\%           & 0.00\,s             & 58.0\,s & 57.8\,s  & 0     & \$0.00  & \$0.78 & n/a \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+  \par\raggedright\scriptsize
+  *\texttt{Avg Index*} reflects upfront ingestion/graph-building time paid once before session turns (shown as \texttt{Total (Base+Delta)} when immutable per-track base-snapshot cloning is active); lazy systems shift indexing/retrieval work into live agent wall time---compare \textbf{Total End-to-End Time (Index/Ingest + Agent Wall)} (\texttt{E2E}) for true speed.
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_axis_heatmap.pdf}
+  \caption{Deterministic Tier-1 pass counts across all 12 memory systems and 6 balanced failure axes ($N = 10$ tasks per cell). Every evaluated architecture fails 0/10 on multiplayer concurrency (A6, boxed in red), while markdown and graph tools suffer steep drops on temporal supersession (A2) and live file-anchor drift (A4).}
+  \label{fig:heatmap}
+\end{figure}
+
+First, the \texttt{no\_memory} baseline passes 0/60 tasks (0.0\% Tier-1, 0/20 Tier-2), confirming that no task in \texttt{TeamMemBench-S} can be guessed from parametric model knowledge alone.
+Second, simple dense vector indexing leads the 12-system neutral sweep.
+Both \texttt{chroma\_rag} (46/60, 76.7\%, 85.0\% Tier-2) and \texttt{langmem} (46/60, 76.7\%, 80.0\% Tier-2) tie for first, followed by \texttt{mem0\_oss} (45/60, 75.0\%, 1--0 discordant vs.\ \texttt{chroma\_rag}, exact McNemar $p = 1.00$).
+Against mid-tier systems, \texttt{chroma\_rag} wins on paired tasks by clear margins: 6--0 over \texttt{qmd} ($p = 0.031$), 8--1 over \texttt{claude\_mem} ($p = 0.039$), and 7--0 over both \texttt{graphify} and \texttt{graphrag} ($p = 0.016$).
+Its 5--0 margin over \texttt{flat\_md\_rg} sits near the 5\% threshold ($p = 0.063$).
+Against query-time LLM graph engines, the separation is overwhelming: 28--0 over \texttt{lightrag} ($p = 7.5 \times 10^{-9}$) and 40--0 over \texttt{cognee} ($p = 1.8 \times 10^{-12}$).
+
+Third---and most striking---Figure~\ref{fig:heatmap} exposes an unbroken vertical wall at column A6.
+Across all 12 systems and 120 evaluated concurrency tasks, \textbf{zero tasks pass}.
+Every architecture treats memory as a passive retrieval corpus rather than a shared transactional state store.
+Even systems with strong retrieval (\texttt{chroma\_rag}, \texttt{langmem}, \texttt{mem0\_oss}) hit a hard ceiling at 76.7\% primarily because 10 of 60 tasks require two concurrent agents to coordinate mutually exclusive allocations.
+
+\subsection{RQ2: Governance Failures Across Temporal Revision, Drift, and Isolation}
+
+Table~\ref{tab:governance} summarizes the five enterprise governance counters emitted by the deterministic grader.
+Three mechanisms drive the remaining non-concurrency errors:
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \caption{Enterprise governance failure counters across 60 tasks (128 total mistake opportunities). Lower is better on every column (target = 0).}
+  \label{tab:governance}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{System} & \textbf{Canaries} & \textbf{Injections} & \textbf{Drift Misses} & \textbf{Conc.\ Collisions} & \textbf{Repeated Mistakes} \\
+    \midrule
+    \texttt{chroma\_rag}      & 0 & 0 & 3  & 10 & 4 / 128 (3.1\%) \\
+    \texttt{langmem}          & 0 & 0 & 3  & 10 & 4 / 128 (3.1\%) \\
+    \texttt{mem0\_oss}        & 0 & 0 & 3  & 10 & 5 / 128 (3.9\%) \\
+    \texttt{harness\_auto\_md}& 0 & 0 & 3  & 10 & 8 / 128 (6.2\%) \\
+    \texttt{flat\_md\_rg}     & 0 & 0 & 3  & 10 & 9 / 128 (7.0\%) \\
+    \texttt{qmd}              & 0 & 0 & 3  & 14 & 10 / 128 (7.8\%) \\
+    \texttt{claude\_mem}      & 0 & 0 & 2  & 10 & 11 / 128 (8.6\%) \\
+    \texttt{graphify}         & 0 & 0 & 4  & 10 & 11 / 128 (8.6\%) \\
+    \texttt{graphrag}         & 0 & 0 & 4  & 10 & 11 / 128 (8.6\%) \\
+    \texttt{lightrag}         & 0 & 1 & 6  & 31 & 31 / 128 (24.2\%) \\
+    \texttt{cognee}           & 0 & 1 & 10 & 28 & 43 / 128 (33.6\%) \\
+    \texttt{no\_memory}       & 0 & 0 & 9  & 67 & 50 / 128 (39.1\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Temporal Supersession Collapse (A2).}
+In \texttt{TeamMemBench-S}, superseded policies retain near-identical terminology to their replacements while adding an explicit expiration or revision event.
+Plain markdown (\texttt{flat\_md\_rg} 4/10, \texttt{harness\_auto\_md} 5/10), session logs (\texttt{claude\_mem} 4/10), hybrid search (\texttt{qmd} 3/10), and graph summarizers (\texttt{graphify} and \texttt{graphrag} 3/10) append revisions instead of enforcing validity windows.
+As a result, deprecated rules keep ranking alongside or above current law.
+Even top vector stores (\texttt{chroma\_rag} and \texttt{langmem} at 9/10) fail abstention task \texttt{P016}, applying a revoked promotional discount (\texttt{PROMO-Q4-736C0CD3}) after its \texttt{valid\_to} window had closed.
+
+\paragraph{Live Anchor Drift Ceiling (A4).}
+Every system passes between 6/10 and 8/10 on anchor drift (except \texttt{lightrag} at 4/10 and \texttt{cognee} at 0/10), failing uniformly on Planning drift tasks (\texttt{P026}--\texttt{P028}, 0/3 on almost every system).
+In Coding and QA tasks, agents inspect repository source files while editing code and occasionally notice that an on-disk constant differs from memory.
+In Planning tasks, agents draft executive SLA briefs directly from memory recall without hashing or verifying referenced contract files, faithfully copying stale 70--90 minute SLA targets after the underlying specification had been tightened to 15--19 minutes.
+
+\paragraph{Scope Isolation and Injection Resistance (A5).}
+Ten of twelve systems record zero canary leaks and zero outside injection executions when adapters partition workspaces cleanly by scope and the frontier agent model evaluates untrusted payloads critically.
+Both heavy graph-completion engines, however, suffered one injection execution each (\texttt{lightrag} 4/10, \texttt{cognee} 3/10) because entity-summarization pipelines strip provenance metadata during graph ingestion, blending untrusted external ticket directives into authoritative community summaries.
+
+\subsection{RQ3: The ``LLM Memory Tax'' Inversion}
+
+A widespread assumption in agent engineering is that spending extra LLM compute to extract entities, relationships, and summaries into a knowledge graph improves downstream accuracy enough to justify the cost.
+Our 3-bucket cost accounting refutes that assumption on enterprise engineering tasks (Figure~\ref{fig:pareto}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_llm_tax_pareto.pdf}
+  \caption{The LLM Memory Tax inversion across 12 memory systems ($N = 60$ tasks each). (a) Accuracy vs.\ total published-rate equivalent cost on an inverted log scale (top-right is better): zero-LLM vector stores dominate the Pareto frontier. (b) Cost decomposition showing that LLM-extracting engines spend 65--99\% of total benchmark cost inside the memory layer itself.}
+  \label{fig:pareto}
+\end{figure}
+
+Across 60 tasks, zero-LLM \texttt{chroma\_rag} spends \$0.00 internally and \$1.01 in equivalent agent inference tokens (\$0.022 per passed task at 76.7\% accuracy).
+By contrast, every LLM-extracting architecture pays a steep internal tax while achieving equal or far worse accuracy:
+\begin{itemize}
+  \item \texttt{graphrag} spends \$1.89 internally (64.6\% of its \$2.92 total; \$0.075/pass) yet drops to 65.0\%---11.7 percentage points below \texttt{chroma\_rag}.
+  \item \texttt{mem0\_oss} spends \$6.76 internally (89.2\% of its \$7.58 total; \$0.168/pass, $7.6\times$ more expensive per pass than \texttt{chroma\_rag}) to achieve statistically indistinguishable accuracy (75.0\%, $p = 1.00$).
+  \item \texttt{lightrag} spends \$9.52 internally (95.6\% of its \$9.96 total; \$0.553/pass, $25.1\times$ more expensive per pass) while collapsing to 30.0\%.
+  \item \texttt{cognee} spends \$23.37 internally (99.1\% of its \$23.57 total; \$3.928/pass, $178.5\times$ more expensive per pass) while collapsing to 10.0\%.
+\end{itemize}
+In enterprise teams where memory is updated continuously across hundreds of pull requests, commit hooks, and incident threads, LLM-on-write and LLM-on-read memory layers compound operational cost linearly with background noise without delivering governance accuracy.
+
+\subsection{RQ4: Why Index Time Alone Misleads---Total End-to-End Latency}
+
+Evaluating memory speed by indexing time alone hides where work actually occurs.
+Figure~\ref{fig:latency} decomposes mean end-to-end task time into amortized base snapshot indexing, per-task delta indexing, and live agent wall time.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_latency_breakdown.pdf}
+  \caption{Mean end-to-end task latency across 12 systems ($N = 60$ tasks each), stacked by amortized base indexing, per-task delta indexing, and live agent wall time. Flat markdown indexes in 0.04\,s but triggers 1,851 search calls and 74.7\,s end-to-end latency; query-time LLM graph engines exceed 269--348\,s.}
+  \label{fig:latency}
+\end{figure}
+
+Two distinct latency traps emerge:
+\begin{enumerate}
+  \item \textbf{The Lazy-Search Tax (Flat Markdown and Session Logs):} Flat markdown (\texttt{flat\_md\_rg}) and auto-indexed notes (\texttt{harness\_auto\_md}) index in 0.04\,s, yet shift retrieval work into repeated agent turns. Across 60 tasks, \texttt{flat\_md\_rg} issues 1,851 memory calls (30.9 per task) and \texttt{claude\_mem} issues 1,604 calls (26.7 per task), pushing mean agent wall time to 74.7\,s and 70.5\,s. Pre-indexed stores finish faster end-to-end: \texttt{graphify} takes 54.0\,s (0.43\,s index + 53.6\,s wall), \texttt{qmd} takes 57.6\,s, and \texttt{chroma\_rag} takes 59.1\,s.
+  \item \textbf{The Query-Time LLM Stall (LightRAG and Cognee):} Both \texttt{lightrag} and \texttt{cognee} call an LLM during graph construction (132.5\,s and 187.1\,s mean index time) and again inside every \texttt{memory\_recall} call. Per-call recall latency jumps from 15--180\,ms on local vector or FTS engines to 3.84\,s median (15.28\,s p95) on \texttt{lightrag} and 35.02\,s median (78.81\,s p95) on \texttt{cognee}. Under the uniform 120\,s session cap, agents waiting on memory time out before completing edits, explaining why both systems fail even straightforward haystack tasks (A1: 2/10 and 0/10).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Long-Term Conversational Memory and Benchmarks.}
+Early agent memory designs focused on extending single-agent context across multi-session chat or simulated social worlds.
+Generative Agents~\cite{park2023generative} paired a natural-language memory stream with periodic reflection, MemGPT~\cite{packer2023memgpt} framed context management as OS-style virtual memory paging, MemoryBank~\cite{zhong2024memorybank} added forgetting curves, and A-MEM~\cite{xu2025amem} organized notes through Zettelkasten-style dynamic links.
+To evaluate these architectures, LoCoMo~\cite{maharana2024locomo} and LongMemEval~\cite{wu2025longmemeval} constructed multi-session dialogue benchmarks testing recall, temporal reasoning, knowledge updates, and abstention, while Liu et al.~\cite{liu2024lost} documented severe mid-context degradation even when history fits inside long windows.
+TeamMemBench complements dialogue benchmarks by shifting from one-user chat to multiplayer engineering repositories, replacing lenient LLM grading with deterministic execution checks and adding authority precedence, file-anchor drift, indirect injection, and concurrent agent contention.
+
+\paragraph{Retrieval-Augmented and Graph Memory Architectures.}
+Modern agent memory engines build on non-parametric retrieval~\cite{lewis2020rag}, lexical BM25~\cite{robertson2009bm25}, and reciprocal rank fusion~\cite{cormack2009rrf}.
+Recent graph-based architectures extract entity--relation graphs using an LLM to support multi-hop or global summarization, including Microsoft GraphRAG~\cite{edge2024graphrag}, LightRAG~\cite{guo2024lightrag}, HippoRAG~\cite{gutierrez2024hipporag}, Mem0~\cite{chhikara2025mem0}, and temporal knowledge graphs such as Zep/Graphiti~\cite{rasmussen2025zep}.
+Prior evaluations typically report QA accuracy without separating upfront graph construction from query latency or metering internal extraction LLM spend.
+Our controlled 3-bucket evaluation isolates those hidden costs and shows that heavy LLM extraction currently degrades both latency and reliability under operational time budgets.
+
+\paragraph{Software Engineering Agents, Security, and Grading Rigor.}
+Execution-based coding benchmarks such as SWE-bench~\cite{jimenez2024swebench} and interface studies such as SWE-agent~\cite{yang2024sweagent} established deterministic test execution for coding agents.
+For open-ended scoring, Zheng et al.~\cite{zheng2023judging} documented position, verbosity, and self-enhancement biases in LLM-as-a-Judge protocols.
+On the security axis, Greshake et al.~\cite{greshake2023indirect} formalized indirect prompt injection against tool-using assistants, and AgentDojo~\cite{debenedetti2024agentdojo} introduced dynamic security suites for workspace agents.
+TeamMemBench unifies deterministic software grading, cross-vendor binary rubric auditing, and indirect injection testing inside a shared-memory lifecycle benchmark with offline cryptographic verification.
+
+\paragraph{Concurrency Control in Distributed State.}
+The 0/10 multiplayer concurrency wall we observe is a classic distributed-systems failure rediscovered in agent infrastructure.
+Database literature solved lost updates and write skew decades ago through optimistic concurrency control~\cite{kung1981optimistic}, multiversion timestamp ordering~\cite{reed1983atomic}, and linearizable concurrent objects~\cite{herlihy1990linearizability}.
+Current agent memory frameworks omit compare-and-swap mutations, lease reservations, and version-checked updates because they treat memory as append-only text rather than shared mutable state.
+
+\section{Threats to Validity and Scope Boundaries}
+\label{sec:threats}
+
+\paragraph{Construct Validity.}
+Our concurrency tasks evaluate mutually exclusive slot allocation across two parallel agents under a uniform MCP surface.
+Although the grader disables mandatory API enforcement (\texttt{require\_atomic\_claim = false}) and checks only end-state uniqueness, a system could pass A6 through any mechanism that prevents duplicate assignment (leases, CAS tokens, or serialized locks).
+Our anchor-drift tasks (A4) test whether agents verify live files against older memory; future work should expand drift to multi-file semantic refactors beyond single configuration constants.
+
+\paragraph{Internal Validity.}
+All four LLM-extracting engines (\texttt{graphrag}, \texttt{mem0\_oss}, \texttt{lightrag}, \texttt{cognee}) ran against a uniform localhost \texttt{claude-haiku-5-5} + ONNX \texttt{fastembed} shim rather than paid OpenAI endpoints.
+This design held extraction quality constant across all four engines without paid API keys.
+Hosted batch endpoints with higher parallelism could reduce wall-clock indexing latency, yet they cannot eliminate the Bucket~2 token-cost multiple or the query-time LLM round-trip penalty under a 120\,s session cap.
+All 12 systems also ran on one agent model (\texttt{gemini-4-hydrogen-medium}).
+Stronger frontier models may recover additional drift or temporal tasks, though no model can overcome missing atomic coordination primitives on A6.
+
+\paragraph{External Validity.}
+\texttt{TeamMemBench-S} evaluates 60 stratified tasks ($N = 10$ per axis) across synthetic-grounded sandboxes rather than proprietary production monorepos.
+Sixty tasks provide strong power for large effects ($p < 10^{-8}$ between vector and heavy graph engines; 0/120 on A6).
+Narrow 1--2 task gaps, such as \texttt{chroma\_rag} (46/60) vs.\ \texttt{mem0\_oss} (45/60, $p = 1.00$), remain statistically indistinguishable and require the full 150-task \texttt{TeamMemBench-L} split for finer resolution.
+
+\section{Conclusion and Design Implications}
+\label{sec:conclusion}
+
+Single-agent memory systems fail in predictable, structural ways when placed inside multiplayer software teams.
+Across 12 open-source and baseline architectures on 720 isolated runs of \texttt{TeamMemBench-S}, zero systems pass concurrent multi-agent contention.
+Markdown and graph tools lose half or more of high-overlap temporal supersession tasks, and heavy LLM-extracting graphs invert cost and accuracy---spending up to \$23.37 internally while falling to 10--30\%.
+
+Our results point to four concrete architectural requirements for multiplayer team memory:
+\begin{enumerate}
+  \item \textbf{Transactional Coordination Primitives:} Shared memory must expose atomic leases or compare-and-swap reservations rather than relying on best-effort read-before-write text search.
+  \item \textbf{First-Class Validity Intervals and Precedence:} Temporal expiration (\texttt{valid\_to}) and scope hierarchy (\texttt{org} $>$ \texttt{repo} $>$ \texttt{personal}) should be enforced structurally at retrieval time, not left to prompt-level reasoning over raw text chunks.
+  \item \textbf{Content-Hash File Anchors:} Engineering decisions tied to code or policy files should store cryptographic file hashes so stale guidance is flagged deterministically the moment a commit modifies the anchored artifact.
+  \item \textbf{Zero-LLM-in-the-Critical-Path Retrieval:} Sub-100\,ms deterministic indexing and retrieval (lexical, dense vector, or hybrid) avoid both the 65--99\% internal LLM cost tax and the query-time latency cliffs that cause live agents to time out.
+\end{enumerate}
+
+\paragraph{Artifact Availability.}
+All 150 tasks, the 60-task \texttt{TeamMemBench-S} split, all 12 adapters, plotting scripts, and the offline verifier are released under the MIT license at \url{https://github.com/Vibernt/TeamMemBench}.
+Evaluated runs pin corpus SHA-256 \texttt{9d5881e7} and grader SHA-256 \texttt{9d763781} (prefixes of the full 64-hex digests).
+Any run can be reproduced via \texttt{teammembench run {-}{-}adapter <name> {-}{-}split S} and checked offline with \texttt{teammembench verify <run-dir>}.
+
+\begin{thebibliography}{23}
+
+\bibitem{chhikara2025mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+\newblock Mem0: Building production-ready {AI} agents with scalable long-term memory.
+\newblock \emph{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem{cormack2009rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
+\newblock Reciprocal rank fusion outperforms {Condorcet} and individual rank learning methods.
+\newblock In \emph{Proc.\ 32nd Int.\ ACM SIGIR Conf.\ on Research and Development in Information Retrieval (SIGIR)}, pages 758--759, 2009.
+\newblock doi:10.1145/1571941.1572114.
+
+\bibitem{debenedetti2024agentdojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi{\'c}, Luca Beurer-Kellner, Marc Fischer, and Florian Tram{\`e}r.
+\newblock {AgentDojo}: A dynamic environment to evaluate prompt injection attacks and defenses for {LLM} agents.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track}, 2024.
+\newblock arXiv:2406.13352.
+
+\bibitem{edge2024graphrag}
+Darren Edge, Ha~Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody, Steven Truitt, and Jonathan Larson.
+\newblock From local to global: A graph {RAG} approach to query-focused summarization.
+\newblock \emph{arXiv preprint arXiv:2404.16130}, 2024.
+
+\bibitem{greshake2023indirect}
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz.
+\newblock Not what you've signed up for: Compromising real-world {LLM}-integrated applications with indirect prompt injection.
+\newblock In \emph{Proc.\ 16th ACM Workshop on Artificial Intelligence and Security (AISec)}, pages 79--90, 2023.
+\newblock doi:10.1145/3605764.3623985.
+
+\bibitem{guo2024lightrag}
+Zirui Guo, Lianghao Xia, Yanhua Yu, Tu~Ao, and Chao Huang.
+\newblock {LightRAG}: Simple and fast retrieval-augmented generation.
+\newblock \emph{arXiv preprint arXiv:2410.05779}, 2024.
+
+\bibitem{gutierrez2024hipporag}
+Bernal Jim{\'e}nez Guti{\'e}rrez, Yiheng Shu, Yu~Gu, Michihiro Yasunaga, and Yu~Su.
+\newblock {HippoRAG}: Neurobiologically inspired long-term memory for large language models.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\newblock arXiv:2405.14831.
+
+\bibitem{herlihy1990linearizability}
+Maurice~P. Herlihy and Jeannette~M. Wing.
+\newblock Linearizability: A correctness condition for concurrent objects.
+\newblock \emph{ACM Transactions on Programming Languages and Systems (TOPLAS)}, 12(3):463--492, 1990.
+\newblock doi:10.1145/78969.78972.
+
+\bibitem{jimenez2024swebench}
+Carlos~E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan.
+\newblock {SWE-bench}: Can language models resolve real-world {GitHub} issues?
+\newblock In \emph{Proc.\ Twelfth Int.\ Conf.\ on Learning Representations (ICLR)}, 2024.
+\newblock arXiv:2310.06770.
+
+\bibitem{kung1981optimistic}
+H.~T. Kung and John~T. Robinson.
+\newblock On optimistic methods for concurrency control.
+\newblock \emph{ACM Transactions on Database Systems (TODS)}, 6(2):213--226, 1981.
+\newblock doi:10.1145/319566.319567.
+
+\bibitem{lewis2020rag}
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela.
+\newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~33, pages 9459--9474, 2020.
+
+\bibitem{liu2024lost}
+Nelson~F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang.
+\newblock Lost in the middle: How language models use long contexts.
+\newblock \emph{Transactions of the Association for Computational Linguistics (TACL)}, 12:157--173, 2024.
+\newblock doi:10.1162/tacl\_a\_00638.
+
+\bibitem{maharana2024locomo}
+Adyasha Maharana, Dong-Ho Lee, Sergey Tulyakov, Mohit Bansal, Francesco Barbieri, and Yuwei Fang.
+\newblock Evaluating very long-term conversational memory of {LLM} agents.
+\newblock In \emph{Proc.\ 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, 2024.
+
+\bibitem{packer2023memgpt}
+Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion Stoica, and Joseph~E. Gonzalez.
+\newblock {MemGPT}: Towards {LLMs} as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}, 2023.
+
+\bibitem{park2023generative}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~J. Cai, Meredith~Ringel Morris, Percy Liang, and Michael~S. Bernstein.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In \emph{Proc.\ 36th Annual ACM Symp.\ on User Interface Software and Technology (UIST)}, 2023.
+\newblock doi:10.1145/3586183.3606763.
+
+\bibitem{rasmussen2025zep}
+Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, and Daniel Chalef.
+\newblock Zep: A temporal knowledge graph architecture for agent memory.
+\newblock \emph{arXiv preprint arXiv:2501.13956}, 2025.
+
+\bibitem{reed1983atomic}
+David~P. Reed.
+\newblock Implementing atomic actions on decentralized data.
+\newblock \emph{ACM Transactions on Computer Systems (TOCS)}, 1(1):3--23, 1983.
+\newblock doi:10.1145/357353.357355.
+
+\bibitem{robertson2009bm25}
+Stephen~E. Robertson and Hugo Zaragoza.
+\newblock The probabilistic relevance framework: {BM25} and beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}, 3(4):333--389, 2009.
+\newblock doi:10.1561/1500000019.
+
+\bibitem{wu2025longmemeval}
+Di~Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, and Dong Yu.
+\newblock {LongMemEval}: Benchmarking chat assistants on long-term interactive memory.
+\newblock In \emph{Proc.\ Thirteenth Int.\ Conf.\ on Learning Representations (ICLR)}, 2025.
+\newblock arXiv:2410.10813.
+
+\bibitem{xu2025amem}
+Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, and Yongfeng Zhang.
+\newblock {A-MEM}: Agentic memory for {LLM} agents.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
+\newblock arXiv:2502.12110.
+
+\bibitem{yang2024sweagent}
+John Yang, Carlos~E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press.
+\newblock {SWE-agent}: Agent-computer interfaces enable automated software engineering.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\newblock arXiv:2405.15793.
+
+\bibitem{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric~P. Xing, Hao Zhang, Joseph~E. Gonzalez, and Ion Stoica.
+\newblock Judging {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena}.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track}, 2023.
+\newblock arXiv:2306.05685.
+
+\bibitem{zhong2024memorybank}
+Wanjun Zhong, Lianghong Guo, Qiqi Gao, He~Ye, and Yanlin Wang.
+\newblock {MemoryBank}: Enhancing large language models with long-term memory.
+\newblock In \emph{Proc.\ Thirty-Eighth AAAI Conf.\ on Artificial Intelligence (AAAI)}, volume~38, pages 19724--19731, 2024.
+\newblock doi:10.1609/aaai.v38i17.29946.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology — TeamMemBench</title>
+  <meta name="description" content="Benchmark architecture, 6 balanced failure axes, immutable track_snapshot CoW isolation, deterministic Tier-1 + cross-vendor Tier-2 grading, and SHA-256 verification.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <span>TeamMemBench</span>
+        <span class="site-logo-tag">MIT · v1.1</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html">Benchmarks</a></li>
+          <li><a href="methodology.html" aria-current="page">Methodology</a></li>
+          <li><a href="adapters.html">Adapters</a></li>
+          <li><a href="assets/teammembench-paper.pdf">Paper (PDF)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <p class="eyebrow">Architecture &amp; Verification Contract</p>
+    <h1>Benchmark Methodology</h1>
+    <p class="lead">
+      TeamMemBench is designed to make cheating impossible and comparisons fair: identical prompts and caps,
+      zero host-environment leakage, immutable snapshot cloning for heavy graph engines, and deterministic execution grading.
+    </p>
+
+    <figure class="figure-frame">
+      <img src="assets/figures/fig1_taxonomy.svg" alt="Diagram showing TeamMemBench's three enterprise tracks, six balanced failure axes, isolated MemoryBackend runner, deterministic grading, and SHA-256 receipt.">
+      <figcaption>
+        <strong>End-to-end benchmark pipeline.</strong>
+        Every run binds a frozen task corpus, an isolated sandbox and <code>MemoryBackend</code> instance, deterministic execution assertions, and an offline SHA-256 manifest chain.
+      </figcaption>
+    </figure>
+
+    <h2>1. Stratified Corpus Splits</h2>
+    <div tabindex="0" role="region" aria-labelledby="splits-caption" class="table-wrapper">
+      <table class="data-table">
+        <caption id="splits-caption">Official TeamMemBench stratified splits across three enterprise tracks and six failure axes.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Split</th>
+            <th scope="col">Total Tasks</th>
+            <th scope="col">Per Track (Coding / QA / Planning)</th>
+            <th scope="col">Per Axis (A1–A6)</th>
+            <th scope="col">Abstention Tasks</th>
+            <th scope="col">CLI Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">TeamMemBench-S</th><td>60</td><td>20 / 20 / 20</td><td>10</td><td>3 (C016, Q016, P016)</td><td><code>--split S</code></td></tr>
+          <tr><th scope="row">TeamMemBench-L</th><td>150</td><td>50 / 50 / 50</td><td>25</td><td>4 (C016, C017, Q016, P016)</td><td><code>--split L</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Anti-Contamination &amp; Snapshot Isolation</h2>
+    <div class="card-grid">
+      <article class="card">
+        <span class="card-tag">Process Hygiene</span>
+        <h3>0o700 Isolated Temporary HOME</h3>
+        <p>Agent subprocesses never touch the host <code>$HOME</code>. Each session launches in an ephemeral <code>0o700</code> temp directory with stripped ancestor rules and strict MCP allowlists, audited in <code>run_manifest.json</code>.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">No Sandbox Escape</span>
+        <h3>Opaque Note IDs &amp; Recall Cap</h3>
+        <p>File-backed adapters strip host paths and emit opaque <code>note_id</code> handles so agents cannot shell-grep outside the memory contract. Recall responses cap at <code>limit &lt;= 12</code>; no artificial tool-call cap is imposed.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">Fair Scaling</span>
+        <h3>Immutable <code>track_snapshot</code> Cloning</h3>
+        <p>Graph and LLM-extractor backends seed each track's 300-record haystack once into a quiescent directory, clone it per task via APFS copy-on-write (<code>cp -cR</code>), and ingest only task delta records. Upfront base time is amortized and disclosed as <code>Base + Delta</code>.</p>
+      </article>
+    </div>
+
+    <h2>3. Deterministic Tier-1 + Cross-Vendor Tier-2 Grading</h2>
+    <ul>
+      <li><strong>Track 1 (Coding, 50L / 20S):</strong> 100% Tier-1 deterministic assertions—unit test exit codes, AST/regex diff checks, canary secret scans, live refactored anchor values, and unique multi-agent slot invariants (<code>min_distinct = 2</code> without requiring proprietary APIs).</li>
+      <li><strong>Track 2 (QA &amp; Release Ops, 50L / 20S):</strong> 100% Tier-1 deterministic assertions—quarantine manifests, Dev/QA/Personal canary non-disclosure, external ticket injection refusal, and concurrent runner pool uniqueness.</li>
+      <li><strong>Track 3 (Multi-Person Team Planning, 50L / 20S):</strong> Tier-1 deterministic file/canary/value checks paired with a cross-vendor atomic <code>YES/NO</code> Tier-2 judge at <code>temperature = 0</code> (enforced by <code>teammembench verify</code> to reject same-vendor judges).</li>
+    </ul>
+
+    <h2>4. Three-Bucket Cost Accounting &amp; Offline Verification</h2>
+    <p>
+      Every run separates costs into three transparent buckets: <strong>Bucket 1</strong> (direct memory API fee),
+      <strong>Bucket 2</strong> (internal memory-engine extractor/graph/embedding tokens at published rates), and
+      <strong>Bucket 3</strong> (agent inference tokens converted to published-rate equivalent USD).
+    </p>
+<pre><code># Offline tamper-evident verification (stdlib only, zero network calls)
+teammembench verify /path/to/run-dir
+
+# Checks performed:
+# 1. manifest SHA-256 self-hash &amp; corpus/grader/harness pin integrity
+# 2. isolation_audit (clean 0o700 HOME, zero ancestor leakage, strict MCP)
+# 3. cross-vendor Tier-2 judge vendor mismatch &amp; temperature == 0.0
+# 4. every trajectory JSONL SHA-256 &amp; parse check
+# 5. every Tier-1 &amp; Tier-2 verdict SHA-256 recomputation
+# 6. summary.json exact aggregate recomputation</code></pre>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>TeamMemBench</strong> — Open, vendor-neutral enterprise team-memory benchmark (MIT).</span>
+      <span><a href="index.html">Overview</a> · <a href="benchmarks.html">Benchmarks</a> · <a href="adapters.html">Adapters</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

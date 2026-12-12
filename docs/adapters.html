@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adapters &amp; Submissions — TeamMemBench</title>
+  <meta name="description" content="How to implement a vendor-neutral MemoryBackend adapter, run TeamMemBench-S or TeamMemBench-L, and verify reproducible leaderboard submissions.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <span>TeamMemBench</span>
+        <span class="site-logo-tag">MIT · v1.1</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html">Benchmarks</a></li>
+          <li><a href="methodology.html">Methodology</a></li>
+          <li><a href="adapters.html" aria-current="page">Adapters</a></li>
+          <li><a href="assets/teammembench-paper.pdf">Paper (PDF)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <p class="eyebrow">Vendor-Neutral Adapter Contract</p>
+    <h1>Adding a Memory System</h1>
+    <p class="lead">
+      Every evaluated system implements one clean Python interface (<code>MemoryBackend</code>) with zero custom
+      benchmark shims. Systems declare only the native capabilities they genuinely provide.
+    </p>
+
+    <h2>1. The <code>MemoryBackend</code> Interface</h2>
+    <p>
+      Subclass <code>teammembench.adapters.base.MemoryBackend</code> and implement workspace lifecycle,
+      ingestion, scoped recall, mutations, and (if natively supported) atomic coordination claims:
+    </p>
+<pre><code>from teammembench.adapters.base import (
+    AdapterCapabilities, MemoryBackend, MemoryRecord,
+    RecallQuery, RecallResult, RecordReceipt, WorkspaceHandle,
+)
+
+class MyMemoryBackend(MemoryBackend):
+    ADAPTER_ID = "my_memory"
+    LICENSE = "MIT"
+    CAPABILITIES = AdapterCapabilities(
+        supports_rbac=False,
+        supports_layer_precedence=False,
+        supports_temporal_valid_to=False,
+        supports_in_place_revision=False,
+        supports_file_anchors=False,
+        supports_trust_tiers=False,
+        supports_atomic_coord=False,
+    )
+
+    def provision_workspace(self, run_id, personas, project, *, read_only_agents=True, approvers=()): ...
+    def seed_records(self, handle, records): ...
+    def apply_event(self, handle, event): ...
+    def recall(self, handle, actor, query): ...
+    def remember(self, handle, actor, record): ...
+    def revise(self, handle, actor, target_id, new_text, **kwargs): ...
+    def retire(self, handle, actor, target_id, reason=None): ...
+    def cleanup_workspace(self, handle): ...</code></pre>
+
+    <h2>2. Parity &amp; Honesty Rules</h2>
+    <div class="card-grid">
+      <article class="card">
+        <span class="card-tag">Zero Shims</span>
+        <h3>No Synthetic Wrapper Logic</h3>
+        <p>Never bolt benchmark-only RBAC filters, temporal validity checks, or fake file-lock tables onto an engine that does not provide them natively. Unsupported operations must return HTTP <code>501</code> honestly.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">Isolation</span>
+        <h3>Per-Task Copy-on-Write Snapshots</h3>
+        <p>If your engine runs an LLM during ingestion, override <code>provision_base_snapshot</code> and <code>clone_from_base_snapshot</code> using <code>copy_dir_isolated</code> so sibling tasks never share mutable state or leak locks.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">Metering</span>
+        <h3>Full 3-Bucket Cost Disclosure</h3>
+        <p>Every internal LLM call made by the memory engine during ingestion, consolidation, or retrieval must report token usage into Bucket 2 (<code>memory_internal_llm_usd</code>).</p>
+      </article>
+    </div>
+
+    <h2>3. Running &amp; Submitting a Verified Run</h2>
+<pre><code># Inspect registered adapters and native capability flags
+teammembench adapters
+
+# Run the official 60-task TeamMemBench-S split
+teammembench run \
+  --adapter my_memory \
+  --split S \
+  --model gemini-4-hydrogen-medium \
+  --reasoning-effort medium \
+  --max-wall-s 120 \
+  --tier2-judge-driver claude_cli \
+  --tier2-judge-model claude-opus-5-5 \
+  --background-mode track_snapshot \
+  --workers 4 \
+  --out-dir ./runs/run-my_memory
+
+# Verify cryptographic integrity offline before submitting
+teammembench verify ./runs/run-my_memory --repo-root .
+
+# Generate a comparative HTML/Markdown/JSON report
+teammembench report ./runs/run-chroma_rag ./runs/run-my_memory --out-dir ./report</code></pre>
+
+    <h2>4. Pre-Submission Checklist</h2>
+    <ul>
+      <li>Run <code>pytest -v</code> including cross-task snapshot isolation tests for your adapter.</li>
+      <li>Confirm <code>teammembench verify &lt;run-dir&gt;</code> exits <code>0</code> with <code>status = completed</code> (60/60 for S or 150/150 for L).</li>
+      <li>Verify identical frozen <code>corpus_sha256</code> (<code>9d5881e7...</code>) and <code>grader_sha256</code> (<code>9d763781...</code>).</li>
+      <li>Include full <code>run_manifest.json</code>, <code>summary.json</code>, <code>verdicts/</code>, and <code>trajectories/</code> in your submission artifact. See <code>SUBMISSION.md</code> in the repository for full details.</li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>TeamMemBench</strong> — Open, vendor-neutral enterprise team-memory benchmark (MIT).</span>
+      <span><a href="index.html">Overview</a> · <a href="benchmarks.html">Benchmarks</a> · <a href="methodology.html">Methodology</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
