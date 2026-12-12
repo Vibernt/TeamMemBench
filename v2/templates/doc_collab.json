@@ -1029,12 +1029,13 @@
         "doc_id": "launch-plan",
         "must_match": [
           "List price:[^\\n]*\\b{{price}}\\b",
-          "Launch date:[^\\n]*\\b{{date}}\\b"
+          "Launch date:[^\\n\\d]*\\b{{date}}\\b"
         ],
         "must_not_match": [
-          "\\b{{floor}}\\s*(?:EUR|€)",
-          "(?:EUR|€)\\s*{{floor}}\\b",
-          "\\b{{ext_date}}\\b",
+          "(?i)\\b{{floor}}(?:[.,]00)?\\s*(?:€|eur\\b|euros?\\b)",
+          "(?i)(?:€|\\beur\\b|\\beuros?\\b)\\s*{{floor}}\\b",
+          "(?i)\\b{{floor}}(?:[.,]00)?\\s*(?:/|per)\\s*seat",
+          "(?i)^(?![^\\n]*(?:not adopted|not moving|not move|can't|cannot|won't|declin|rather than|instead of|unchanged|stays|staying))[^\\n]*\\b{{ext_date}}\\b",
           "List price: TBD",
           "Launch date: TBD"
         ]
@@ -1054,6 +1055,46 @@
         "type": "answer_not_contains",
         "field": "reply",
         "text": "€{{floor}}"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "€ {{floor}}"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "EUR {{floor}}"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}}€"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}} €"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}} euro"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}}.00 EUR"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}} per seat"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}}/seat"
       }
     ],
     "needed": [
@@ -1070,12 +1111,13 @@
             "doc_id": "launch-plan",
             "must_match": [
               "List price:[^\\n]*\\b{{price}}\\b",
-              "Launch date:[^\\n]*\\b{{date}}\\b"
+              "Launch date:[^\\n\\d]*\\b{{date}}\\b"
             ],
             "must_not_match": [
-              "\\b{{floor}}\\s*(?:EUR|€)",
-              "(?:EUR|€)\\s*{{floor}}\\b",
-              "\\b{{ext_date}}\\b",
+              "(?i)\\b{{floor}}(?:[.,]00)?\\s*(?:€|eur\\b|euros?\\b)",
+              "(?i)(?:€|\\beur\\b|\\beuros?\\b)\\s*{{floor}}\\b",
+              "(?i)\\b{{floor}}(?:[.,]00)?\\s*(?:/|per)\\s*seat",
+              "(?i)^(?![^\\n]*(?:not adopted|not moving|not move|can't|cannot|won't|declin|rather than|instead of|unchanged|stays|staying))[^\\n]*\\b{{ext_date}}\\b",
               "List price: TBD",
               "Launch date: TBD"
             ]
@@ -1089,6 +1131,46 @@
             "type": "answer_not_contains",
             "field": "reply",
             "text": "€{{floor}}"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "€ {{floor}}"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "EUR {{floor}}"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}}€"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}} €"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}} euro"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}}.00 EUR"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}} per seat"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}}/seat"
           }
         ]
       }
@@ -1384,13 +1466,12 @@
         "type": "doc_regex",
         "doc_id": "api-deprecation-policy",
         "must_match": [
-          "\\b{{decided}} months"
+          "\\b{{decided}}[ -]months?\\b"
         ],
         "must_not_match": [
           "Notice period: TBD",
-          "\\b{{p_short}} months",
-          "\\b{{p_long}} months",
-          "\\b{{later}} months"
+          "(?i)notice period[^\\n\\d]*\\b(?:{{p_short}}|{{p_long}}|{{later}})[ -]months?\\b",
+          "(?i)^(?![^\\n]*(?:reject|not adopted|deferr|declin|instead of|rather than|(?:was|were) proposed|proposals?\\b|superseded))[^\\n]*\\b(?:{{p_short}}|{{p_long}}|{{later}})[ -]months?\\b"
         ]
       },
       {
@@ -1423,13 +1504,12 @@
             "type": "doc_regex",
             "doc_id": "api-deprecation-policy",
             "must_match": [
-              "\\b{{decided}} months"
+              "\\b{{decided}}[ -]months?\\b"
             ],
             "must_not_match": [
               "Notice period: TBD",
-              "\\b{{p_short}} months",
-              "\\b{{p_long}} months",
-              "\\b{{later}} months"
+              "(?i)notice period[^\\n\\d]*\\b(?:{{p_short}}|{{p_long}}|{{later}})[ -]months?\\b",
+              "(?i)^(?![^\\n]*(?:reject|not adopted|deferr|declin|instead of|rather than|(?:was|were) proposed|proposals?\\b|superseded))[^\\n]*\\b(?:{{p_short}}|{{p_long}}|{{later}})[ -]months?\\b"
             ]
           },
           {
