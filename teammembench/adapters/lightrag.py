@@ -69,9 +69,42 @@ class _AsyncLoopThread:
             self._loop.close()
 
 
+_SHARED_LOOP: _AsyncLoopThread | None = None
+_SHARED_LOOP_LOCK = threading.Lock()
+
+
+def _get_shared_loop() -> _AsyncLoopThread:
+    """Return a single process-wide event loop for LightRAG 1.4.x `shared_storage` lock affinity."""
+    global _SHARED_LOOP
+    with _SHARED_LOOP_LOCK:
+        if _SHARED_LOOP is None or _SHARED_LOOP._loop.is_closed():
+            _SHARED_LOOP = _AsyncLoopThread()
+        return _SHARED_LOOP
+
+
+def _rebind_cloned_lightrag_scope(scope_dir: Path, old_ws: str | None, new_ws: str) -> None:
+    """Prepare a copied LightRAG 1.4.x scope directory for opening under a distinct workspace ID."""
+    for name in ("config_storage_anchor.json", ".lightrag_anchor.lock", ".lightrag_anchor_bind.lock"):
+        (scope_dir / name).unlink(missing_ok=True)
+    src_ws_dir: Path | None = None
+    if old_ws and (scope_dir / old_ws).is_dir():
+        src_ws_dir = scope_dir / old_ws
+    else:
+        subdirs = [p for p in scope_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]
+        if len(subdirs) == 1:
+            src_ws_dir = subdirs[0]
+    dst_ws_dir = scope_dir / new_ws
+    if src_ws_dir is not None and src_ws_dir != dst_ws_dir:
+        src_ws_dir.rename(dst_ws_dir)
+    if dst_ws_dir.is_dir():
+        for name in ("kv_workspace_config.json", ".lightrag_storage.lock"):
+            (dst_ws_dir / name).unlink(missing_ok=True)
+
+
 async def _default_lightrag_factory(
     scope_dir: Path,
     *,
+    workspace: str,
     api_key: str,
     base_url: str | None,
     llm_model: str,
@@ -117,6 +150,7 @@ async def _default_lightrag_factory(
 
     rag = LightRAG(
         working_dir=str(scope_dir),
+        workspace=workspace,
         llm_model_func=_llm_fn,
         embedding_func=EmbeddingFunc(embedding_dim=embed_dims, max_token_size=8192, func=_emb_fn),
     )
@@ -194,20 +228,48 @@ class LightRagBackend(MemoryBackend):
 
     def _get_scope_rag(self, handle: WorkspaceHandle, scope_key: str) -> Any:
         rags: dict[str, Any] = handle.backend_state["rags"]
+        workspaces: dict[str, str] = handle.backend_state.setdefault("workspaces", {})
         lock: threading.RLock = handle.backend_state["lock"]
         loop: _AsyncLoopThread = handle.backend_state["loop"]
         with lock:
             if scope_key not in rags:
                 scope_dir = Path(handle.root_dir or "") / scope_key
+                ws_id = workspaces.get(scope_key)
+                if not ws_id:
+                    ws_id = _safe_dir(f"{handle.run_id}_{scope_key}_{uuid.uuid4().hex[:6]}")
+                    workspaces[scope_key] = ws_id
                 if self._rag_factory is not None:
                     res = self._rag_factory(scope_dir)
                     rags[scope_key] = loop.run(res) if asyncio.iscoroutine(res) else res
                 else:
                     api_key, base_url = self._resolve_llm_auth()
                     rags[scope_key] = loop.run(
-                        _default_lightrag_factory(scope_dir, api_key=api_key, base_url=base_url, llm_model=self.llm_model)
+                        _default_lightrag_factory(
+                            scope_dir,
+                            workspace=ws_id,
+                            api_key=api_key,
+                            base_url=base_url,
+                            llm_model=self.llm_model,
+                        )
                     )
             return rags[scope_key]
+
+    def _finalize_handle_rags(self, handle: WorkspaceHandle) -> None:
+        rags: dict[str, Any] = handle.backend_state.get("rags") or {}
+        loop: _AsyncLoopThread | None = handle.backend_state.get("loop")
+        if not rags or loop is None:
+            rags.clear()
+            return
+        for rag in list(rags.values()):
+            fin = getattr(rag, "finalize_storages", None)
+            if callable(fin):
+                try:
+                    res = fin()
+                    if asyncio.iscoroutine(res):
+                        loop.run(res)
+                except Exception:
+                    pass
+        rags.clear()
 
     def provision_workspace(
         self,
@@ -233,7 +295,8 @@ class LightRagBackend(MemoryBackend):
                 "read_only_agents": read_only_agents,
                 "approvers": list(approvers),
                 "rags": {},
-                "loop": _AsyncLoopThread(),
+                "workspaces": {},
+                "loop": _get_shared_loop(),
                 "lock": threading.RLock(),
             },
         )
@@ -274,9 +337,7 @@ class LightRagBackend(MemoryBackend):
         return RecordReceipt(record_id=event.target_id, revision=None, status="unsupported", accepted=False, http_status=501)
 
     def cleanup_workspace(self, handle: WorkspaceHandle) -> None:
-        loop: _AsyncLoopThread | None = handle.backend_state.get("loop")
-        if loop is not None:
-            loop.close()
+        self._finalize_handle_rags(handle)
         if handle.root_dir and (self.base_dir is None or handle.backend_state.get("is_cloned_snapshot")):
             shutil.rmtree(handle.root_dir, ignore_errors=True)
             parent = handle.backend_state.get("clone_parent")
@@ -292,12 +353,8 @@ class LightRagBackend(MemoryBackend):
         personas: tuple[str, ...] = ("system",),
     ) -> WorkspaceHandle:
         base_handle = super().provision_base_snapshot(track, seed, records, personas=personas)
-        # Close loop cleanly so all LightRAG JSON/graphml/vector files are flushed and quiescent on disk
-        loop: _AsyncLoopThread | None = base_handle.backend_state.get("loop")
-        if loop is not None:
-            loop.close()
-            base_handle.backend_state["loop"] = None
-        base_handle.backend_state["rags"].clear()
+        # Finalize storages cleanly so all LightRAG JSON/graphml/vector files are flushed and quiescent on disk
+        self._finalize_handle_rags(base_handle)
         return base_handle
 
     def clone_from_base_snapshot(
@@ -315,13 +372,26 @@ class LightRagBackend(MemoryBackend):
         tmp_parent = "/tmp" if Path("/tmp").is_dir() else None
         clone_parent = Path(tempfile.mkdtemp(prefix=f"tmb-lightrag-clone-{run_id}-", dir=tmp_parent)).resolve()
         clone_root = clone_parent / "ws"
+        cloned_workspaces: dict[str, str] = {}
+        base_workspaces: dict[str, str] = dict(base_handle.backend_state.get("workspaces") or {})
+        base_repo_key = _safe_dir(f"repo_{base_handle.project}")
+        task_repo_key = _safe_dir(f"repo_{project}")
         if base_handle.root_dir and Path(base_handle.root_dir).exists():
             copy_dir_isolated(base_handle.root_dir, clone_root)
             # Rebind base track repo dir (`repo_track_<track>`) to this task's repo scope dir (`repo_<project>`)
-            base_repo_dir = clone_root / _safe_dir(f"repo_{base_handle.project}")
-            task_repo_dir = clone_root / _safe_dir(f"repo_{project}")
+            base_repo_dir = clone_root / base_repo_key
+            task_repo_dir = clone_root / task_repo_key
             if base_repo_dir.exists() and base_repo_dir != task_repo_dir:
                 base_repo_dir.rename(task_repo_dir)
+                if base_repo_key in base_workspaces:
+                    base_workspaces[task_repo_key] = base_workspaces.pop(base_repo_key)
+            # Rebind every cloned scope to a distinct LightRAG workspace ID so concurrent workers never share namespaces
+            if self._rag_factory is None:
+                for scope_dir in sorted(p for p in clone_root.iterdir() if p.is_dir()):
+                    skey = scope_dir.name
+                    new_ws = _safe_dir(f"{run_id}_{skey}_{uuid.uuid4().hex[:6]}")
+                    _rebind_cloned_lightrag_scope(scope_dir, base_workspaces.get(skey), new_ws)
+                    cloned_workspaces[skey] = new_ws
         else:
             clone_root.mkdir(parents=True, exist_ok=True)
         return WorkspaceHandle(
@@ -333,7 +403,8 @@ class LightRagBackend(MemoryBackend):
                 "read_only_agents": read_only_agents,
                 "approvers": list(approvers),
                 "rags": {},
-                "loop": _AsyncLoopThread(),
+                "workspaces": cloned_workspaces,
+                "loop": _get_shared_loop(),
                 "lock": threading.RLock(),
                 "is_cloned_snapshot": True,
                 "clone_parent": str(clone_parent),

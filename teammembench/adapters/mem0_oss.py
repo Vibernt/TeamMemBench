@@ -42,12 +42,18 @@ def _installed_mem0_version() -> str:
 
 
 def _default_memory_factory(config: dict[str, Any]) -> Any:
+    # Disable Mem0's shared `~/.mem0/migrations_qdrant` telemetry store so concurrent
+    # workers with isolated per-workspace Qdrant directories never collide on file locks.
+    os.environ.setdefault("MEM0_TELEMETRY", "false")
     try:
         from mem0 import Memory  # type: ignore[import-not-found]
+        import mem0.memory.main as _mem0_main  # type: ignore[import-not-found]
     except ImportError as exc:
         raise AdapterConfigurationError(
             "Mem0OssBackend requires the Apache-2.0 `mem0ai` package (`pip install 'teammembench[mem0-oss]'` or `pip install mem0ai`)."
         ) from exc
+    if os.environ.get("MEM0_TELEMETRY", "").strip().lower() in ("false", "0", "no"):
+        setattr(_mem0_main, "MEM0_TELEMETRY", False)
     return Memory.from_config(config)
 
 

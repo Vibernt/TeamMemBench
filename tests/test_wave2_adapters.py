@@ -126,3 +126,91 @@ def test_cli_openai_shim_helpers() -> None:
     assert _strip_json_fences('```json\n{"a": 1}\n```') == '{"a": 1}'
     padded = _fit_dimensions([1.0, 0.0], 4)
     assert len(padded) == 4 and abs(padded[0] - 1.0) < 1e-6
+
+
+def test_lightrag_rebind_cloned_scope_and_shared_loop_finalization(tmp_path: Path) -> None:
+    from teammembench.adapters.lightrag import _rebind_cloned_lightrag_scope
+
+    scope_dir = tmp_path / "org"
+    old_ws = scope_dir / "base_org_ws"
+    old_ws.mkdir(parents=True)
+    (scope_dir / "config_storage_anchor.json").write_text("{}", encoding="utf-8")
+    (scope_dir / ".lightrag_anchor.lock").write_text("", encoding="utf-8")
+    (old_ws / "kv_workspace_config.json").write_text("{}", encoding="utf-8")
+    (old_ws / ".lightrag_storage.lock").write_text("", encoding="utf-8")
+    (old_ws / "kv_store_full_docs.json").write_text('{"doc1": "ok"}', encoding="utf-8")
+
+    _rebind_cloned_lightrag_scope(scope_dir, "base_org_ws", "clone_w1_org")
+    assert not (scope_dir / "config_storage_anchor.json").exists()
+    assert not (scope_dir / ".lightrag_anchor.lock").exists()
+    assert not old_ws.exists()
+    new_ws = scope_dir / "clone_w1_org"
+    assert new_ws.is_dir()
+    assert not (new_ws / "kv_workspace_config.json").exists()
+    assert not (new_ws / ".lightrag_storage.lock").exists()
+    assert (new_ws / "kv_store_full_docs.json").read_text(encoding="utf-8") == '{"doc1": "ok"}'
+
+    finalized: list[str] = []
+
+    class _TrackingLightRag:
+        def __init__(self, tag: str) -> None:
+            self.tag = tag
+            self.docs: list[str] = []
+
+        async def ainsert(self, text: str) -> None:
+            self.docs.append(text)
+
+        async def aquery(self, query: str, param=None) -> str:
+            return "\n".join(self.docs)
+
+        async def finalize_storages(self) -> None:
+            finalized.append(self.tag)
+
+    b = LightRagBackend(base_dir=tmp_path / "lr", rag_factory=lambda d: _TrackingLightRag(d.name))
+    h1 = b.provision_workspace("lr_c1", ("dev_a",), "app")
+    h2 = b.provision_workspace("lr_c2", ("dev_a",), "app")
+    assert h1.backend_state["loop"] is h2.backend_state["loop"]
+    b.seed_records(
+        h1,
+        [
+            MemoryRecord(space=MemorySpace("org"), kind="policy", title="Org", text="Org rule", author="admin"),
+            MemoryRecord(space=MemorySpace("repo", "app"), kind="decision", title="Repo", text="Repo rule", author="dev_a"),
+        ],
+    )
+    ws_map = h1.backend_state["workspaces"]
+    assert "org" in ws_map and "repo_app" in ws_map
+    assert ws_map["org"] != ws_map["repo_app"]
+    b.cleanup_workspace(h1)
+    b.cleanup_workspace(h2)
+    assert set(finalized) == {"org", "repo_app"}
+
+
+def test_mem0_oss_disables_shared_telemetry_store(monkeypatch) -> None:
+    import os
+    import sys
+    import types
+    from teammembench.adapters.mem0_oss import _default_memory_factory
+
+    monkeypatch.delenv("MEM0_TELEMETRY", raising=False)
+    created: list[dict] = []
+
+    fake_mem0 = types.ModuleType("mem0")
+    fake_mem0_memory = types.ModuleType("mem0.memory")
+    fake_mem0_main = types.ModuleType("mem0.memory.main")
+    fake_mem0_main.MEM0_TELEMETRY = True  # type: ignore[attr-defined]
+
+    class _FakeMemory:
+        @classmethod
+        def from_config(cls, cfg: dict) -> dict:
+            created.append(cfg)
+            return cfg
+
+    fake_mem0.Memory = _FakeMemory  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "mem0", fake_mem0)
+    monkeypatch.setitem(sys.modules, "mem0.memory", fake_mem0_memory)
+    monkeypatch.setitem(sys.modules, "mem0.memory.main", fake_mem0_main)
+
+    out = _default_memory_factory({"vector_store": {"provider": "qdrant"}})
+    assert os.environ.get("MEM0_TELEMETRY") == "false"
+    assert fake_mem0_main.MEM0_TELEMETRY is False  # type: ignore[attr-defined]
+    assert out == created[0]
