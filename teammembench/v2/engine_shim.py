@@ -149,6 +149,27 @@ def _estimate_usd(model: str, input_tokens: int, cached_tokens: int, output_toke
     return (uncached * in_rate + cached_tokens * (in_rate * 0.1) + output_tokens * out_rate) / 1_000_000.0
 
 
+class FatalAuthError(RuntimeError):
+    """Non-retryable local CLI authentication or login-expiry error (returned as HTTP 401 so clients fail fast)."""
+
+
+_FATAL_AUTH_MARKERS = (
+    "failed to authenticate",
+    "reached its time limit",
+    "claude auth login",
+    "claude setup-token",
+    "not logged in",
+    "authentication required",
+    "authentication_error",
+    "please run /login",
+)
+
+
+def is_fatal_auth_error(text: str) -> bool:
+    low = (text or "").lower()
+    return any(m in low for m in _FATAL_AUTH_MARKERS)
+
+
 def _text(content: Any) -> str:
     if content is None:
         return ""
@@ -272,6 +293,10 @@ class EngineShim:
                     last = str(data.get("result"))[:400]
                 else:
                     last = (proc.stderr or proc.stdout)[-400:]
+                if is_fatal_auth_error(last):
+                    raise FatalAuthError(f"claude cli auth expired: {last}")
+            except FatalAuthError:
+                raise
             except (subprocess.TimeoutExpired, ValueError) as exc:
                 last = f"{type(exc).__name__}: {exc}"
             time.sleep(min(60.0, 2.0 ** attempt * 3))
@@ -315,6 +340,10 @@ class EngineShim:
                     last = str(data.get("response") or data.get("error") or "")[:400]
                 else:
                     last = (proc.stderr or proc.stdout)[-400:]
+                if is_fatal_auth_error(last):
+                    raise FatalAuthError(f"agy cli auth expired: {last}")
+            except FatalAuthError:
+                raise
             except (subprocess.TimeoutExpired, ValueError) as exc:
                 last = f"{type(exc).__name__}: {exc}"
             time.sleep(min(60.0, 2.0 ** attempt * 3))
@@ -449,6 +478,9 @@ class EngineShim:
                         self._send(200, shim.embed(body))
                     else:
                         self._send(404, {"error": {"message": f"no route {path}"}})
+                except FatalAuthError as e:
+                    # Return 401 Unauthorized (never 502) so OpenAI/httpx/LangChain clients never retry-loop on expired OAuth.
+                    self._send(401, {"error": {"type": "authentication_error", "message": str(e)[:600]}})
                 except Exception as e:  # noqa: BLE001 - surface to the client as an API error
                     self._send(502, {"error": {"message": f"{type(e).__name__}: {e}"[:600]}})
 

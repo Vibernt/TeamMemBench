@@ -296,6 +296,11 @@ def _as_system_error(fn: Callable[..., Any]) -> Callable[..., Any]:
         try:
             return fn(*a, **kw)
         except Exception as e:  # noqa: BLE001
+            from teammembench.v2.engine_shim import is_fatal_auth_error
+
+            if is_fatal_auth_error(str(e)):
+                # Expired OAuth / API auth is a harness/environment failure, never a memory system failure.
+                raise
             raise SystemUnderTestError(f"{type(e).__name__}: {e}") from e
     return wrapped
 

@@ -53,3 +53,23 @@ def test_parse_shim_model_and_usage_helpers():
     assert d["chat_requests"] == 3 and d["input_tokens"] == 500 and d["chat_wall_s"] == 2.5
     s = add_usage(d, d)
     assert s["chat_requests"] == 6 and s["input_tokens"] == 1000 and s["chat_wall_s"] == 5.0
+
+
+def test_shim_fails_fast_on_expired_auth(monkeypatch):
+    import subprocess
+    from teammembench.v2.engine_shim import EngineShim, FatalAuthError, is_fatal_auth_error
+
+    assert is_fatal_auth_error("Failed to authenticate: this login reached its time limit")
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(
+            cmd, 1, '{"is_error": true, "result": "Failed to authenticate: this login reached its time limit"}', ""
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    shim = EngineShim("haiku", binary="claude", retries=5)
+    with pytest.raises(FatalAuthError):
+        shim._claude("sys", "hi", None)
+    assert len(calls) == 1  # zero retries, zero sleep on expired OAuth

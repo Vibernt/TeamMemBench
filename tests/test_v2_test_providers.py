@@ -74,3 +74,23 @@ def test_agy_cli_provider_tools_and_judge(monkeypatch):
     t2 = p.complete("judge sys", [{"role": "user", "text": "q"}], [])
     assert '"verdict": "YES"' in t2.text and t2.tool_calls == []
     assert "--json-schema" not in seen[1]
+
+
+def test_claude_cli_fails_fast_on_expired_auth(monkeypatch):
+    import pytest
+    from teammembench.v2.providers import ProviderError
+
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(
+            cmd, 1, '{"is_error": true, "result": "Failed to authenticate: this login reached its time limit"}', ""
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    p = ClaudeCliProvider("haiku", binary="claude", retries=5)
+    with pytest.raises(ProviderError) as exc:
+        p.complete("sys", [{"role": "user", "text": "hi"}], TOOLS)
+    assert exc.value.retryable is False
+    assert len(calls) == 1  # zero retries on expired OAuth

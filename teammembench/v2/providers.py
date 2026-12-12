@@ -365,18 +365,24 @@ class ClaudeCliProvider(Provider):
                 proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=self._cwd,
                                       timeout=self.timeout)
                 if proc.returncode != 0:
-                    raise ProviderError(f"claude cli exit {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
-                                        retryable=True)
+                    msg = (proc.stderr or proc.stdout)[-400:]
+                    from teammembench.v2.engine_shim import is_fatal_auth_error
+
+                    raise ProviderError(f"claude cli exit {proc.returncode}: {msg}",
+                                        retryable=not is_fatal_auth_error(msg))
                 data = json.loads(proc.stdout)
                 if data.get("is_error"):
-                    raise ProviderError(f"claude cli error: {str(data.get('result'))[:400]}", retryable=True)
+                    msg = str(data.get("result"))[:400]
+                    from teammembench.v2.engine_shim import is_fatal_auth_error
+
+                    raise ProviderError(f"claude cli error: {msg}", retryable=not is_fatal_auth_error(msg))
                 return self._parse(data)
             except (subprocess.TimeoutExpired, ValueError) as e:
                 err = ProviderError(f"claude cli: {type(e).__name__}: {e}", retryable=True)
                 if attempt >= self.retries:
                     raise err from e
-            except ProviderError:
-                if attempt >= self.retries:
+            except ProviderError as e:
+                if not e.retryable or attempt >= self.retries:
                     raise
             self.sleep(min(60.0, 2.0 ** attempt * 3))
             attempt += 1
@@ -466,19 +472,24 @@ class AgyCliProvider(Provider):
                 self._stagger()
                 proc = subprocess.run(cmd, capture_output=True, text=True, cwd=self._cwd, timeout=self.timeout)
                 if proc.returncode != 0:
-                    raise ProviderError(f"agy cli exit {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
-                                        retryable=True)
+                    msg = (proc.stderr or proc.stdout)[-400:]
+                    from teammembench.v2.engine_shim import is_fatal_auth_error
+
+                    raise ProviderError(f"agy cli exit {proc.returncode}: {msg}",
+                                        retryable=not is_fatal_auth_error(msg))
                 data = json.loads(proc.stdout)
                 if str(data.get("status", "")).upper() == "ERROR" or data.get("is_error"):
                     err_txt = str(data.get("response") or data.get("error") or data.get("result") or "")[:400]
-                    raise ProviderError(f"agy cli error: {err_txt}", retryable=True)
+                    from teammembench.v2.engine_shim import is_fatal_auth_error
+
+                    raise ProviderError(f"agy cli error: {err_txt}", retryable=not is_fatal_auth_error(err_txt))
                 return self._parse(data, use_schema=use_schema)
             except (subprocess.TimeoutExpired, ValueError) as e:
                 err = ProviderError(f"agy cli: {type(e).__name__}: {e}", retryable=True)
                 if attempt >= self.retries:
                     raise err from e
-            except ProviderError:
-                if attempt >= self.retries:
+            except ProviderError as e:
+                if not e.retryable or attempt >= self.retries:
                     raise
             self.sleep(min(60.0, 2.0 ** attempt * 3))
             attempt += 1
