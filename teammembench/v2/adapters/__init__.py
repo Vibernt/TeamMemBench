@@ -24,4 +24,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.flat_md import HarnessAutoMdBackend
 
         return HarnessAutoMdBackend
+    if system == "mem0":
+        from teammembench.v2.adapters.mem0 import Mem0Backend
+
+        return Mem0Backend
     raise KeyError(f"no v2 adapter for {system!r} yet")
