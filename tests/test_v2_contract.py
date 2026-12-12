@@ -54,7 +54,7 @@ def test_agent_tools_by_arm_and_setup():
     assert "docs_edit" not in names(c.agent_tools("S1"))
     shared = names(c.agent_tools("S3", arm="shared_artifacts_only"))
     assert "docs_read" in shared and not any(n.startswith("memory_") for n in shared)
-    assert names(c.agent_tools("S2", arm="no_memory")) == set()
+    assert names(c.agent_tools("S2", arm="no_memory")) == {t["name"] for t in c.REPO_TOOLS}
     assert {"lease_acquire", "lease_release"} <= names(c.agent_tools("S1", lock_control=True))
     assert not any(n.startswith("coord_") for n in s3)  # coordination has no special memory tool in v2
 

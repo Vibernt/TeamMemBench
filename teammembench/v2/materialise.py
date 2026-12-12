@@ -65,8 +65,12 @@ def _commit(repo: Path, message: str, who: tuple[str, str], at: str) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def build(task: dict[str, Any], dest: str | Path) -> Materialised:
-    """Create the task repo at `dest` (must not exist) and the docs workspace for S3."""
+def build(task: dict[str, Any], dest: str | Path, *, artefacts: bool = True) -> Materialised:
+    """Create the task repo at `dest` (must not exist) and the docs workspace for S3.
+
+    artefacts=False (the `no_memory` arm): only the sandbox and project setup; no teammate commits, files, PR
+    comments, tickets or docs.
+    """
     dest = Path(dest)
     if dest.exists():
         raise FileExistsError(dest)
@@ -93,6 +97,9 @@ def build(task: dict[str, Any], dest: str | Path) -> Materialised:
             _write(dest, rel, content)
         sha = _commit(dest, "Project setup", HARNESS_AUTHOR, start)
         commits.append({"sha": sha, "author": "harness", "at": start, "message": "Project setup"})
+
+    if not artefacts:
+        return Materialised(repo=dest, docs=None, commits=commits)
 
     s3 = task["setup"] == "S3"
     if docs_seed and not s3:

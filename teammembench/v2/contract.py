@@ -194,14 +194,15 @@ def agent_tools(setup: str, *, arm: str = "memory", has_repo: bool = True, lock_
     """Full tool list an agent sees.
 
     arm: `memory` (a system under test or the oracle), `shared_artifacts_only` or `no_memory`.
-    Docs tools are present in S3 for every arm except `no_memory`; repo tools whenever the track has a repo.
+    Docs tools are present in S3 for every arm except `no_memory`. Repo tools are present for every arm; for
+    `no_memory` the repo holds only the starting project, without teammates' artefacts, so the arm measures guessing.
     """
     from teammembench.docsws.tools import DOCS_TOOLS  # local import: docsws depends on nothing in v2
 
     if arm not in ("memory", "shared_artifacts_only", "no_memory"):
         raise ValueError(f"unknown arm {arm!r}")
     tools: list[dict[str, Any]] = []
-    if has_repo and arm != "no_memory":
+    if has_repo:
         tools += REPO_TOOLS
     if setup == "S3" and arm != "no_memory":
         tools += DOCS_TOOLS

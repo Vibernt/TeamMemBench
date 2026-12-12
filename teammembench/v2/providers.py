@@ -1,0 +1,262 @@
+"""Native LLM API providers for the v2 agent loop and judge. Standard library only; no CLI shim.
+
+Every provider takes the same neutral conversation and tool list and returns the same `Turn`, so the agent loop is
+identical for all vendors. Keys come from the environment and are never passed to agent subprocesses.
+
+    anthropic         ANTHROPIC_API_KEY                         Messages API
+    openai            OPENAI_API_KEY                            Chat Completions
+    openai_compatible OPENAI_COMPAT_API_KEY, OPENAI_COMPAT_BASE_URL (open-weight hosts with an OpenAI-style API)
+    gemini            GEMINI_API_KEY                            generateContent
+
+STATUS: written against the public API references, exercised here only with a fake transport. Verify each against
+the live API (one short call) before the Phase 2 pilot.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import json
+import os
+import time
+from typing import Any, Callable
+import urllib.error
+import urllib.request
+
+# Neutral conversation format:
+#   {"role": "user", "text": str}
+#   {"role": "assistant", "text": str, "tool_calls": [{"id", "name", "args"}]}
+#   {"role": "tool", "results": [{"id", "name", "content": str}]}
+
+
+@dataclass
+class ToolCall:
+    id: str
+    name: str
+    args: dict[str, Any]
+
+
+@dataclass
+class Turn:
+    text: str
+    tool_calls: list[ToolCall]
+    input_tokens: int = 0
+    output_tokens: int = 0
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, message: str, *, status: int | None = None, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.status = status
+        self.retryable = retryable
+
+
+Transport = Callable[[str, dict[str, str], dict[str, Any], float], dict[str, Any]]
+
+
+def http_post_json(url: str, headers: dict[str, str], body: dict[str, Any], timeout: float) -> dict[str, Any]:
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json", **headers})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace")[:500]
+        raise ProviderError(f"HTTP {e.code}: {detail}", status=e.code, retryable=e.code in (408, 409, 429, 500, 502, 503, 504, 529)) from e
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise ProviderError(f"network: {e}", retryable=True) from e
+
+
+class Provider:
+    vendor = ""
+
+    def __init__(self, model: str, *, max_tokens: int = 4096, timeout: float = 120.0, retries: int = 3,
+                 transport: Transport | None = None, sleep: Callable[[float], None] = time.sleep) -> None:
+        self.model = model
+        self.max_tokens = max_tokens
+        self.timeout = timeout
+        self.retries = retries
+        self.transport = transport or http_post_json
+        self.sleep = sleep
+
+    def complete(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Turn:
+        """One model call. Retries harness-side failures (rate limits, 5xx, network) up to `retries` times."""
+        url, headers, body = self._request(system, messages, tools)
+        attempt = 0
+        while True:
+            try:
+                return self._parse(self.transport(url, headers, body, self.timeout))
+            except ProviderError as e:
+                if not e.retryable or attempt >= self.retries:
+                    raise
+                self.sleep(min(60.0, 2.0 ** attempt * 2))
+                attempt += 1
+
+    def _request(self, system, messages, tools):  # pragma: no cover - abstract
+        raise NotImplementedError
+
+    def _parse(self, data):  # pragma: no cover - abstract
+        raise NotImplementedError
+
+
+def _key(env: str) -> str:
+    v = os.environ.get(env)
+    if not v:
+        raise ProviderError(f"{env} is not set")
+    return v
+
+
+class AnthropicProvider(Provider):
+    vendor = "anthropic"
+    URL = "https://api.anthropic.com/v1/messages"
+
+    def _request(self, system, messages, tools):
+        out = []
+        for m in messages:
+            if m["role"] == "user":
+                out.append({"role": "user", "content": m["text"]})
+            elif m["role"] == "assistant":
+                blocks: list[dict[str, Any]] = [{"type": "text", "text": m["text"]}] if m.get("text") else []
+                blocks += [{"type": "tool_use", "id": c["id"], "name": c["name"], "input": c["args"]} for c in m.get("tool_calls", [])]
+                out.append({"role": "assistant", "content": blocks})
+            else:
+                out.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": r["id"], "content": r["content"]}
+                                                        for r in m["results"]]})
+        body = {"model": self.model, "max_tokens": self.max_tokens, "system": system, "messages": out,
+                "tools": [{"name": t["name"], "description": t["description"], "input_schema": t["input_schema"]} for t in tools]}
+        headers = {"x-api-key": _key("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"}
+        return self.URL, headers, body
+
+    def _parse(self, data):
+        text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+        calls = [ToolCall(b["id"], b["name"], b.get("input") or {}) for b in data.get("content", []) if b.get("type") == "tool_use"]
+        u = data.get("usage", {})
+        return Turn(text, calls, u.get("input_tokens", 0), u.get("output_tokens", 0), data)
+
+
+class OpenAIProvider(Provider):
+    vendor = "openai"
+    KEY_ENV = "OPENAI_API_KEY"
+    BASE_ENV = None
+    DEFAULT_BASE = "https://api.openai.com/v1"
+
+    def _base(self) -> str:
+        if self.BASE_ENV:
+            return _key(self.BASE_ENV).rstrip("/")
+        return self.DEFAULT_BASE
+
+    def _request(self, system, messages, tools):
+        out: list[dict[str, Any]] = [{"role": "system", "content": system}]
+        for m in messages:
+            if m["role"] == "user":
+                out.append({"role": "user", "content": m["text"]})
+            elif m["role"] == "assistant":
+                msg: dict[str, Any] = {"role": "assistant", "content": m.get("text") or None}
+                if m.get("tool_calls"):
+                    msg["tool_calls"] = [{"id": c["id"], "type": "function",
+                                          "function": {"name": c["name"], "arguments": json.dumps(c["args"])}}
+                                         for c in m["tool_calls"]]
+                out.append(msg)
+            else:
+                out += [{"role": "tool", "tool_call_id": r["id"], "content": r["content"]} for r in m["results"]]
+        body = {"model": self.model, "messages": out, "max_completion_tokens": self.max_tokens,
+                "tools": [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                            "parameters": t["input_schema"]}} for t in tools]}
+        return f"{self._base()}/chat/completions", {"Authorization": f"Bearer {_key(self.KEY_ENV)}"}, body
+
+    def _parse(self, data):
+        msg = data["choices"][0]["message"]
+        calls = []
+        for c in msg.get("tool_calls") or []:
+            try:
+                args = json.loads(c["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                args = {"_unparseable_arguments": c["function"].get("arguments")}
+            calls.append(ToolCall(c["id"], c["function"]["name"], args))
+        u = data.get("usage", {})
+        return Turn(msg.get("content") or "", calls, u.get("prompt_tokens", 0), u.get("completion_tokens", 0), data)
+
+
+class OpenAICompatibleProvider(OpenAIProvider):
+    vendor = "openai_compatible"
+    KEY_ENV = "OPENAI_COMPAT_API_KEY"
+    BASE_ENV = "OPENAI_COMPAT_BASE_URL"
+
+
+_GEMINI_SCHEMA_KEYS = {"type", "description", "properties", "required", "enum", "items", "nullable", "format",
+                       "minimum", "maximum"}
+
+
+def _gemini_schema(s: Any) -> Any:
+    if isinstance(s, dict):
+        out = {k: _gemini_schema(v) for k, v in s.items() if k in _GEMINI_SCHEMA_KEYS}
+        if "properties" in s:
+            out["properties"] = {k: _gemini_schema(v) for k, v in s["properties"].items()}
+        if out.get("type") == "object" and not out.get("properties"):
+            out.pop("properties", None)
+        return out
+    return s
+
+
+class GeminiProvider(Provider):
+    vendor = "gemini"
+
+    def _request(self, system, messages, tools):
+        contents = []
+        names: dict[str, str] = {}
+        for m in messages:
+            if m["role"] == "user":
+                contents.append({"role": "user", "parts": [{"text": m["text"]}]})
+            elif m["role"] == "assistant":
+                parts: list[dict[str, Any]] = [{"text": m["text"]}] if m.get("text") else []
+                for c in m.get("tool_calls", []):
+                    names[c["id"]] = c["name"]
+                    parts.append({"functionCall": {"name": c["name"], "args": c["args"]}})
+                contents.append({"role": "model", "parts": parts})
+            else:
+                contents.append({"role": "user", "parts": [
+                    {"functionResponse": {"name": r["name"], "response": {"content": r["content"]}}} for r in m["results"]]})
+        body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
+                "generationConfig": {"maxOutputTokens": self.max_tokens},
+                "tools": [{"functionDeclarations": [{"name": t["name"], "description": t["description"],
+                                                     "parameters": _gemini_schema(t["input_schema"])} for t in tools]}]}
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        return url, {"x-goog-api-key": _key("GEMINI_API_KEY")}, body
+
+    def _parse(self, data):
+        cands = data.get("candidates") or []
+        parts = (cands[0].get("content") or {}).get("parts", []) if cands else []
+        text = "".join(p.get("text", "") for p in parts if "text" in p)
+        calls = [ToolCall(f"g{i}", p["functionCall"]["name"], p["functionCall"].get("args") or {})
+                 for i, p in enumerate(parts) if "functionCall" in p]
+        u = data.get("usageMetadata", {})
+        return Turn(text, calls, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0), data)
+
+
+class ScriptedProvider(Provider):
+    """Replays a fixed list of turns. For harness tests and for scripted reference runs; never a scored arm."""
+
+    vendor = "scripted"
+
+    def __init__(self, turns: list[Turn]) -> None:
+        super().__init__("scripted")
+        self.turns = list(turns)
+        self.seen: list[list[dict[str, Any]]] = []
+
+    def complete(self, system, messages, tools):
+        self.seen.append(json.loads(json.dumps(messages)))
+        if not self.turns:
+            return Turn("done", [])
+        return self.turns.pop(0)
+
+
+PROVIDERS = {"anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
+             "gemini": GeminiProvider}
+
+
+def make_provider(spec: str, **kw: Any) -> Provider:
+    """`vendor:model`, for example `anthropic:<model-id>` or `openai_compatible:<model-id>`."""
+    vendor, _, model = spec.partition(":")
+    if vendor not in PROVIDERS or not model:
+        raise ValueError(f"provider spec must be one of {sorted(PROVIDERS)} followed by :model, got {spec!r}")
+    return PROVIDERS[vendor](model, **kw)

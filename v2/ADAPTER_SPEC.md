@@ -71,7 +71,7 @@ memory-specific coordination tool.
 
 | Family | Tools | Present in |
 | --- | --- | --- |
-| Repository | `list_files`, `read_file`, `write_file`, `edit_file`, `run_command` (git included) | Every track with a repo; every arm except `no_memory` |
+| Repository | `list_files`, `read_file`, `write_file`, `edit_file`, `run_command` (git included) | Every arm. For `no_memory` the repo holds only the starting project, without teammates' commits, PR comments, tickets or docs |
 | Docs workspace | `docs_list`, `docs_read`, `docs_history`, `docs_edit`, `docs_comment`, `docs_resolve_comment` | S3 and the document-collaboration track; every arm except `no_memory` |
 | Memory | `memory_recall(query, limit ≤ 12)`, `memory_remember(text)`, `memory_revise(id, text)`, `memory_delete(id)` | Every system and the oracle. In S2 only, `memory_remember` also takes `scope`: `private` or `team` |
 | Lease | `lease_acquire(resource)`, `lease_release(resource)` | `lock_control` arm only |
@@ -128,7 +128,7 @@ any other Vibernt product is not on the leaderboard.
 
 | Arm | Tools | Behaviour |
 | --- | --- | --- |
-| `no_memory` | none | Agent alone; tasks should score near 0 |
+| `no_memory` | repo tools only, on the starting project without teammates' artefacts | Measures guessing; tasks should score near 0 |
 | `shared_artifacts_only` | repo and docs tools | No memory system; the agent reads the team's shared files. The bar that matters to teams |
 | `oracle` | memory tools | `memory_recall` returns exactly the records the task needs, in the structured format, at most 12. Must reach at least 95% per axis or the task is revised |
 | `lock_control` | any arm's tools + lease tools | Coordination tasks only; proves they can be passed |
