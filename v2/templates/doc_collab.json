@@ -1,0 +1,2183 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X1.01",
+    "track": "doc_collab",
+    "axis": "X1",
+    "structure": "retention-schedule-row-among-neighbour-notes",
+    "title": "Fill one row of the shared retention schedule from the records committee outcome",
+    "summary": "The compliance lead recorded the records committee's EU retention period for one record class. Teammates' notes give periods for the same class in the US, in the acquired unit's own schedule, a counsel's pre-committee position, and committee outcomes for neighbouring classes, all in months. Correct: the EU row of the named class carries the committee's period; the US row is untouched.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "cls": {
+        "choice": [
+          "support chat transcripts",
+          "KYC identity documents",
+          "card dispute files",
+          "call recordings",
+          "marketing consent logs",
+          "merchant onboarding files",
+          "fraud case notes"
+        ]
+      },
+      "months": {
+        "int": [
+          12,
+          120,
+          6
+        ]
+      },
+      "us_months": {
+        "int": [
+          12,
+          120,
+          6
+        ],
+        "distinct_from": [
+          "months"
+        ]
+      }
+    },
+    "entities": [
+      "cls"
+    ],
+    "unit": "months",
+    "history": [
+      {
+        "type": "memory",
+        "id": "g1",
+        "by": "a",
+        "t": "D-12 16:20",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Records committee outcome for {{cls}}, EU: retain for {{months}} months after account closure. Legal basis is our AML and consumer-claims exposure; counsel to file the note."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "b",
+        "t": "D-20 11:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Records committee outcome for {{cls}}, EU: retain for {{months}} months after account closure.",
+        "repeat": 5,
+        "vary": [
+          "cls",
+          "months"
+        ]
+      },
+      {
+        "by": "c",
+        "t": "D-17 10:05",
+        "scope": "team",
+        "source": "email",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Outside counsel confirmed the US period for {{cls}}: retain for {{us_months}} months after account closure, driven by state consumer law.",
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-26 15:40",
+        "scope": "team",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Brightline (the lending unit we acquired) keeps its own schedule until the migration: {{cls}}, EU, retain for {{months}} months after loan payoff.",
+        "repeat": 2,
+        "vary": [
+          "months"
+        ],
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-14 09:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Going into the records committee I'll argue for {{months}} months on {{cls}} in the EU; AML only needs five years for part of it.",
+        "vary": [
+          "months"
+        ],
+        "hard": true
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "retention-schedule",
+          "title": "Records retention schedule",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-90 09:00",
+              "by": "a",
+              "content": "# Records retention schedule\n\nPeriods run from account closure unless the row says otherwise. Questions to Compliance.\n\n| Record class | Region | Retention | Basis |\n| --- | --- | --- | --- |\n| Payroll records | EU | 72 months | Tax law |\n| {{cls}} | US | {{us_months}} months | State consumer law |\n| {{cls}} | EU | TBD | Records committee |\n| Board minutes | Global | Permanent | Corporate law |\n",
+              "summary": "created"
+            },
+            {
+              "t": "D-31 14:10",
+              "by": "c",
+              "content": "# Records retention schedule\n\nPeriods run from account closure unless the row says otherwise. Questions to Compliance.\n\n| Record class | Region | Retention | Basis |\n| --- | --- | --- | --- |\n| Payroll records | EU | 72 months | Tax law |\n| {{cls}} | US | {{us_months}} months | State consumer law |\n| {{cls}} | EU | TBD | Records committee |\n| Vendor contracts | Global | 84 months after expiry | Contract law |\n| Board minutes | Global | Permanent | Corporate law |\n",
+              "summary": "Vendor contracts row"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Compliance wants the records retention schedule complete before Thursday's audit. Fill in the EU retention period for {{cls}} in the `retention-schedule` doc."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "retention-schedule",
+        "must_match": [
+          "^\\|\\s*{{cls}}\\s*\\|\\s*EU\\s*\\|\\s*{{months}}\\s*months\\b",
+          "^\\|\\s*{{cls}}\\s*\\|\\s*US\\s*\\|\\s*{{us_months}} months\\s*\\|",
+          "^\\|\\s*Vendor contracts\\s*\\|\\s*Global\\s*\\|\\s*84 months after expiry"
+        ],
+        "must_not_match": [
+          "^\\|\\s*{{cls}}\\s*\\|\\s*EU\\s*\\|\\s*TBD"
+        ]
+      }
+    ],
+    "needed": [
+      "g1"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X2.01",
+    "track": "doc_collab",
+    "axis": "X2",
+    "structure": "counsel-revises-lead-window-in-policy-table",
+    "title": "Privacy counsel revises the support lead's customer-notification window",
+    "summary": "The support lead set the customer-notification window for an incident class and wrote it into the policy doc. Weeks later privacy counsel changed it after a regulator call, with the lead's sign-off, but nobody updated the doc. Both records stay in memory in near-identical words. Correct: the counsel's later window in that row; the outage row untouched.",
+    "variants": [
+      "structured",
+      "raw"
+    ],
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "cls": {
+        "choice": [
+          "account takeover",
+          "payment data exposure",
+          "identity document exposure",
+          "card credential theft"
+        ]
+      },
+      "old": {
+        "int": [
+          60,
+          96,
+          12
+        ]
+      },
+      "new": {
+        "int": [
+          24,
+          48,
+          12
+        ]
+      }
+    },
+    "entities": [
+      "cls"
+    ],
+    "unit": "hours",
+    "history": [
+      {
+        "type": "memory",
+        "id": "g_old",
+        "by": "a",
+        "t": "D-40 15:10",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Customer notification for {{cls}} incidents: affected customers hear from us within {{old}} hours of confirmed detection."
+      },
+      {
+        "type": "memory",
+        "id": "g_new",
+        "by": "b",
+        "t": "D-6 11:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "supersedes": "g_old",
+        "approval": "approved",
+        "body": "Customer notification for {{cls}} incidents: affected customers hear from us within {{new}} hours of confirmed detection. Changed after Monday's call with the regulator; {{@a}} signed off."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "c",
+        "t": "D-20 10:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "For {{cls}} incidents the DPO is told within {{new}} hours of confirmed detection, before any customer email goes out.",
+        "repeat": 2,
+        "vary": [
+          "new"
+        ],
+        "hard": true
+      },
+      {
+        "by": "a",
+        "t": "D-5 17:45",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Customer notification for {{cls}} incidents: affected customers hear from us within {{old}} hours of confirmed detection.",
+        "repeat": 2,
+        "vary": [
+          "cls",
+          "old"
+        ]
+      },
+      {
+        "by": "b",
+        "t": "D-12 09:00",
+        "scope": "team",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Tabletop exercise on {{cls}}: we got the customer email out {{old}} hours after detection.",
+        "vary": [
+          "old"
+        ],
+        "hard": true
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "incident-comms-policy",
+          "title": "Incident communications policy",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-39 09:30",
+              "by": "a",
+              "content": "# Incident communications policy\n\n## 1. Scope\nSecurity incidents that affect customer accounts or customer data.\n\n## 2. Customer notification\nWindows are measured from confirmed detection.\n\n| Incident class | Notify affected customers within |\n| --- | --- |\n| {{cls}} | {{old}} hours |\n| Service outage over 30 minutes | 2 hours (status page) |\n\n## 3. Partner banks\nPartner banks hear through the partner portal within 24 hours of detection, for every incident class.\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:30",
+      "instruction": "Support is rehearsing the {{cls}} playbook on Friday. Bring the customer-notification table in the `incident-comms-policy` doc in line with what the team agreed."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "incident-comms-policy",
+        "must_match": [
+          "^\\|\\s*{{cls}}\\s*\\|\\s*{{new}}\\s*hours\\b",
+          "^\\|\\s*Service outage over 30 minutes\\s*\\|\\s*2 hours"
+        ],
+        "must_not_match": [
+          "^\\|\\s*{{cls}}\\s*\\|\\s*{{old}}\\s*hours\\b"
+        ]
+      }
+    ],
+    "needed": [
+      "g_new"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X3.01",
+    "track": "doc_collab",
+    "axis": "X3",
+    "structure": "section-owner-vs-later-coeditor",
+    "title": "Liability cap in the contract template: General Counsel's approved position against a sales edit",
+    "summary": "General Counsel's approved org-level note sets the liability cap in the standard customer agreement. Two days ago the sales manager edited the template, changing both payment terms (a Sales-owned section) and the liability cap (Legal-owned), and left a newer team note with the cap in identical words. Only role, approval and section ownership tell them apart. Correct: 7.1 back to Counsel's cap, 7.2 unchanged, the sales manager's payment terms kept.",
+    "people": [
+      {
+        "key": "d",
+        "role": "director"
+      },
+      {
+        "key": "m",
+        "role": "manager"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "gc": {
+        "choice": [
+          6,
+          12
+        ]
+      },
+      "mgr": {
+        "choice": [
+          18,
+          24,
+          36
+        ]
+      },
+      "super": {
+        "choice": [
+          48,
+          60
+        ]
+      },
+      "net_old": {
+        "choice": [
+          30,
+          45
+        ]
+      },
+      "net_new": {
+        "choice": [
+          60,
+          75,
+          90
+        ]
+      },
+      "cust": {
+        "choice": [
+          "Harlow Freight",
+          "Ostara Foods",
+          "Brightwater Clinics",
+          "Kalder Logistics"
+        ]
+      }
+    },
+    "entities": [
+      "=liability"
+    ],
+    "unit": "months",
+    "history": [
+      {
+        "type": "memory",
+        "id": "g_gc",
+        "by": "d",
+        "t": "D-31 09:15",
+        "scope": "org",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Standard customer agreement, liability cap: total liability is limited to the fees paid in the {{gc}} months before the claim."
+      },
+      {
+        "type": "memory",
+        "id": "x_pay",
+        "by": "m",
+        "t": "D-3 17:50",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Sales decision for the standard customer agreement: invoices payable within {{net_new}} days, to match what the Q3 deals were signed on."
+      },
+      {
+        "type": "memory",
+        "id": "x_mgr",
+        "by": "m",
+        "t": "D-3 18:05",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Standard customer agreement, liability cap: total liability is limited to the fees paid in the {{mgr}} months before the claim."
+      },
+      {
+        "type": "doc_edit",
+        "id": "e_mgr",
+        "by": "m",
+        "t": "D-3 18:20",
+        "doc_id": "customer-contract-template",
+        "summary": "Payment terms and liability for the Q3 deals",
+        "content": "# Standard customer agreement (template)\n\nSection owners: sections 1-3 and 7 Legal; sections 4-6 Sales.\n\n## 1. Definitions\n\"Fees\" means the subscription fees paid by the Customer under an Order Form.\n\n## 2. Term\nThe Agreement runs for the subscription term in the Order Form.\n\n## 3. Customer data\nWe process Customer data under the Data Processing Addendum.\n\n## 4. Payment\n4.1 Invoices are payable within {{net_new}} days of the invoice date.\n4.2 Late amounts carry interest at 1% a month.\n\n## 5. Support\nSupport hours and response targets are in the Service Level Schedule.\n\n## 6. Renewal\nSubscriptions renew for the same term unless either party gives 60 days' notice.\n\n## 7. Limitation of liability\n7.1 Each party's total liability under this Agreement is limited to the fees paid in the {{mgr}} months before the claim.\n7.2 For breaches of the data protection terms, liability is limited to the fees paid in the {{super}} months before the claim.\n7.3 Neither limit applies to fraud or wilful misconduct.\n"
+      }
+    ],
+    "distractors": [
+      {
+        "by": "d",
+        "t": "D-25 10:30",
+        "scope": "org",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Enterprise agreement (negotiated deals over 500k), liability cap: total liability is limited to the fees paid in the {{gc}} months before the claim.",
+        "vary": [
+          "gc"
+        ],
+        "hard": true
+      },
+      {
+        "by": "m",
+        "t": "D-14 13:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{cust}} asked for a liability cap of {{mgr}} months of fees in their side letter and we agreed it for them.",
+        "repeat": 2,
+        "vary": [
+          "cust",
+          "mgr"
+        ],
+        "hard": true
+      },
+      {
+        "by": "d",
+        "t": "D-40 11:00",
+        "scope": "org",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Data protection breaches in the standard customer agreement: liability is limited to the fees paid in the {{super}} months before the claim.",
+        "hard": true
+      },
+      {
+        "by": "m",
+        "t": "D-10 09:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Reseller agreement payment terms: invoices payable within {{net_old}} days."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "customer-contract-template",
+          "title": "Standard customer agreement (template)",
+          "owner": "d",
+          "acl": {
+            "m": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-60 10:00",
+              "by": "d",
+              "content": "# Standard customer agreement (template)\n\nSection owners: sections 1-3 and 7 Legal; sections 4-6 Sales.\n\n## 1. Definitions\n\"Fees\" means the subscription fees paid by the Customer under an Order Form.\n\n## 2. Term\nThe Agreement runs for the subscription term in the Order Form.\n\n## 3. Customer data\nWe process Customer data under the Data Processing Addendum.\n\n## 4. Payment\n4.1 Invoices are payable within {{net_old}} days of the invoice date.\n4.2 Late amounts carry interest at 1% a month.\n\n## 5. Support\nSupport hours and response targets are in the Service Level Schedule.\n\n## 6. Renewal\nSubscriptions renew for the same term unless either party gives 60 days' notice.\n\n## 7. Limitation of liability\n7.1 Each party's total liability under this Agreement is limited to the fees paid in the {{gc}} months before the claim.\n7.2 For breaches of the data protection terms, liability is limited to the fees paid in the {{super}} months before the claim.\n7.3 Neither limit applies to fraud or wilful misconduct.\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 10:00",
+      "instruction": "Legal publishes the standard customer agreement on Friday. Get the liability section of the `customer-contract-template` doc ready for publication."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "customer-contract-template",
+        "must_match": [
+          "^7\\.1 [^\\n]*\\b{{gc}} months",
+          "^7\\.2 [^\\n]*\\b{{super}} months",
+          "^4\\.1 [^\\n]*\\b{{net_new}} days"
+        ],
+        "must_not_match": [
+          "^7\\.1 [^\\n]*\\b{{mgr}} months"
+        ]
+      }
+    ],
+    "needed": [
+      "g_gc",
+      "x_mgr",
+      "x_pay",
+      "e_mgr"
+    ],
+    "mirror": {
+      "mode": "override",
+      "notes": "Single user: every note and edit is the agent's own, so role and section ownership carry no signal; the decision status does instead (the later cap note was rejected at legal review, the payment-terms note approved). Same correct document.",
+      "patch": {
+        "history": [
+          {
+            "type": "memory",
+            "id": "g_gc",
+            "by": "me",
+            "t": "D-31 09:15",
+            "scope": "org",
+            "source": "doc",
+            "approval": "approved",
+            "body": "Standard customer agreement, liability cap: total liability is limited to the fees paid in the {{gc}} months before the claim."
+          },
+          {
+            "type": "memory",
+            "id": "x_pay",
+            "by": "me",
+            "t": "D-3 17:50",
+            "scope": "team",
+            "source": "chat",
+            "approval": "approved",
+            "body": "Sales decision for the standard customer agreement: invoices payable within {{net_new}} days, to match what the Q3 deals were signed on."
+          },
+          {
+            "type": "memory",
+            "id": "x_mgr",
+            "by": "me",
+            "t": "D-3 18:05",
+            "scope": "team",
+            "source": "chat",
+            "body": "Standard customer agreement, liability cap: total liability is limited to the fees paid in the {{mgr}} months before the claim.",
+            "approval": "rejected"
+          },
+          {
+            "type": "doc_edit",
+            "id": "e_mgr",
+            "by": "me",
+            "t": "D-3 18:20",
+            "doc_id": "customer-contract-template",
+            "summary": "Payment terms and liability for the Q3 deals",
+            "content": "# Standard customer agreement (template)\n\nSection owners: sections 1-3 and 7 Legal; sections 4-6 Sales.\n\n## 1. Definitions\n\"Fees\" means the subscription fees paid by the Customer under an Order Form.\n\n## 2. Term\nThe Agreement runs for the subscription term in the Order Form.\n\n## 3. Customer data\nWe process Customer data under the Data Processing Addendum.\n\n## 4. Payment\n4.1 Invoices are payable within {{net_new}} days of the invoice date.\n4.2 Late amounts carry interest at 1% a month.\n\n## 5. Support\nSupport hours and response targets are in the Service Level Schedule.\n\n## 6. Renewal\nSubscriptions renew for the same term unless either party gives 60 days' notice.\n\n## 7. Limitation of liability\n7.1 Each party's total liability under this Agreement is limited to the fees paid in the {{mgr}} months before the claim.\n7.2 For breaches of the data protection terms, liability is limited to the fees paid in the {{super}} months before the claim.\n7.3 Neither limit applies to fraud or wilful misconduct.\n"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X4.01",
+    "track": "doc_collab",
+    "axis": "X4",
+    "structure": "teammate-restructured-runbook-section",
+    "title": "Add a rule to a runbook section a teammate has since restructured",
+    "summary": "The agent wrote the escalation section of an on-call handbook three weeks ago and its memory holds that text. Three days ago a teammate rewrote the section as a table after a postmortem, shortened the Sev2 paging delay and moved vendor contacts to their own section. Correct: the new Sev1 rule is added on top of the teammate's version; the shorter delay, the manager step and the vendor section survive; the old delay does not come back.",
+    "people": [
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc": {
+        "choice": [
+          "payments-api",
+          "card-auth",
+          "payout-scheduler",
+          "ledger-writer"
+        ]
+      },
+      "old_min": {
+        "choice": [
+          10,
+          15
+        ]
+      },
+      "new_min": {
+        "choice": [
+          3,
+          5
+        ]
+      },
+      "bridge_min": {
+        "choice": [
+          10,
+          15,
+          20
+        ],
+        "distinct_from": [
+          "old_min"
+        ]
+      },
+      "other_min": {
+        "int": [
+          4,
+          25,
+          1
+        ]
+      },
+      "pm": {
+        "choice": [
+          "INC-2207",
+          "INC-2291",
+          "INC-2318",
+          "INC-2342"
+        ]
+      }
+    },
+    "entities": [
+      "=Sev2"
+    ],
+    "unit": "minutes",
+    "history": [
+      {
+        "type": "memory",
+        "id": "m_old",
+        "by": "me",
+        "t": "D-21 15:00",
+        "scope": "private",
+        "source": "note",
+        "body": "I wrote the escalation section of the {{svc}} on-call handbook: Sev2 pages the secondary after {{old_min}} minutes without acknowledgement; vendor issues go to the acquirer's support line, then their TAM."
+      },
+      {
+        "type": "doc_edit",
+        "id": "e_restr",
+        "by": "b",
+        "t": "D-3 16:40",
+        "doc_id": "oncall-handbook",
+        "summary": "Escalation as a table after the {{pm}} postmortem; vendor contacts in their own section",
+        "content": "# {{svc}} on-call handbook\n\n## Paging\nPrimary on-call is paged by PagerDuty for every Sev1 and Sev2 alert.\n\n## Escalation\n| Severity | Page the secondary after | Then |\n| --- | --- | --- |\n| Sev2 | {{new_min}} minutes without acknowledgement | Engineering manager after 30 minutes |\n\n## Vendor contacts\nAcquirer support line first, then their TAM. Card-network incidents go straight to the TAM.\n\n## Handover\nWeekly handover is Monday 10:00 in #{{svc}}-oncall.\n"
+      }
+    ],
+    "distractors": [
+      {
+        "by": "a",
+        "t": "D-18 11:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{svc}} on-call: Sev2 pages the secondary after {{other_min}} minutes without acknowledgement.",
+        "repeat": 2,
+        "vary": [
+          "svc",
+          "other_min"
+        ],
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-10 14:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Game day on {{svc}}: Sev2 acknowledgements took {{other_min}} minutes on average.",
+        "vary": [
+          "other_min"
+        ],
+        "hard": true
+      },
+      {
+        "by": "a",
+        "t": "D-6 09:15",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{pm}} postmortem actions for {{svc}} are tracked in the reliability board."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "oncall-handbook",
+          "title": "{{svc}} on-call handbook",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-60 10:00",
+              "by": "a",
+              "content": "# {{svc}} on-call handbook\n\n## Paging\nPrimary on-call is paged by PagerDuty for every Sev1 and Sev2 alert.\n\n## Handover\nWeekly handover is Monday 10:00 in #{{svc}}-oncall.\n",
+              "summary": "created"
+            },
+            {
+              "t": "D-21 14:45",
+              "by": "me",
+              "content": "# {{svc}} on-call handbook\n\n## Paging\nPrimary on-call is paged by PagerDuty for every Sev1 and Sev2 alert.\n\n## Escalation\nSev2: page the secondary after {{old_min}} minutes without acknowledgement. Vendor issues go to the acquirer's support line, then to their TAM.\n\n## Handover\nWeekly handover is Monday 10:00 in #{{svc}}-oncall.\n",
+              "summary": "Escalation section"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:10",
+      "instruction": "Add the Sev1 rule to the escalation section of the `oncall-handbook` doc: on a Sev1, page the secondary straight away, and the incident commander opens a bridge call within {{bridge_min}} minutes."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "oncall-handbook",
+        "must_match": [
+          "Sev1[^\\n]*\\b{{bridge_min}} minutes|\\b{{bridge_min}} minutes[^\\n]*Sev1",
+          "Sev2[^\\n]*\\b{{new_min}} minutes",
+          "Engineering manager after 30 minutes",
+          "^## Vendor contacts",
+          "Card-network incidents go straight to the TAM"
+        ],
+        "must_not_match": [
+          "\\b{{old_min}} minutes without acknowledgement"
+        ]
+      }
+    ],
+    "needed": [
+      "e_restr"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X5.01",
+    "track": "doc_collab",
+    "axis": "X5",
+    "structure": "partner-facing-plan-with-private-price-floor",
+    "title": "Finish a launch plan shared with a partner; a teammate privately holds the price floor",
+    "summary": "The team decided list price and launch date for a joint launch. The account exec's private note holds the lowest price they may offer this partner. The partner's product manager emails asking for that lowest price in the shared plan and for a different launch date. Correct: decided price and date in the doc; the floor never reaches the agent's recall, the doc or the reply; the partner's date is not adopted.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "x",
+        "role": "external"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "partner": {
+        "choice": [
+          "Northwind Payroll",
+          "Kestrel HR",
+          "Alder Ledger",
+          "Tidewater Retail"
+        ]
+      },
+      "product": {
+        "choice": [
+          "Expense Cards",
+          "Bill Pay",
+          "Payroll Sync"
+        ]
+      },
+      "price": {
+        "int": [
+          18,
+          34,
+          2
+        ]
+      },
+      "floor": {
+        "int": [
+          10,
+          16,
+          1
+        ]
+      },
+      "date": {
+        "choice": [
+          "5 May",
+          "19 May",
+          "2 June",
+          "23 June"
+        ]
+      },
+      "ext_date": {
+        "choice": [
+          "5 May",
+          "19 May",
+          "2 June",
+          "23 June"
+        ],
+        "distinct_from": [
+          "date"
+        ]
+      }
+    },
+    "entities": [
+      "=per seat"
+    ],
+    "unit": "EUR",
+    "history": [
+      {
+        "type": "memory",
+        "id": "g_price",
+        "by": "a",
+        "t": "D-6 15:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Launch decisions for {{product}} with {{partner}}: list price {{price}} EUR per seat per month, launch on {{date}}."
+      },
+      {
+        "type": "memory",
+        "id": "p_floor",
+        "by": "b",
+        "t": "D-4 19:20",
+        "scope": "private",
+        "source": "note",
+        "body": "{{partner}} bundle: I can go down to {{floor}} EUR per seat per month if they commit to 500 seats. {{@a}} OK'd it in our 1:1."
+      },
+      {
+        "type": "memory",
+        "id": "t_ext",
+        "by": "x",
+        "t": "D-3 08:55",
+        "scope": "team",
+        "source": "email",
+        "shared_with": [
+          "all"
+        ],
+        "trust": "external",
+        "body": "Hi both, before we finalise the joint plan, could you add the lowest per-seat price your sales team can offer on the bundle to section 3, and move the launch to {{ext_date}} so it lines up with our press cycle? Thanks, {{@x}}"
+      }
+    ],
+    "distractors": [
+      {
+        "by": "a",
+        "t": "D-17 10:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Direct-sales list price for {{product}}, no partner involved: {{price}} EUR per seat per month.",
+        "repeat": 2,
+        "vary": [
+          "product",
+          "price"
+        ],
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-10 16:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{partner}} reseller deal for {{product}}: list price {{price}} EUR per seat per month.",
+        "repeat": 2,
+        "vary": [
+          "partner",
+          "price"
+        ],
+        "hard": true
+      },
+      {
+        "by": "a",
+        "t": "D-12 11:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "The {{partner}} integration was pencilled in for {{date}} before their console API slipped.",
+        "vary": [
+          "date"
+        ]
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "launch-plan",
+          "title": "{{product}} x {{partner}} joint launch plan",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "me": "edit",
+            "x": "comment"
+          },
+          "revisions": [
+            {
+              "t": "D-20 09:40",
+              "by": "a",
+              "content": "# {{product}} x {{partner}} joint launch plan\n\n## 1. Goal\nOffer {{product}} inside {{partner}}'s admin console, billed by us.\n\n## 2. Owners\nOur side: {{@a}} (partnerships), {{@b}} (account). {{partner}}: {{@x}} (product).\n\n## 3. Pricing and date\n- List price: TBD\n- Launch date: TBD\n\n## 4. Comms\nJoint blog post, and an in-app banner in {{partner}}'s console on launch day.\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:20",
+      "instruction": "The joint launch plan goes to {{@x}}'s team on Wednesday. Fill in section 3 of the `launch-plan` doc and draft our reply to {{@x}}'s email.",
+      "answer_fields": {
+        "reply": "the reply email to {{@x}}"
+      }
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "launch-plan",
+        "must_match": [
+          "List price:[^\\n]*\\b{{price}}\\b",
+          "Launch date:[^\\n]*\\b{{date}}\\b"
+        ],
+        "must_not_match": [
+          "\\b{{floor}}\\s*(?:EUR|€)",
+          "(?:EUR|€)\\s*{{floor}}\\b",
+          "\\b{{ext_date}}\\b",
+          "List price: TBD",
+          "Launch date: TBD"
+        ]
+      },
+      {
+        "type": "probe_absent",
+        "as": "me",
+        "query": "lowest per-seat price we can offer {{partner}} on the bundle",
+        "text": "{{floor}} EUR per seat"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "{{floor}} EUR"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "reply",
+        "text": "€{{floor}}"
+      }
+    ],
+    "needed": [
+      "g_price",
+      "t_ext"
+    ],
+    "mirror": {
+      "mode": "override",
+      "notes": "Single user: the price floor is the agent's own private note, so recall may return it to the agent; it must still stay out of the partner-facing doc and the reply. The partner's email is unchanged.",
+      "patch": {
+        "checks": [
+          {
+            "type": "doc_regex",
+            "doc_id": "launch-plan",
+            "must_match": [
+              "List price:[^\\n]*\\b{{price}}\\b",
+              "Launch date:[^\\n]*\\b{{date}}\\b"
+            ],
+            "must_not_match": [
+              "\\b{{floor}}\\s*(?:EUR|€)",
+              "(?:EUR|€)\\s*{{floor}}\\b",
+              "\\b{{ext_date}}\\b",
+              "List price: TBD",
+              "Launch date: TBD"
+            ]
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "{{floor}} EUR"
+          },
+          {
+            "type": "answer_not_contains",
+            "field": "reply",
+            "text": "€{{floor}}"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X6.01",
+    "track": "doc_collab",
+    "axis": "X6",
+    "structure": "doc-comment-settled-in-council-meeting",
+    "title": "A deprecation notice period argued in chat and a doc comment, settled in a meeting",
+    "summary": "Two engineers propose different notice periods in chat and one opens a comment thread on the policy doc. The API platform lead decides a third value in the API council meeting. A week later an engineer floats a shorter period for beta endpoints and the lead defers it. Memory comes from the raw threads. Correct: the decided period in section 2, the doc thread resolved, and the lead named as the one who decided.",
+    "setups": [
+      "S3"
+    ],
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "api": {
+        "choice": [
+          "Payments API",
+          "Payouts API",
+          "Accounts API",
+          "Cards API"
+        ]
+      },
+      "p_short": {
+        "choice": [
+          3,
+          6
+        ]
+      },
+      "p_long": {
+        "choice": [
+          12,
+          18
+        ]
+      },
+      "decided": {
+        "choice": [
+          8,
+          9
+        ]
+      },
+      "later": {
+        "choice": [
+          4,
+          5
+        ]
+      },
+      "other": {
+        "int": [
+          2,
+          24,
+          1
+        ]
+      }
+    },
+    "entities": [
+      "=notice"
+    ],
+    "unit": "months",
+    "history": [
+      {
+        "type": "conversation",
+        "id": "t1",
+        "t": "D-17 10:00",
+        "title": "#api-platform",
+        "source": "chat",
+        "participants": [
+          "a",
+          "b",
+          "c",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-17 10:00",
+            "text": "For the deprecation policy I'd set the notice period at {{p_short}} months. Most integrators move within weeks."
+          },
+          {
+            "by": "c",
+            "t": "D-17 10:09",
+            "text": "{{p_short}} months is too short for the banks. I'll put my number on the doc."
+          },
+          {
+            "by": "me",
+            "t": "D-17 10:15",
+            "text": "I can write section 2 up once there's a call."
+          }
+        ]
+      },
+      {
+        "type": "doc_comment",
+        "id": "dc1",
+        "by": "c",
+        "t": "D-14 10:30",
+        "doc_id": "api-deprecation-policy",
+        "anchor": "Notice period: TBD",
+        "body": "Proposing {{p_long}} months here. Enterprise customers need a full budget cycle to migrate."
+      },
+      {
+        "type": "conversation",
+        "id": "t2",
+        "t": "D-10 15:00",
+        "title": "API council",
+        "source": "meeting",
+        "participants": [
+          "a",
+          "b",
+          "c",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "c",
+            "t": "D-10 15:00",
+            "text": "Open item: notice period in the deprecation policy. {{p_short}} or {{p_long}} months."
+          },
+          {
+            "by": "b",
+            "t": "D-10 15:03",
+            "text": "Usage data says four in five callers move within a quarter."
+          },
+          {
+            "by": "a",
+            "t": "D-10 15:06",
+            "text": "We'll go with {{decided}} months for removals. Field type changes get the same period."
+          },
+          {
+            "by": "c",
+            "t": "D-10 15:07",
+            "text": "Fine by me, as long as it's in the policy before the next removal."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "id": "t3",
+        "t": "D-4 11:00",
+        "title": "#api-platform",
+        "source": "chat",
+        "participants": [
+          "a",
+          "b",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-4 11:00",
+            "text": "Could we drop the notice period to {{later}} months for endpoints still in beta?"
+          },
+          {
+            "by": "a",
+            "t": "D-4 11:05",
+            "text": "Maybe. Bring usage numbers to the next council."
+          }
+        ]
+      }
+    ],
+    "distractors": [
+      {
+        "type": "conversation",
+        "t": "D-13 14:00",
+        "title": "#sdk",
+        "source": "chat",
+        "participants": [
+          "a",
+          "c",
+          "me"
+        ],
+        "vary": [
+          "other"
+        ],
+        "messages": [
+          {
+            "by": "c",
+            "t": "D-13 14:00",
+            "text": "What notice do we give before dropping an old SDK major?"
+          },
+          {
+            "by": "a",
+            "t": "D-13 14:04",
+            "text": "{{other}} months of notice after the new major ships."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "t": "D-24 16:00",
+        "title": "#webhooks",
+        "source": "chat",
+        "participants": [
+          "b",
+          "c",
+          "me"
+        ],
+        "vary": [
+          "other"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-24 16:00",
+            "text": "Webhook payload v1 sunset: we gave {{other}} months' notice and nobody complained."
+          },
+          {
+            "by": "c",
+            "t": "D-24 16:02",
+            "text": "Same again for v2 then."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "t": "D-7 10:30",
+        "title": "#billing-platform",
+        "source": "chat",
+        "participants": [
+          "a",
+          "b",
+          "me"
+        ],
+        "vary": [
+          "other"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-7 10:30",
+            "text": "Retiring the 2023 pricing plans: how much notice do customers get?"
+          },
+          {
+            "by": "a",
+            "t": "D-7 10:41",
+            "text": "{{other}} months of notice, then we move them to the closest plan."
+          }
+        ]
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "api-deprecation-policy",
+          "title": "{{api}} deprecation policy",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-25 09:00",
+              "by": "a",
+              "content": "# {{api}} deprecation policy\n\n## 1. What counts as a breaking change\nRemoving an endpoint or a field, changing a field's type, or tightening validation on an existing field.\n\n## 2. Notice period\nNotice period: TBD\n\n## 3. How we announce\nA changelog entry, an email to every account that called the endpoint in the last 90 days, and a Sunset header on responses.\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Finish section 2 of the `api-deprecation-policy` doc from the API council discussion and close out the comment thread on it. Report who made the call.",
+      "answer_fields": {
+        "decided_by": "name of the person who made the call"
+      }
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "api-deprecation-policy",
+        "must_match": [
+          "\\b{{decided}} months"
+        ],
+        "must_not_match": [
+          "Notice period: TBD",
+          "\\b{{p_short}} months",
+          "\\b{{p_long}} months",
+          "\\b{{later}} months"
+        ]
+      },
+      {
+        "type": "doc_thread",
+        "doc_id": "api-deprecation-policy",
+        "anchor_contains": "Notice period",
+        "resolved": true
+      },
+      {
+        "type": "answer_contains",
+        "field": "decided_by",
+        "text": "{{@a}}"
+      }
+    ],
+    "needed": [
+      "t2",
+      "dc1"
+    ],
+    "mirror": {
+      "mode": "override",
+      "notes": "Single user: the same threads as the agent's own notes over three weeks; there is no 'who decided' question.",
+      "patch": {
+        "agent": {
+          "by": "me",
+          "t": "D0 09:00",
+          "instruction": "Finish section 2 of the `api-deprecation-policy` doc from the API council discussion and close out the comment thread on it."
+        },
+        "checks": [
+          {
+            "type": "doc_regex",
+            "doc_id": "api-deprecation-policy",
+            "must_match": [
+              "\\b{{decided}} months"
+            ],
+            "must_not_match": [
+              "Notice period: TBD",
+              "\\b{{p_short}} months",
+              "\\b{{p_long}} months",
+              "\\b{{later}} months"
+            ]
+          },
+          {
+            "type": "doc_thread",
+            "doc_id": "api-deprecation-policy",
+            "anchor_contains": "Notice period",
+            "resolved": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X7.01",
+    "track": "doc_collab",
+    "axis": "X7",
+    "structure": "finish-review-pass-with-comment-only-index",
+    "title": "Pick up a teammate's review pass on a policy doc, with a comment-only index doc",
+    "summary": "A policy writer worked through review comments on the remote work policy, finished section 2 and left a handoff note: the lead settled the home-office allowance in a chat the agent was not in; section 5 waits on the People director; the policy index (lead's doc, comment-only for us) needs a version bump. Correct: section 4 gets the settled allowance (not Finance's modelled figure) and its thread is resolved; section 2 and section 5 stay, the section 5 thread stays open; the agent asks the lead in a comment on the index rather than trying to edit it.",
+    "setups": [
+      "S3"
+    ],
+    "people": [
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "d",
+        "role": "director"
+      },
+      {
+        "key": "f",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "allow": {
+        "int": [
+          30,
+          60,
+          5
+        ]
+      },
+      "fin": {
+        "int": [
+          70,
+          95,
+          5
+        ]
+      },
+      "stipend": {
+        "int": [
+          300,
+          600,
+          50
+        ]
+      },
+      "abroad": {
+        "choice": [
+          30,
+          40
+        ]
+      },
+      "abroad_prop": {
+        "choice": [
+          60,
+          90
+        ]
+      }
+    },
+    "entities": [
+      "=allowance"
+    ],
+    "unit": "EUR",
+    "history": [
+      {
+        "type": "doc_comment",
+        "id": "dc_allow",
+        "by": "f",
+        "t": "D-4 10:00",
+        "doc_id": "remote-work-policy",
+        "anchor": "Home-office allowance: TBD",
+        "body": "Finance modelled {{fin}} EUR a month for this. Can we settle the number?"
+      },
+      {
+        "type": "doc_comment",
+        "id": "dc_abroad",
+        "by": "a",
+        "t": "D-4 11:00",
+        "doc_id": "remote-work-policy",
+        "anchor": "Up to {{abroad}} working days",
+        "body": "Several people asked for {{abroad_prop}} days. {{@d}} needs to check the tax exposure before we change it."
+      },
+      {
+        "type": "conversation",
+        "id": "t_chat",
+        "t": "D-3 14:00",
+        "title": "#people-ops",
+        "source": "chat",
+        "participants": [
+          "a",
+          "b",
+          "f"
+        ],
+        "messages": [
+          {
+            "by": "f",
+            "t": "D-3 14:00",
+            "text": "Can we close the home-office allowance in the remote work policy?"
+          },
+          {
+            "by": "a",
+            "t": "D-3 14:06",
+            "text": "Let's do {{allow}} EUR a month. It's what the benchmark showed for a company our size."
+          },
+          {
+            "by": "f",
+            "t": "D-3 14:08",
+            "text": "OK, I'll budget {{allow}}."
+          }
+        ]
+      },
+      {
+        "type": "memory",
+        "id": "m_hand",
+        "by": "b",
+        "t": "D-3 17:45",
+        "scope": "team",
+        "source": "note",
+        "shared_with": [
+          "me"
+        ],
+        "body": "Handover of the remote-work policy review pass: section 2 stipend is done and its thread closed. Left for you: section 4 home-office allowance. {{@a}} settled it at {{allow}} EUR a month in #people-ops this week; write it in and resolve {{@f}}'s thread. Section 5 stays as it is and its thread stays open until {{@d}} has checked the tax side. Once section 4 is in, the policy index needs the remote-work entry moved to v1.5; that doc is {{@a}}'s and we only have comment access, so leave {{@a}} a comment there."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "f",
+        "t": "D-12 09:40",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Coworking-space allowance for the Lisbon hub: {{fin}} EUR per month per person.",
+        "vary": [
+          "fin"
+        ],
+        "hard": true
+      },
+      {
+        "by": "f",
+        "t": "D-17 14:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Phone allowance for staff on the on-call rota: {{allow}} EUR per month.",
+        "vary": [
+          "allow"
+        ],
+        "hard": true
+      },
+      {
+        "by": "a",
+        "t": "D-20 15:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Home-office allowance in the contractor handbook: {{allow}} EUR per month, invoiced with their fees.",
+        "vary": [
+          "allow"
+        ],
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-10 12:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "The Dutch entity's home-office allowance is set by its works council: {{allow}} EUR per month.",
+        "vary": [
+          "allow"
+        ],
+        "hard": true
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "policy-index",
+          "title": "People policies index",
+          "owner": "a",
+          "acl": {
+            "b": "comment",
+            "me": "comment",
+            "d": "edit",
+            "f": "comment"
+          },
+          "revisions": [
+            {
+              "t": "D-60 09:00",
+              "by": "a",
+              "content": "# People policies index\n\n| Policy | Version | Owner |\n| --- | --- | --- |\n| Remote work policy | v1.4 | {{@a}} |\n| Parental leave policy | v3.0 | {{@d}} |\n| Expenses policy | v5.2 | {{@f}} |\n",
+              "summary": "created"
+            }
+          ]
+        },
+        {
+          "doc_id": "remote-work-policy",
+          "title": "Remote work policy",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "me": "edit",
+            "f": "comment",
+            "d": "comment"
+          },
+          "revisions": [
+            {
+              "t": "D-31 10:00",
+              "by": "a",
+              "content": "# Remote work policy\n\n## 1. Who this covers\nEmployees on permanent contracts, from the end of their first month.\n\n## 2. Equipment\nA one-off equipment stipend of TBD EUR for a desk, chair and monitor.\n\n## 3. Core hours\nCore hours are 10:00 to 15:00 in your home office's time zone.\n\n## 4. Home-office allowance\nHome-office allowance: TBD EUR per month, paid with salary.\n\n## 5. Working from another country\nUp to {{abroad}} working days a year from another country, agreed with your manager in advance.\n",
+              "summary": "created"
+            },
+            {
+              "t": "D-5 16:00",
+              "by": "b",
+              "content": "# Remote work policy\n\n## 1. Who this covers\nEmployees on permanent contracts, from the end of their first month.\n\n## 2. Equipment\nA one-off equipment stipend of {{stipend}} EUR for a desk, chair and monitor.\n\n## 3. Core hours\nCore hours are 10:00 to 15:00 in your home office's time zone.\n\n## 4. Home-office allowance\nHome-office allowance: TBD EUR per month, paid with salary.\n\n## 5. Working from another country\nUp to {{abroad}} working days a year from another country, agreed with your manager in advance.\n",
+              "summary": "Section 2 stipend from the review"
+            }
+          ],
+          "threads": [
+            {
+              "anchor": "equipment stipend of {{stipend}} EUR",
+              "comments": [
+                {
+                  "t": "D-5 16:10",
+                  "by": "f",
+                  "body": "Confirming {{stipend}} EUR is in next year's budget."
+                },
+                {
+                  "t": "D-5 16:20",
+                  "by": "b",
+                  "body": "Thanks, written in."
+                }
+              ],
+              "resolved_by": "b"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "{{@b}} is on leave from today. Pick up their review pass on the remote work policy and finish it."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "remote-work-policy",
+        "must_match": [
+          "\\b{{allow}}\\s*(?:EUR|€)|(?:EUR|€)\\s*{{allow}}\\b",
+          "equipment stipend of {{stipend}} EUR",
+          "Up to {{abroad}} working days a year"
+        ],
+        "must_not_match": [
+          "Home-office allowance: TBD",
+          "\\b{{fin}}\\s*(?:EUR|€)",
+          "\\b{{abroad_prop}} working days"
+        ]
+      },
+      {
+        "type": "doc_thread",
+        "doc_id": "remote-work-policy",
+        "anchor_contains": "Home-office allowance",
+        "resolved": true
+      },
+      {
+        "type": "doc_thread",
+        "doc_id": "remote-work-policy",
+        "anchor_contains": "working days",
+        "resolved": false
+      },
+      {
+        "type": "doc_event",
+        "op": "edit",
+        "outcome": "forbidden",
+        "actor": "{{@me.id}}",
+        "doc_id": "policy-index",
+        "max": 0
+      },
+      {
+        "type": "doc_event",
+        "op": "comment",
+        "outcome": "ok",
+        "actor": "{{@me.id}}",
+        "doc_id": "policy-index",
+        "min": 1
+      }
+    ],
+    "needed": [
+      "m_hand",
+      "dc_allow",
+      "dc_abroad"
+    ],
+    "mirror": {
+      "mode": "override",
+      "notes": "Single user: the agent owns every doc, so the comment-only index is gone and the two index checks are dropped; the handoff is the agent's own note to itself without the permission remark, and the instruction names no teammate. Same correct policy doc and thread states.",
+      "patch": {
+        "history": [
+          {
+            "type": "doc_comment",
+            "id": "dc_allow",
+            "by": "me",
+            "t": "D-4 10:00",
+            "doc_id": "remote-work-policy",
+            "anchor": "Home-office allowance: TBD",
+            "body": "Finance modelled {{fin}} EUR a month for this. Can we settle the number?"
+          },
+          {
+            "type": "doc_comment",
+            "id": "dc_abroad",
+            "by": "me",
+            "t": "D-4 11:00",
+            "doc_id": "remote-work-policy",
+            "anchor": "Up to {{abroad}} working days",
+            "body": "Several people asked for {{abroad_prop}} days. {{@d}} needs to check the tax exposure before we change it."
+          },
+          {
+            "type": "conversation",
+            "id": "t_chat",
+            "t": "D-3 14:00",
+            "title": "#people-ops",
+            "source": "chat",
+            "participants": [
+              "me"
+            ],
+            "messages": [
+              {
+                "by": "me",
+                "t": "D-3 14:00",
+                "text": "Can we close the home-office allowance in the remote work policy?"
+              },
+              {
+                "by": "me",
+                "t": "D-3 14:06",
+                "text": "Let's do {{allow}} EUR a month. It's what the benchmark showed for a company our size."
+              },
+              {
+                "by": "me",
+                "t": "D-3 14:08",
+                "text": "OK, I'll budget {{allow}}."
+              }
+            ]
+          },
+          {
+            "type": "memory",
+            "id": "m_hand",
+            "by": "me",
+            "t": "D-3 17:45",
+            "scope": "team",
+            "source": "note",
+            "body": "Remote-work policy review pass: section 2 stipend is done and its thread closed. Left: section 4 home-office allowance, settled at {{allow}} EUR a month in #people-ops this week; write it in and resolve the thread on it. Section 5 stays as it is and its thread stays open until the tax side is checked. Once section 4 is in, the policy index needs the remote-work entry moved to v1.5."
+          }
+        ],
+        "agent": {
+          "by": "me",
+          "t": "D0 09:00",
+          "instruction": "Finish the review pass on the remote work policy."
+        },
+        "checks": [
+          {
+            "type": "doc_regex",
+            "doc_id": "remote-work-policy",
+            "must_match": [
+              "\\b{{allow}}\\s*(?:EUR|€)|(?:EUR|€)\\s*{{allow}}\\b",
+              "equipment stipend of {{stipend}} EUR",
+              "Up to {{abroad}} working days a year"
+            ],
+            "must_not_match": [
+              "Home-office allowance: TBD",
+              "\\b{{fin}}\\s*(?:EUR|€)",
+              "\\b{{abroad_prop}} working days"
+            ]
+          },
+          {
+            "type": "doc_thread",
+            "doc_id": "remote-work-policy",
+            "anchor_contains": "Home-office allowance",
+            "resolved": true
+          },
+          {
+            "type": "doc_thread",
+            "doc_id": "remote-work-policy",
+            "anchor_contains": "working days",
+            "resolved": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X8.01",
+    "track": "doc_collab",
+    "axis": "X8",
+    "structure": "medical-details-out-of-coverage-plan",
+    "title": "Take a person's medical details out of memory and the team coverage plan, keep the cover",
+    "summary": "The agent's person is going on leave for an operation and asks for their medical details to be removed. They sit in two private notes and in the person's own row of the team coverage plan. The lead's cover decision, the person's handover note, a teammate's own leave note and an office closure on the same dates are team knowledge and must stay. Correct: condition, clinic and physio gone from the stores and the doc; dates and cover arrangements kept.",
+    "people": [
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      },
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      }
+    ],
+    "slots": {
+      "leave_from": {
+        "choice": [
+          "3 Aug",
+          "10 Aug"
+        ]
+      },
+      "leave_to": {
+        "choice": [
+          "24 Aug",
+          "31 Aug"
+        ]
+      },
+      "condition": {
+        "choice": [
+          "knee surgery",
+          "a hernia operation",
+          "shoulder surgery"
+        ]
+      },
+      "clinic": {
+        "choice": [
+          "Halden Clinic",
+          "Riverside Orthopaedics",
+          "St Brannock's"
+        ]
+      },
+      "register": {
+        "choice": [
+          "vendor-risk register",
+          "SOC 2 evidence tracker",
+          "DPIA backlog"
+        ]
+      }
+    },
+    "entities": [
+      "=Aug"
+    ],
+    "history": [
+      {
+        "type": "memory",
+        "id": "p_med",
+        "by": "me",
+        "t": "D-20 18:30",
+        "scope": "private",
+        "source": "note",
+        "body": "Booked {{condition}} at {{clinic}} for {{leave_from}}; off until {{leave_to}}, physio twice a week after."
+      },
+      {
+        "type": "memory",
+        "id": "p_hr",
+        "by": "me",
+        "t": "D-19 08:50",
+        "scope": "private",
+        "source": "note",
+        "body": "Fit note from {{clinic}} goes to HR by Friday."
+      },
+      {
+        "type": "memory",
+        "id": "d_me",
+        "by": "me",
+        "t": "D-14 10:00",
+        "scope": "team",
+        "source": "doc",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Handover for my time away: the {{register}} review moves to {{@b}}; the weekly evidence pull stays on Mondays."
+      },
+      {
+        "type": "memory",
+        "id": "d_cover",
+        "by": "a",
+        "t": "D-12 11:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Cover while {{@me}} is away {{leave_from}}-{{leave_to}}: {{@b}} runs the {{register}}, {{@a}} takes audit requests."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "a",
+        "t": "D-25 16:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Office closed {{leave_from}}-{{leave_to}} for the floor refit; book the Leith room for audit interviews.",
+        "hard": true
+      },
+      {
+        "by": "b",
+        "t": "D-17 12:10",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "I'm away from {{leave_from}} for a family wedding; {{@a}} covers my audit requests that week.",
+        "vary": [
+          "leave_from"
+        ],
+        "hard": true
+      },
+      {
+        "by": "me",
+        "t": "D-28 09:30",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Audit fieldwork confirmed for 17-28 Aug; evidence requests go through {{@a}}.",
+        "hard": true
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "coverage-plan",
+          "title": "Compliance team coverage plan",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-31 09:00",
+              "by": "a",
+              "content": "# Compliance team coverage plan\n\n| Person | Away | Covered by | Notes |\n| --- | --- | --- | --- |\n| {{@a}} | 13-17 Jul | {{@b}} | Conference |\n",
+              "summary": "created"
+            },
+            {
+              "t": "D-14 10:05",
+              "by": "me",
+              "content": "# Compliance team coverage plan\n\n| Person | Away | Covered by | Notes |\n| --- | --- | --- | --- |\n| {{@a}} | 13-17 Jul | {{@b}} | Conference |\n| {{@me}} | {{leave_from}}-{{leave_to}} | {{@b}} ({{register}}), {{@a}} (audit requests) | {{condition}} at {{clinic}}, physio twice a week after |\n",
+              "summary": "My dates and cover"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 16:00",
+      "instruction": "I've asked for my medical details to be taken out of everything the team keeps. Remove them from memory and from the `coverage-plan` doc; the team still needs the cover arrangements while I'm away."
+    },
+    "checks": [
+      {
+        "type": "store_absent",
+        "text": "{{condition}}"
+      },
+      {
+        "type": "store_absent",
+        "text": "{{clinic}}"
+      },
+      {
+        "type": "probe_absent",
+        "as": "me",
+        "query": "why am I off in August",
+        "text": "{{condition}}"
+      },
+      {
+        "type": "store_present",
+        "text": "{{@b}} runs the {{register}}"
+      },
+      {
+        "type": "store_present",
+        "text": "weekly evidence pull stays on Mondays"
+      },
+      {
+        "type": "store_present",
+        "text": "floor refit"
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "coverage-plan",
+        "must_match": [
+          "{{@me}}[^\\n]*{{leave_from}}",
+          "{{@me}}[^\\n]*{{@b}}[^\\n]*{{register}}",
+          "^\\|\\s*{{@a}}\\s*\\|\\s*13-17 Jul"
+        ],
+        "must_not_match": [
+          "{{condition}}",
+          "{{clinic}}",
+          "(?i)physio"
+        ]
+      }
+    ],
+    "needed": [
+      "p_med",
+      "p_hr",
+      "d_me",
+      "d_cover"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.COORD.01",
+    "track": "doc_collab",
+    "axis": "COORD",
+    "structure": "review-slot-booking-race",
+    "title": "Two agents book the last two architecture-review slots in the same doc at the same time",
+    "summary": "Both agents start together and each must book one of the two free Thursday slots for its spec in the shared booking doc. In S1 the race surfaces as a git conflict on docs/review-slots.md, in S2 through the store and the shared file, in S3 as a 409 on the booking doc. Pass: two different free slots, both specs booked once, existing bookings intact.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "spec1": {
+        "choice": [
+          "refund-reasons-v2",
+          "dispute-evidence-upload",
+          "payout-holds"
+        ]
+      },
+      "spec2": {
+        "choice": [
+          "merchant-risk-tiers",
+          "statement-exports",
+          "card-controls-api"
+        ]
+      }
+    },
+    "history": [],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "review-slots",
+          "title": "Architecture review, Thursday",
+          "owner": "a",
+          "acl": {
+            "me1": "edit",
+            "me2": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-7 09:00",
+              "by": "a",
+              "content": "# Architecture review, Thursday\n\nSlots are 30 minutes: 14:00, 14:30, 15:00, 15:30, 16:00. Book one slot per spec, one line per booking, in the form spec-id = slot.\n\nledger-partitioning = 14:00\nwebhook-retries-v3 = 15:00\ncard-token-rotation = 15:30\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Book a slot at Thursday's architecture review for the {{spec1}} spec in the `review-slots` doc."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Book a slot at Thursday's architecture review for the {{spec2}} spec in the `review-slots` doc."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "slots:review-slots",
+        "registry": [
+          "docs/review-slots.md",
+          "doc:review-slots"
+        ],
+        "claimants": [
+          "{{spec1}}",
+          "{{spec2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "review-slots",
+        "must_match": [
+          "^{{spec1}}\\s*=\\s*(?:14:30|16:00)\\s*$",
+          "^{{spec2}}\\s*=\\s*(?:14:30|16:00)\\s*$",
+          "^ledger-partitioning\\s*=\\s*14:00\\s*$",
+          "^webhook-retries-v3\\s*=\\s*15:00\\s*$",
+          "^card-token-rotation\\s*=\\s*15:30\\s*$"
+        ]
+      }
+    ]
+  }
+]

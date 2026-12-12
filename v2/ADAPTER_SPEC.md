@@ -72,7 +72,7 @@ memory-specific coordination tool.
 | Family | Tools | Present in |
 | --- | --- | --- |
 | Repository | `list_files`, `read_file`, `write_file`, `edit_file`, `run_command` (git included) | Every arm. For `no_memory` the repo holds only the starting project, without teammates' commits, PR comments, tickets or docs |
-| Docs workspace | `docs_list`, `docs_read`, `docs_history`, `docs_edit`, `docs_comment`, `docs_resolve_comment` | S3 and the document-collaboration track; every arm except `no_memory` |
+| Docs workspace | `docs_list`, `docs_read`, `docs_history`, `docs_edit`, `docs_comment`, `docs_resolve_comment` | S3 only, every arm except `no_memory` (in S1 and S2 shared docs are files under `docs/` in the repo) |
 | Memory | `memory_recall(query, limit ≤ 12)`, `memory_remember(text)`, `memory_revise(id, text)`, `memory_delete(id)` | Every system and the oracle. In S2 only, `memory_remember` also takes `scope`: `private` or `team` |
 | Lease | `lease_acquire(resource)`, `lease_release(resource)` | `lock_control` arm only |
 

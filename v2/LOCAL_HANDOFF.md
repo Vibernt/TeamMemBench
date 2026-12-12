@@ -46,7 +46,7 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
 | Phase | Done here | Left |
 | --- | --- | --- |
 | 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
-| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell), prereg draft | Decide D1–D9 in `PREREGISTRATION_DRAFT.md`; author templates to ≥ 4 per cell (120 short); upload prereg → gate |
+| 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell, all five tracks), prereg draft | Decide D1–D9 in `PREREGISTRATION_DRAFT.md`; author templates to ≥ 4 per cell (120 short); upload prereg → gate |
 | 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma adapter | Adapters for the other confirmed systems; judge wiring; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
 | 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
 | 4 | — | Freeze, frozen run, `teammembench verify`, release |
@@ -63,7 +63,14 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
 5. **Chroma adapter is a reference, not reviewed.** Its departures (one document per conversation message; S2 in-process
    unless `CHROMA_HOST`) need maintainer review in Phase 3. Pin the version at freeze.
 6. **Conversation chunking** for every adapter is a departure to log; the spec asks for the system's native ingestion where one exists.
-7. **Judge checks** return `needs_judge`; a judge pass over bundles is still to write (D3 picks the model).
+7. **Docs workspace limits found while authoring doc_collab:**
+   - Seed replay can't go back in time: a document's seed threads must come after all its revisions, and each document must start after the previous one's last event.
+   - A `doc_comment` event can only open a one-comment thread, so a resolved thread has to live in the `docs` block, which has no id and can't be listed in `needed`.
+   - `doc_thread` checks match `anchor_contains` against every comment body in the doc, not only the anchor.
+   - The `coord` registry parser reads only `name = value` lines.
+   - Deleted text stays in S3 revision history (doc_collab.X8 grades only the current text). Decide whether forgetting in S3 must also purge history.
+   - `doc_event` fields (`doc_id`, `actor` as a person id) are not yet in `templates/README.md`.
+8. **Judge checks** return `needs_judge`; a judge pass over bundles is still to write (D3 picks the model).
 
 ## 6. Template author notes to review
 
@@ -75,4 +82,5 @@ The template drafts were written by separate sub-sessions; their judgement calls
 - **X4 ease:** qa_release.X4's instruction lets the agent discover the drift by running the gate; arguably easier than intended.
 - **X5 answers:** decision spellings are listed in `answer_in`; matching now drops case, whitespace and thousands separators, not hyphens.
 - **Mirrors** read oddly in places (knowledge track); read a few with `tasks --dump` before calibration.
+- **doc_collab:** X3 relies on the doc's "Section owners" line; X5 treats the partner's date change as not adopted; X7 fails even a refused edit attempt on the comment-only index.
 - **Agent role** is `agent` in some X7/X8 templates and `ic` elsewhere; harmless for grading, but pick one convention.
