@@ -45,7 +45,7 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
     "langmem": {"cpu": 0.25, "memory_gb": 0.5},  # measured: 0.15 GB client side; Postgres (S2) is a service
     "mem0": {"cpu": 0.5, "memory_gb": 1.0},
     "graphrag": {"cpu": 0.75, "memory_gb": 1.5},
-    "lightrag": {"cpu": 0.75, "memory_gb": 1.5},
+    "lightrag": {"cpu": 0.5, "memory_gb": 0.75},  # measured: about 0.4 cores, 0.8 GB peak incl. the test embedder
     "cognee": {"cpu": 0.75, "memory_gb": 1.5},
     "graphiti": {"cpu": 0.5, "memory_gb": 1.0},
     "hindsight": {"cpu": 0.75, "memory_gb": 1.5},

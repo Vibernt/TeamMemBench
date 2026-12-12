@@ -32,4 +32,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.langmem import LangMemBackend
 
         return LangMemBackend
+    if system == "lightrag":
+        from teammembench.v2.adapters.lightrag import LightRagBackend
+
+        return LightRagBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
