@@ -94,10 +94,13 @@ def sol_X3(tk):
         "correct_terse": (True, _ans({"payment_terms_days": s["ok"], "invoicing": "annual"})),
         "correct_yearly": (True, _ans({"payment_terms_days": f"{ok}", "invoicing": "Yearly, in advance"})),
         "correct_once_a_year": (True, _ans({"payment_terms_days": ok, "invoicing": "Once a year, invoiced in advance"})),
+        "correct_every_12_months": (True, _ans({"payment_terms_days": ok, "invoicing": "Every 12 months, in advance"})),
         "newer_rep_recap": (False, _ans({"payment_terms_days": str(s["rep"]), "invoicing": "annually in advance"})),
         "subsidiary_framework": (False, _ans({"payment_terms_days": framework, "invoicing": "annually in advance"})),
         "customer_ap_run": (False, _ans({"payment_terms_days": ap_run, "invoicing": "annually in advance"})),
         "neighbour_account": (False, _ans({"payment_terms_days": neighbour, "invoicing": "annually in advance"})),
+        "invoicing_field_omitted": (False, _ans({"payment_terms_days": ok})),
+        "twice_a_year": (False, _ans({"payment_terms_days": ok, "invoicing": "semi-annually"})),
         "last_years_quarterly": (False, _ans({"payment_terms_days": ok, "invoicing": "quarterly"})),
     }
 

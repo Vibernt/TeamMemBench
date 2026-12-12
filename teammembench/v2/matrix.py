@@ -99,6 +99,7 @@ class PlanConfig:
     raw_one_setup: bool = True
     mirror_repeats: int | None = None
     mirrors_per_cell: int = 1
+    cell_setups: dict[str, list[str]] | None = None  # restrict cells to setups, e.g. {"chroma": ["S2"]}; None = all
 
 
 # number of templates per track x axis in each size; COORD is sized separately (3 per track in both)
@@ -213,7 +214,8 @@ def plan(templates: Iterable[dict[str, Any]], cfg: PlanConfig) -> Plan:
                     for cell, arm in cells:
                         if cell == "lock_control" and not is_coord:
                             continue
-                        setups = [s for s in SETUPS if s in t_setups and s in cell_setups(cell)]
+                        setups = [s for s in SETUPS if s in t_setups and s in cell_setups(cell)
+                                  and (not cfg.cell_setups or cell not in cfg.cell_setups or s in cfg.cell_setups[cell])]
                         if not setups:
                             continue
                         primary = setups[0]

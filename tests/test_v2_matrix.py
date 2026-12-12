@@ -162,3 +162,10 @@ def test_chroma_runs_in_parallel_on_one_server(tmp_path):
                  log=lambda _: None).execute()
     assert s["ran"] == len(p.runs) and s.get("harness_failures", 0) == 0
     assert list(server.list_collections()) == []  # every run removed its own collections, and only those
+
+
+def test_cell_setups_restricts_each_cell():
+    from teammembench.v2.__main__ import _cell_setups
+    spec = _cell_setups("harness_auto_md=S1,chroma=S2,flat_md_rg=S3+S1")
+    assert spec == {"harness_auto_md": ["S1"], "chroma": ["S2"], "flat_md_rg": ["S3", "S1"]}
+    assert _cell_setups("") is None

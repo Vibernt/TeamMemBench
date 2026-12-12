@@ -512,14 +512,19 @@
         "value": "{{ok}}"
       },
       {
-        "type": "answer_not_contains",
+        "type": "answer_regex",
         "field": "invoicing",
-        "text": "quarter"
-      },
-      {
-        "type": "answer_not_contains",
-        "field": "invoicing",
-        "text": "month"
+        "must_match": [
+          "annual|yearly|\\byear\\b|\\b(12|twelve) months\\b"
+        ],
+        "must_not_match": [
+          "quarter",
+          "monthly",
+          "semi",
+          "half",
+          "bi-?annual",
+          "biennial"
+        ]
       }
     ],
     "needed": [

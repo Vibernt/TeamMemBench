@@ -105,7 +105,8 @@ def _matrix(ns: argparse.Namespace) -> int:
                     template_ids=_csv(ns.templates) or None, max_turns=ns.max_turns, time_cap_s=ns.time_cap,
                     s3_docs_only=not ns.no_s3_docs_only, mirror_one_setup=not ns.no_mirror_one_setup,
                     calib_light=not ns.no_calib_light, raw_one_setup=not ns.no_raw_one_setup,
-                    mirror_repeats=ns.mirror_repeats, mirrors_per_cell=ns.mirrors_per_cell)
+                    mirror_repeats=ns.mirror_repeats, mirrors_per_cell=ns.mirrors_per_cell,
+                    cell_setups=_cell_setups(ns.cell_setups))
     p = plan(templates, pc)
     print(json.dumps(p.summary(), indent=2))
     if ns.plan_only:
@@ -224,6 +225,17 @@ def _run_workers(ns: argparse.Namespace, p, templates, workers: int, fac) -> int
     return 1 if merged["blocked"] or any(c not in (0, 1) for c in codes) else 0
 
 
+def _cell_setups(spec: str | None) -> dict[str, list[str]] | None:
+    """`chroma=S2,flat_md_rg=S3+S1` -> {"chroma": ["S2"], "flat_md_rg": ["S3", "S1"]}"""
+    if not spec:
+        return None
+    out: dict[str, list[str]] = {}
+    for item in _csv(spec):
+        cell, _, setups = item.partition("=")
+        out[cell.strip()] = [x.strip() for x in setups.split("+") if x.strip()]
+    return out
+
+
 def _solve_check(ns: argparse.Namespace) -> int:
     import os
 
@@ -307,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
     a.add_argument("--hidden-dir", default=None, help="folder of decrypted hidden templates (see v2/hidden/README.md)")
     a.add_argument("--allow-incomplete", action="store_true", help="run a size even if some cells are short")
+    a.add_argument("--cell-setups", default=None, metavar="CELL=S1[+S2],...",
+                   help="run these cells only in these setups, e.g. harness_auto_md=S1,chroma=S2,flat_md_rg=S3")
     a.add_argument("--seeds", default="1", help="comma-separated template seeds")
     a.add_argument("--baselines", default="no_memory,shared_artifacts_only,oracle,lock_control",
                    help="comma-separated; empty for none")

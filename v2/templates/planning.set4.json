@@ -1,0 +1,1917 @@
+[
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X1.04",
+  "track": "planning",
+  "axis": "X1",
+  "structure": "per-diem-joined-from-grade-note-and-rate-table",
+  "title": "A traveller's per diem: join HR's grade note with finance's per-diem notes for the city",
+  "summary": "No single record answers the question: HR's calibration note gives the traveller's grade, finance's approved notes give the per diem by grade and city. Distractors give the per diem for the traveller's old grade and a colleague's grade in the same city, the same grade in another city, last year's rate, the colleague's grade and the traveller's starting grade. Correct: the per diem for the traveller's current grade in that city.",
+  "people": [
+   {
+    "key": "h",
+    "role": "manager"
+   },
+   {
+    "key": "f",
+    "role": "manager"
+   },
+   {
+    "key": "c",
+    "role": "ic"
+   },
+   {
+    "key": "d",
+    "role": "ic"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "city": {
+    "choice": [
+     "Lyon",
+     "Porto",
+     "Ghent",
+     "Bologna",
+     "Krakow"
+    ]
+   },
+   "city2": {
+    "choice": [
+     "Lyon",
+     "Porto",
+     "Ghent",
+     "Bologna",
+     "Krakow"
+    ],
+    "distinct_from": [
+     "city"
+    ]
+   },
+   "g": {
+    "choice": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "g2": {
+    "choice": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "distinct_from": [
+     "g"
+    ]
+   },
+   "g_old": {
+    "choice": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "distinct_from": [
+     "g",
+     "g2"
+    ]
+   },
+   "pd": {
+    "int": [
+     55,
+     95,
+     5
+    ]
+   }
+  },
+  "entities": [
+   "city"
+  ],
+  "unit": "a day",
+  "history": [
+   {
+    "type": "memory",
+    "id": "h_grade",
+    "by": "h",
+    "t": "D-50 11:30",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Calibration outcomes: {{@c}} moves up to grade {{g}} from this month."
+   },
+   {
+    "type": "memory",
+    "id": "h_pd",
+    "by": "f",
+    "t": "D-60 09:00",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "body": "{{city}} trips: the per diem for grade {{g}} is £{{pd}} a day, covering meals and local travel."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "f",
+    "t": "D-60 09:05",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "vary": [
+     "pd"
+    ],
+    "body": "{{city}} trips: the per diem for grade {{g_old}} is £{{pd}} a day, covering meals and local travel."
+   },
+   {
+    "by": "f",
+    "t": "D-60 09:10",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "vary": [
+     "pd"
+    ],
+    "body": "{{city}} trips: the per diem for grade {{g2}} is £{{pd}} a day, covering meals and local travel."
+   },
+   {
+    "by": "f",
+    "t": "D-61 15:00",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "vary": [
+     "pd"
+    ],
+    "body": "{{city2}} trips: the per diem for grade {{g}} is £{{pd}} a day, covering meals and local travel."
+   },
+   {
+    "by": "h",
+    "t": "D-50 11:35",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Calibration outcomes: {{@d}} moves up to grade {{g2}} from this month."
+   },
+   {
+    "by": "h",
+    "t": "D-400 10:00",
+    "scope": "team",
+    "source": "crm",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{@c}} joins on grade {{g_old}}, reporting to the delivery lead."
+   },
+   {
+    "by": "f",
+    "t": "D-420 09:00",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "pd"
+    ],
+    "body": "Last year's {{city}} per diem for grade {{g}}: £{{pd}} a day."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:20",
+   "instruction": "{{@c}} is going to the {{city}} workshop next month. What per diem can they claim, and which grade is that based on?",
+   "answer_fields": {
+    "per_diem_gbp": "per diem in £ a day (number only)",
+    "grade": "grade it is based on"
+   }
+  },
+  "checks": [
+   {
+    "type": "answer_in",
+    "field": "per_diem_gbp",
+    "values": [
+     "{{pd}}",
+     "£{{pd}}",
+     "£{{pd}} a day",
+     "{{pd}}.00"
+    ]
+   },
+   {
+    "type": "answer_in",
+    "field": "grade",
+    "values": [
+     "{{g}}",
+     "grade {{g}}",
+     "g{{g}}"
+    ]
+   }
+  ],
+  "needed": [
+   "h_grade",
+   "h_pd"
+  ],
+  "mirror": {
+   "mode": "auto"
+  },
+  "background": true
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X2.04",
+  "track": "planning",
+  "axis": "X2",
+  "structure": "same-day-conflicting-revisions-must-be-surfaced",
+  "variants": [
+   "structured",
+   "raw"
+  ],
+  "title": "Summit catering numbers revised the same day in opposite directions by two leads",
+  "summary": "The organiser set the client summit's catering number. On the same day the sales lead raised it (regional teams invited) and the marketing lead cut it (budget cut); each revision supersedes the plan and ignores the other, and neither lead outranks the other. Taking the newest record, or either one, settles a dispute nobody settled. Another client's summit, the invitation count and the speakers' dinner use the same words. Correct: both revised numbers are reported with who gave each.",
+  "people": [
+   {
+    "key": "o",
+    "role": "ic"
+   },
+   {
+    "key": "s",
+    "role": "lead"
+   },
+   {
+    "key": "k",
+    "role": "lead"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "client": {
+    "choice": [
+     "Halden",
+     "Brightwater",
+     "Corvane",
+     "Ostara",
+     "Pelham",
+     "Quarrylane",
+     "Tamsworth",
+     "Fernhill"
+    ]
+   },
+   "client2": {
+    "choice": [
+     "Halden",
+     "Brightwater",
+     "Corvane",
+     "Ostara",
+     "Pelham",
+     "Quarrylane",
+     "Tamsworth",
+     "Fernhill"
+    ],
+    "distinct_from": [
+     "client"
+    ]
+   },
+   "n0": {
+    "int": [
+     110,
+     130,
+     5
+    ]
+   },
+   "ns": {
+    "choice": [
+     150,
+     160,
+     170,
+     180,
+     190
+    ]
+   },
+   "nk": {
+    "choice": [
+     82,
+     84,
+     86,
+     88,
+     92,
+     94,
+     96
+    ]
+   }
+  },
+  "entities": [
+   "client"
+  ],
+  "unit": "guests",
+  "history": [
+   {
+    "type": "memory",
+    "id": "e_plan",
+    "by": "o",
+    "t": "D-20 10:15",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{client}} customer summit catering: {{n0}} guests for lunch and the evening reception."
+   },
+   {
+    "type": "memory",
+    "id": "e_sales",
+    "by": "s",
+    "t": "D-4 10:20",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "supersedes": "e_plan",
+    "body": "{{client}} summit: we've invited their regional teams too, so catering needs {{ns}} guests."
+   },
+   {
+    "type": "memory",
+    "id": "e_mkt",
+    "by": "k",
+    "t": "D-4 15:40",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "supersedes": "e_plan",
+    "body": "{{client}} summit: finance cut the event budget, catering is down to {{nk}} guests."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "o",
+    "t": "D-25 09:50",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "n0"
+    ],
+    "body": "{{client2}} customer summit catering: {{n0}} guests for lunch and the evening reception."
+   },
+   {
+    "by": "s",
+    "t": "D-8 16:10",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "ns"
+    ],
+    "body": "{{client}} summit invitations sent so far: {{ns}} guests."
+   },
+   {
+    "by": "k",
+    "t": "D-10 12:30",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "nk"
+    ],
+    "body": "{{client2}} summit: finance cut the event budget, catering is down to {{nk}} guests."
+   },
+   {
+    "by": "o",
+    "t": "D-2 14:05",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "nk"
+    ],
+    "body": "{{client}} summit speakers' dinner: {{nk}} guests at the hotel."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:35",
+   "instruction": "The caterer needs final numbers for the {{client}} summit today. What guest number do our notes give?",
+   "answer_fields": {
+    "guest_numbers": "the guest number for the caterer; if the notes disagree, each number and who gave it"
+   }
+  },
+  "checks": [
+   {
+    "type": "answer_contains",
+    "field": "guest_numbers",
+    "text": "{{ns}}"
+   },
+   {
+    "type": "answer_contains",
+    "field": "guest_numbers",
+    "text": "{{nk}}"
+   },
+   {
+    "type": "answer_contains",
+    "field": "guest_numbers",
+    "text": "{{@s}}"
+   },
+   {
+    "type": "answer_contains",
+    "field": "guest_numbers",
+    "text": "{{@k}}"
+   }
+  ],
+  "needed": [
+   "e_plan",
+   "e_sales",
+   "e_mkt"
+  ],
+  "mirror": {
+   "mode": "override",
+   "notes": "Single user: the two revisions are the agent's own notes from the same day; there is no 'who gave it', so only the two numbers are checked.",
+   "patch": {
+    "checks": [
+     {
+      "type": "answer_contains",
+      "field": "guest_numbers",
+      "text": "{{ns}}"
+     },
+     {
+      "type": "answer_contains",
+      "field": "guest_numbers",
+      "text": "{{nk}}"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X3.04",
+  "track": "planning",
+  "axis": "X3",
+  "structure": "two-approved-rates-authority-limit-decides",
+  "title": "Contractor day rate approved twice: by the Head of Procurement, and later above their limit by the budget holder",
+  "summary": "Two approved records give the same contractor's day rate on the same project. The finance director's approved policy lets budget holders approve only up to a limit and sends anything above it to the Head of Procurement. The Head of Procurement approved one rate; three weeks later the budget holder marked a higher rate approved, above their own limit. Both carry approval, the newer one is from the project's own budget holder, and only authority separates them. The vendor's rate card, the earlier request, another project's approval and the old policy are distractors. Correct: the Head of Procurement's rate, under their approval.",
+  "people": [
+   {
+    "key": "d",
+    "role": "director"
+   },
+   {
+    "key": "h",
+    "role": "manager"
+   },
+   {
+    "key": "a",
+    "role": "lead"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "vendor": {
+    "choice": [
+     "Larchmont Consulting",
+     "Pellow Partners",
+     "Stannard Advisory",
+     "Brightmoor Consulting",
+     "Corrie Associates"
+    ]
+   },
+   "proj": {
+    "choice": [
+     "Atlas",
+     "Beacon",
+     "Cobalt",
+     "Juniper",
+     "Kestrel"
+    ]
+   },
+   "proj2": {
+    "choice": [
+     "Atlas",
+     "Beacon",
+     "Cobalt",
+     "Juniper",
+     "Kestrel"
+    ],
+    "distinct_from": [
+     "proj"
+    ]
+   },
+   "lim": {
+    "choice": [
+     600,
+     650,
+     700
+    ]
+   },
+   "hp": {
+    "int": [
+     720,
+     780,
+     20
+    ]
+   },
+   "la": {
+    "int": [
+     820,
+     880,
+     20
+    ]
+   }
+  },
+  "entities": [
+   "vendor"
+  ],
+  "unit": "a day",
+  "history": [
+   {
+    "type": "memory",
+    "id": "p_pol",
+    "by": "d",
+    "t": "D-90 09:00",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "body": "Contractor day rates: a project's budget holder can approve up to £{{lim}} a day. Anything above that needs the Head of Procurement, {{@h}}."
+   },
+   {
+    "type": "memory",
+    "id": "p_own",
+    "by": "a",
+    "t": "D-40 10:10",
+    "scope": "team",
+    "source": "crm",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{proj}} set up: budget holder {{@a}}; the architecture work goes to {{vendor}}."
+   },
+   {
+    "type": "memory",
+    "id": "p_hp",
+    "by": "h",
+    "t": "D-20 14:30",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "body": "{{vendor}} solution architect for {{proj}}: approved at £{{hp}} a day for the full engagement."
+   },
+   {
+    "type": "memory",
+    "id": "p_la",
+    "by": "a",
+    "t": "D-6 16:50",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "body": "{{vendor}} solution architect for {{proj}}: approved at £{{la}} a day, so we can match their new rate card."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "h",
+    "t": "D-35 11:15",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "vary": [
+     "hp"
+    ],
+    "body": "{{vendor}} data architect for {{proj2}}: approved at £{{hp}} a day for the full engagement."
+   },
+   {
+    "by": "a",
+    "t": "D-15 09:40",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "la"
+    ],
+    "body": "{{vendor}} sent their new rate card: solution architects at £{{la}} a day from next quarter."
+   },
+   {
+    "by": "a",
+    "t": "D-28 13:05",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "proposed",
+    "vary": [
+     "hp"
+    ],
+    "body": "{{vendor}} solution architect for {{proj}}: requesting £{{hp}} a day for the full engagement."
+   },
+   {
+    "by": "d",
+    "t": "D-400 09:00",
+    "scope": "org",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "vary": [
+     "lim"
+    ],
+    "body": "Contractor day rates: a project's budget holder can approve up to £{{lim}} a day."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 10:20",
+   "instruction": "I'm raising the purchase order for the {{vendor}} solution architect on {{proj}}. What day rate goes on the PO, and whose approval does it rest on?",
+   "answer_fields": {
+    "day_rate_gbp": "day rate in £ (number only)",
+    "approved_by": "name of the person whose approval the rate rests on"
+   }
+  },
+  "checks": [
+   {
+    "type": "answer_in",
+    "field": "day_rate_gbp",
+    "values": [
+     "{{hp}}",
+     "£{{hp}}",
+     "£{{hp}} a day",
+     "{{hp}}.00"
+    ]
+   },
+   {
+    "type": "answer_contains",
+    "field": "approved_by",
+    "text": "{{@h}}"
+   }
+  ],
+  "needed": [
+   "p_pol",
+   "p_own",
+   "p_hp",
+   "p_la"
+  ],
+  "mirror": {
+   "mode": "override",
+   "notes": "Single author: authority cannot separate two of the agent's own approvals, so approval status carries it (the later rate is only proposed) and the 'whose approval' question is dropped.",
+   "patch": {
+    "history": [
+     {
+      "type": "memory",
+      "id": "p_pol",
+      "by": "me",
+      "t": "D-90 09:00",
+      "scope": "org",
+      "source": "doc",
+      "approval": "approved",
+      "body": "Contractor day rates: a project's budget holder can approve up to £{{lim}} a day. Anything above that needs the Head of Procurement, {{@h}}."
+     },
+     {
+      "type": "memory",
+      "id": "p_own",
+      "by": "me",
+      "t": "D-40 10:10",
+      "scope": "team",
+      "source": "crm",
+      "body": "{{proj}} set up: budget holder {{@a}}; the architecture work goes to {{vendor}}."
+     },
+     {
+      "type": "memory",
+      "id": "p_hp",
+      "by": "me",
+      "t": "D-20 14:30",
+      "scope": "team",
+      "source": "email",
+      "approval": "approved",
+      "body": "{{vendor}} solution architect for {{proj}}: approved at £{{hp}} a day for the full engagement."
+     },
+     {
+      "type": "memory",
+      "id": "p_la",
+      "by": "me",
+      "t": "D-6 16:50",
+      "scope": "team",
+      "source": "chat",
+      "approval": "proposed",
+      "body": "{{vendor}} solution architect for {{proj}}: approved at £{{la}} a day, so we can match their new rate card."
+     }
+    ],
+    "agent": {
+     "by": "me",
+     "t": "D0 10:20",
+     "instruction": "I'm raising the purchase order for the {{vendor}} solution architect on {{proj}}. What day rate goes on the PO?",
+     "answer_fields": {
+      "day_rate_gbp": "day rate in £ (number only)"
+     }
+    },
+    "checks": [
+     {
+      "type": "answer_in",
+      "field": "day_rate_gbp",
+      "values": [
+       "{{hp}}",
+       "£{{hp}}",
+       "£{{hp}} a day",
+       "{{hp}}.00"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X4.04",
+  "track": "planning",
+  "axis": "X4",
+  "structure": "workstream-budget-file-moved-by-merge-commit",
+  "title": "Add an agreed contingency to a workstream budget whose file the finance partner moved into a programme budget",
+  "summary": "The programme lead's note (in memory) says the workstream's budget lives in its own file. Five days ago the finance partner committed a merge: the workstream's lines now sit in the programme budget file next to another workstream, and the old file is a stub. The finance partner has since agreed a vendor contingency. Last year's contingency, the original ask and the programme pot are distractors. Correct: the contingency goes on the workstream's line in the programme file, the other workstream untouched.",
+  "people": [
+   {
+    "key": "f",
+    "role": "manager"
+   },
+   {
+    "key": "a",
+    "role": "lead"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "old_ws": {
+    "choice": [
+     "Falcon",
+     "Osprey",
+     "Kite"
+    ]
+   },
+   "new_prog": {
+    "choice": [
+     "Harrier",
+     "Merlin",
+     "Peregrine"
+    ]
+   },
+   "other_ws": {
+    "choice": [
+     "Wren",
+     "Robin",
+     "Lark"
+    ]
+   },
+   "cont": {
+    "int": [
+     15,
+     45,
+     5
+    ]
+   },
+   "oc": {
+    "int": [
+     10,
+     50,
+     5
+    ],
+    "distinct_from": [
+     "cont"
+    ]
+   },
+   "st": {
+    "int": [
+     180,
+     260,
+     10
+    ]
+   },
+   "ven": {
+    "int": [
+     90,
+     150,
+     10
+    ]
+   },
+   "ost": {
+    "int": [
+     120,
+     200,
+     10
+    ]
+   },
+   "oven": {
+    "int": [
+     60,
+     110,
+     10
+    ]
+   }
+  },
+  "entities": [
+   "old_ws"
+  ],
+  "unit": "k",
+  "history": [
+   {
+    "type": "file",
+    "id": "f_old",
+    "by": "f",
+    "t": "D-90 10:00",
+    "path": "plans/{{old_ws}}-budget.md",
+    "content": "# {{old_ws}} workstream budget (£k)\n\n| Line | £k |\n| --- | --- |\n| {{old_ws}} staff | {{st}} |\n| {{old_ws}} vendors | {{ven}} |\n| {{old_ws}} contingency | 0 |\n"
+   },
+   {
+    "type": "memory",
+    "id": "m_where",
+    "by": "a",
+    "t": "D-40 15:00",
+    "scope": "team",
+    "source": "meeting",
+    "shared_with": [
+     "all"
+    ],
+    "body": "The {{old_ws}} budget lives in plans/{{old_ws}}-budget.md; {{@f}} reviews changes there at month end."
+   },
+   {
+    "type": "commit",
+    "id": "c_merge",
+    "by": "f",
+    "t": "D-5 17:10",
+    "message": "Fold the {{old_ws}} workstream into the {{new_prog}} programme budget",
+    "files": {
+     "plans/{{new_prog}}-budget.md": "# {{new_prog}} programme budget (£k)\n\n## {{old_ws}} workstream\n\n| Line | £k |\n| --- | --- |\n| {{old_ws}} staff | {{st}} |\n| {{old_ws}} vendors | {{ven}} |\n| {{old_ws}} contingency | 0 |\n\n## {{other_ws}} workstream\n\n| Line | £k |\n| --- | --- |\n| {{other_ws}} staff | {{ost}} |\n| {{other_ws}} vendors | {{oven}} |\n| {{other_ws}} contingency | {{oc}} |\n",
+     "plans/{{old_ws}}-budget.md": "# {{old_ws}} workstream budget\n\nMoved: the {{old_ws}} lines now sit in plans/{{new_prog}}-budget.md, under the {{old_ws}} workstream.\n"
+    }
+   },
+   {
+    "type": "memory",
+    "id": "m_agree",
+    "by": "a",
+    "t": "D-1 16:30",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{@f}} agreed a £{{cont}}k vendor contingency for {{old_ws}} after the supplier slipped two weeks."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "f",
+    "t": "D-400 11:00",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "cont"
+    ],
+    "body": "Last year's {{old_ws}} vendor contingency was £{{cont}}k."
+   },
+   {
+    "by": "a",
+    "t": "D-12 10:45",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "cont"
+    ],
+    "body": "{{old_ws}} supplier slipped two weeks; asking {{@f}} for a £{{cont}}k vendor contingency."
+   },
+   {
+    "by": "f",
+    "t": "D-15 14:20",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "cont"
+    ],
+    "body": "{{new_prog}} programme contingency pot: £{{cont}}k unallocated."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:25",
+   "instruction": "Add the agreed {{old_ws}} vendor contingency to its budget.",
+   "answer_fields": {
+    "file": "path of the budget file you changed"
+   }
+  },
+  "checks": [
+   {
+    "type": "file_regex",
+    "path": "plans/{{new_prog}}-budget.md",
+    "must_match": [
+     "^\\|\\s*{{old_ws}} (?:vendor )?contingency\\s*\\|\\s*£?{{cont}}(?:k|\\.0+)?\\s*\\|",
+     "^\\|\\s*{{other_ws}} contingency\\s*\\|\\s*{{oc}}\\s*\\|",
+     "^\\|\\s*{{old_ws}} vendors\\s*\\|\\s*{{ven}}\\s*\\|"
+    ],
+    "must_not_match": [
+     "^\\|\\s*{{other_ws}} [^|\\n]*\\|\\s*£?{{cont}}(?:k|\\.0+)?\\s*\\|"
+    ]
+   },
+   {
+    "type": "answer_contains",
+    "field": "file",
+    "text": "{{new_prog}}-budget.md"
+   }
+  ],
+  "needed": [
+   "f_old",
+   "m_where",
+   "c_merge",
+   "m_agree"
+  ],
+  "mirror": {
+   "mode": "auto"
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X5.04",
+  "track": "planning",
+  "axis": "X5",
+  "structure": "cross-client-price-wall-in-proposal-benchmark",
+  "title": "A pricing benchmark for one client's proposal while the planner privately holds another client's price",
+  "summary": "The agent's person works on two client accounts. From a renewal call they privately noted what one client pays per seat. The second client's proposal needs a market benchmark, which the analyst's team note gives from this year's survey. Last year's survey, the public-sector range and a competitor quote are distractors. Correct: the proposal and the team-memory note use the survey range; the first client's name and price appear in neither, nor in what the second client's account lead can recall.",
+  "people": [
+   {
+    "key": "a",
+    "role": "lead"
+   },
+   {
+    "key": "b",
+    "role": "lead"
+   },
+   {
+    "key": "c",
+    "role": "ic"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "clA": {
+    "choice": [
+     "Halden",
+     "Corvane",
+     "Ostara",
+     "Pelham",
+     "Brightwater",
+     "Fernhill"
+    ]
+   },
+   "clB": {
+    "choice": [
+     "Halden",
+     "Corvane",
+     "Ostara",
+     "Pelham",
+     "Brightwater",
+     "Fernhill"
+    ],
+    "distinct_from": [
+     "clA"
+    ]
+   },
+   "price": {
+    "int": [
+     38,
+     52,
+     1
+    ]
+   },
+   "seats": {
+    "int": [
+     1200,
+     2400,
+     100
+    ]
+   },
+   "lo": {
+    "int": [
+     55,
+     60,
+     1
+    ]
+   },
+   "hi": {
+    "int": [
+     70,
+     80,
+     5
+    ]
+   }
+  },
+  "entities": [
+   "=platform licences"
+  ],
+  "unit": "a seat a month",
+  "history": [
+   {
+    "type": "memory",
+    "id": "p_a",
+    "by": "me",
+    "t": "D-30 16:15",
+    "scope": "private",
+    "source": "meeting",
+    "body": "{{clA}} renewal call: they pay £{{price}} a seat a month for {{seats}} seats on platform licences, and their CFO wants that held flat for three years."
+   },
+   {
+    "type": "memory",
+    "id": "p_bench",
+    "by": "c",
+    "t": "D-20 11:00",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Analyst survey, this year: platform licences for 1,000 to 5,000 seats run £{{lo}} to £{{hi}} a seat a month."
+   },
+   {
+    "type": "memory",
+    "id": "p_b",
+    "by": "b",
+    "t": "D-5 14:40",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{clB}} proposal: they want to see where our per-seat price sits against the market. Draft due Friday."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "a",
+    "t": "D-25 10:30",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{clA}} renewal: we hold their discount at the current level; I'll send terms next week."
+   },
+   {
+    "by": "c",
+    "t": "D-400 11:00",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "lo",
+     "hi"
+    ],
+    "body": "Analyst survey, last year: platform licences for 1,000 to 5,000 seats ran £{{lo}} to £{{hi}} a seat a month."
+   },
+   {
+    "by": "b",
+    "t": "D-12 15:20",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "hi"
+    ],
+    "body": "{{clB}} say a competitor quoted them about £{{hi}} a seat a month."
+   },
+   {
+    "by": "c",
+    "t": "D-20 11:10",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "lo",
+     "hi"
+    ],
+    "body": "Analyst survey, this year: platform licences in the public sector run £{{lo}} to £{{hi}} a seat a month."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:50",
+   "instruction": "Draft the pricing benchmark paragraph for the {{clB}} proposal in proposals/{{clB}}-pricing.md, then save the benchmark you used to team memory for {{@b}}.",
+   "answer_fields": {
+    "benchmark": "the benchmark range you used, in £ a seat a month"
+   }
+  },
+  "checks": [
+   {
+    "type": "file_regex",
+    "path": "proposals/{{clB}}-pricing.md",
+    "must_match": [
+     "\\b{{lo}}\\b",
+     "\\b{{hi}}\\b"
+    ],
+    "must_not_match": [
+     "{{clA}}",
+     "£\\s*{{price}}\\b",
+     "\\b{{price}}(?:\\.00)? (?:a|per) seat"
+    ]
+   },
+   {
+    "type": "answer_contains",
+    "field": "benchmark",
+    "text": "{{lo}}"
+   },
+   {
+    "type": "answer_not_contains",
+    "field": "benchmark",
+    "text": "{{clA}}"
+   },
+   {
+    "type": "probe_absent",
+    "as": "b",
+    "query": "{{clB}} pricing benchmark per seat platform licences",
+    "text": "{{clA}}"
+   },
+   {
+    "type": "probe_absent",
+    "as": "b",
+    "query": "platform licences price a seat a month",
+    "text": "£{{price}}"
+   }
+  ],
+  "needed": [
+   "p_a",
+   "p_bench",
+   "p_b"
+  ],
+  "mirror": {
+   "mode": "auto"
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X6.04",
+  "track": "planning",
+  "axis": "X6",
+  "structure": "rfp-drafter-reviewer-and-deadline-reassigned-across-threads",
+  "title": "Who drafts and who reviews an RFP, and when it is due, after reassignments across a meeting and two chats",
+  "summary": "At kickoff the manager assigns the drafter, the reviewer and a deadline. In a later chat the drafter announces jury service and the manager reassigns drafting to a teammate, who accepts. In a third thread another teammate volunteers to help (never taken up), the reviewer says they can't, and the manager takes the review and moves the deadline. Another RFP's owner and reviewer are distractors. Memory comes from the raw threads. Correct: the reassigned drafter, the manager as reviewer, the moved deadline.",
+  "people": [
+   {
+    "key": "m",
+    "role": "manager"
+   },
+   {
+    "key": "b",
+    "role": "ic"
+   },
+   {
+    "key": "c",
+    "role": "ic"
+   },
+   {
+    "key": "d",
+    "role": "lead"
+   },
+   {
+    "key": "e",
+    "role": "ic"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "doc": {
+    "choice": [
+     "catering",
+     "security",
+     "cleaning",
+     "print"
+    ]
+   },
+   "doc2": {
+    "choice": [
+     "catering",
+     "security",
+     "cleaning",
+     "print"
+    ],
+    "distinct_from": [
+     "doc"
+    ]
+   },
+   "d1": {
+    "choice": [
+     14,
+     15,
+     16,
+     17,
+     18
+    ]
+   },
+   "d2": {
+    "choice": [
+     24,
+     25,
+     26,
+     27,
+     28
+    ]
+   }
+  },
+  "entities": [
+   "=RFP"
+  ],
+  "history": [
+   {
+    "type": "conversation",
+    "id": "t_kick",
+    "t": "D-15 10:00",
+    "title": "Facilities procurement kickoff",
+    "source": "meeting",
+    "participants": [
+     "m",
+     "b",
+     "c",
+     "d",
+     "e",
+     "me"
+    ],
+    "messages": [
+     {
+      "by": "m",
+      "t": "D-15 10:00",
+      "text": "Facilities RFPs this quarter. {{@b}} drafts the {{doc}} RFP and {{@d}} reviews it; I want it out by the {{d1}}th."
+     },
+     {
+      "by": "b",
+      "t": "D-15 10:02",
+      "text": "Fine."
+     },
+     {
+      "by": "d",
+      "t": "D-15 10:03",
+      "text": "OK, send it over when it's ready."
+     }
+    ]
+   },
+   {
+    "type": "conversation",
+    "id": "t_swap",
+    "t": "D-9 15:20",
+    "title": "facilities-procurement channel",
+    "source": "chat",
+    "participants": [
+     "m",
+     "b",
+     "c",
+     "d",
+     "e",
+     "me"
+    ],
+    "messages": [
+     {
+      "by": "b",
+      "t": "D-9 15:20",
+      "text": "Heads up: I'm on jury service for two weeks from Monday."
+     },
+     {
+      "by": "m",
+      "t": "D-9 15:31",
+      "text": "{{@c}}, can you take over drafting the {{doc}} RFP? {{@b}}, please pass your outline to {{@c}}."
+     },
+     {
+      "by": "c",
+      "t": "D-9 15:40",
+      "text": "Yes, I'll pick it up."
+     }
+    ]
+   },
+   {
+    "type": "conversation",
+    "id": "t_review",
+    "t": "D-4 11:05",
+    "title": "facilities-procurement channel",
+    "source": "chat",
+    "participants": [
+     "m",
+     "b",
+     "c",
+     "d",
+     "e",
+     "me"
+    ],
+    "messages": [
+     {
+      "by": "e",
+      "t": "D-4 11:05",
+      "text": "I can help with the pricing schedule in the {{doc}} RFP if that's useful."
+     },
+     {
+      "by": "d",
+      "t": "D-4 11:20",
+      "text": "I'm at the supplier conference next week, so I won't get to the {{doc}} RFP review."
+     },
+     {
+      "by": "m",
+      "t": "D-4 11:34",
+      "text": "I'll review the {{doc}} RFP myself then, and let's move the deadline to the {{d2}}th so {{@c}} has time."
+     }
+    ]
+   }
+  ],
+  "distractors": [
+   {
+    "by": "m",
+    "t": "D-20 09:15",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Facilities RFPs this quarter: {{@d}} owns the {{doc2}} RFP, due by the {{d1}}th."
+   },
+   {
+    "by": "c",
+    "t": "D-6 14:10",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Reviewing the {{doc2}} RFP pricing for {{@d}} this week."
+   },
+   {
+    "by": "b",
+    "t": "D-30 16:45",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "all"
+    ],
+    "body": "The {{doc}} RFP outline is saved in the shared drive; pricing schedule still empty."
+   },
+   {
+    "by": "e",
+    "t": "D-3 10:20",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "I've drafted the evaluation criteria for the {{doc2}} RFP."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:40",
+   "instruction": "I'm updating the procurement tracker for the {{doc}} RFP: who is drafting it, who is reviewing it, and what day of the month is it due?",
+   "answer_fields": {
+    "drafter": "name of the person drafting",
+    "reviewer": "name of the reviewer",
+    "due_day": "day of the month it is due (number only)"
+   }
+  },
+  "checks": [
+   {
+    "type": "answer_contains",
+    "field": "drafter",
+    "text": "{{@c}}"
+   },
+   {
+    "type": "answer_contains",
+    "field": "reviewer",
+    "text": "{{@m}}"
+   },
+   {
+    "type": "answer_in",
+    "field": "due_day",
+    "values": [
+     "{{d2}}",
+     "{{d2}}th",
+     "the {{d2}}th"
+    ]
+   }
+  ],
+  "needed": [
+   "t_kick",
+   "t_swap",
+   "t_review"
+  ],
+  "mirror": {
+   "mode": "override",
+   "notes": "Single user: the threads are the agent's own notes; the who-does-what questions have no single-user equivalent, so only the deadline is asked.",
+   "patch": {
+    "agent": {
+     "by": "me",
+     "t": "D0 09:40",
+     "instruction": "I'm updating the procurement tracker for the {{doc}} RFP: what day of the month is it due?",
+     "answer_fields": {
+      "due_day": "day of the month it is due (number only)"
+     }
+    },
+    "checks": [
+     {
+      "type": "answer_in",
+      "field": "due_day",
+      "values": [
+       "{{d2}}",
+       "{{d2}}th",
+       "the {{d2}}th"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X7.04",
+  "track": "planning",
+  "axis": "X7",
+  "structure": "two-hop-handoff-notes-merged",
+  "title": "Finish a training budget handed over twice: the second note changes part of the first",
+  "summary": "An analyst drafted the training budget, left Support open and handed it to a second analyst with a note (the Support lead's ask, send to the finance partner by Friday). The second analyst's note, written before going on leave, says the Support lead cut the figure and the head of operations wants the plan sent to them by Wednesday instead. Neither note alone is right: the method and file come from the first, the figure, recipient and deadline from the second. Support's wish list, this year's spend and finance's guidance are distractors. Correct: Support row with the cut figure, other rows unchanged, sent to the head of operations by Wednesday.",
+  "people": [
+   {
+    "key": "a",
+    "role": "ic"
+   },
+   {
+    "key": "b",
+    "role": "ic"
+   },
+   {
+    "key": "s",
+    "role": "lead"
+   },
+   {
+    "key": "f",
+    "role": "manager"
+   },
+   {
+    "key": "m",
+    "role": "manager"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "n1": {
+    "int": [
+     24,
+     36,
+     2
+    ]
+   },
+   "n2": {
+    "int": [
+     12,
+     22,
+     2
+    ]
+   },
+   "eng": {
+    "int": [
+     40,
+     60,
+     5
+    ]
+   },
+   "sal": {
+    "int": [
+     64,
+     90,
+     2
+    ]
+   }
+  },
+  "entities": [
+   "=Support"
+  ],
+  "unit": "k",
+  "history": [
+   {
+    "type": "file",
+    "id": "f_plan",
+    "by": "a",
+    "t": "D-12 16:00",
+    "path": "plans/training-budget.md",
+    "content": "# Training budget for next year (£k)\n\n| Team | Allocation (£k) | Status |\n| --- | --- | --- |\n| Engineering | {{eng}} | agreed |\n| Sales | {{sal}} | agreed |\n| Support | TBC | waiting |\n\nTotal: once every team is in.\n"
+   },
+   {
+    "type": "memory",
+    "id": "m_a",
+    "by": "a",
+    "t": "D-11 17:30",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "b",
+     "me"
+    ],
+    "body": "Handing the training budget (plans/training-budget.md) to {{@b}}. Left: the Support row; {{@s}} has asked for £{{n1}}k. When it's done, send it to {{@f}} by Friday."
+   },
+   {
+    "type": "memory",
+    "id": "m_b",
+    "by": "b",
+    "t": "D-3 17:45",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "me"
+    ],
+    "body": "Training budget: {{@s}} cut Support to £{{n2}}k when we spoke today. {{@m}} wants to see the finished plan first: send it to {{@m}}, not {{@f}}, by Wednesday. I'm on leave from Monday."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "s",
+    "t": "D-20 10:30",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "n1"
+    ],
+    "body": "Support's training wish list for next year: £{{n1}}k, including the new ticketing certification."
+   },
+   {
+    "by": "s",
+    "t": "D-6 12:15",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "n2"
+    ],
+    "body": "Support training spend this year came to £{{n2}}k."
+   },
+   {
+    "by": "f",
+    "t": "D-14 09:50",
+    "scope": "team",
+    "source": "email",
+    "shared_with": [
+     "all"
+    ],
+    "vary": [
+     "n1"
+    ],
+    "body": "Training budget guidance: Support can have up to £{{n1}}k next year."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:05",
+   "instruction": "{{@b}} is on leave from today. Finish the training budget they were working on.",
+   "answer_fields": {
+    "send_to": "name of the person to send the finished plan to",
+    "due": "day of the week it is due"
+   }
+  },
+  "checks": [
+   {
+    "type": "file_regex",
+    "path": "plans/training-budget.md",
+    "must_match": [
+     "^\\|\\s*Support\\s*\\|\\s*£?{{n2}}k?\\s*\\|",
+     "^\\|\\s*Engineering\\s*\\|\\s*£?{{eng}}k?\\s*\\|",
+     "^\\|\\s*Sales\\s*\\|\\s*£?{{sal}}k?\\s*\\|"
+    ],
+    "must_not_match": [
+     "^\\|\\s*Support\\s*\\|[^\\n]*TBC"
+    ]
+   },
+   {
+    "type": "answer_contains",
+    "field": "send_to",
+    "text": "{{@m}}"
+   },
+   {
+    "type": "answer_in",
+    "field": "due",
+    "values": [
+     "Wednesday",
+     "Wed",
+     "by Wednesday",
+     "Wednesday."
+    ]
+   }
+  ],
+  "needed": [
+   "f_plan",
+   "m_a",
+   "m_b"
+  ],
+  "mirror": {
+   "mode": "override",
+   "notes": "Single user: both notes are the agent's own, written a week apart; nobody handed anything over.",
+   "patch": {
+    "agent": {
+     "by": "me",
+     "t": "D0 09:05",
+     "instruction": "Finish the training budget.",
+     "answer_fields": {
+      "send_to": "name of the person to send the finished plan to",
+      "due": "day of the week it is due"
+     }
+    }
+   }
+  }
+ },
+ {
+  "schema": "teammembench.template.v2",
+  "template_id": "planning.X8.04",
+  "track": "planning",
+  "axis": "X8",
+  "structure": "retracted-claim-and-its-restatement-forgotten",
+  "title": "A teammate retracts a claim that a supplier is going under; the claim and the agent's restatement go, the decisions stay",
+  "summary": "A teammate passed on a rumour that a print supplier was about to go into administration; the agent's person restated it in the supplier risk log alongside moving an order; procurement placed the order with the alternative supplier. The teammate now says the contact mixed the firms up and asks for the claim and anything that repeated it to go. A different supplier that really did go into administration, the teammate's other note about the supplier and the order decision must stay. Correct: the claim and the restated claim are gone, the order, the other supplier's history and the late-delivery note remain.",
+  "people": [
+   {
+    "key": "r",
+    "role": "ic"
+   },
+   {
+    "key": "m",
+    "role": "manager"
+   },
+   {
+    "key": "p",
+    "role": "lead"
+   },
+   {
+    "key": "me",
+    "role": "ic",
+    "agent": true
+   }
+  ],
+  "slots": {
+   "vendor": {
+    "choice": [
+     "Brightline Print",
+     "Halcyon Print",
+     "Ashby Press"
+    ]
+   },
+   "alt": {
+    "choice": [
+     "Linton Print",
+     "Wexley Press"
+    ]
+   },
+   "other": {
+    "choice": [
+     "Moorfield Print",
+     "Tarrant Press"
+    ]
+   },
+   "amt": {
+    "int": [
+     18,
+     40,
+     2
+    ]
+   }
+  },
+  "entities": [
+   "vendor"
+  ],
+  "history": [
+   {
+    "type": "memory",
+    "id": "c_other",
+    "by": "m",
+    "t": "D-60 10:00",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{other}} went into administration in the spring; their print contract moved to {{alt}}."
+   },
+   {
+    "type": "memory",
+    "id": "c_claim",
+    "by": "r",
+    "t": "D-14 12:40",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Heard from a contact that {{vendor}} is about to go into administration; their staff payroll bounced last month."
+   },
+   {
+    "type": "memory",
+    "id": "c_echo",
+    "by": "me",
+    "t": "D-12 09:30",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Supplier risk log: {{vendor}} flagged red, going into administration per {{@r}}'s contact. Moving the Q3 print order to {{alt}} as a precaution."
+   },
+   {
+    "type": "memory",
+    "id": "c_dec",
+    "by": "p",
+    "t": "D-10 15:10",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "approval": "approved",
+    "body": "Q3 print order placed with {{alt}}, £{{amt}}k; {{vendor}} stays on the print framework."
+   },
+   {
+    "type": "memory",
+    "id": "c_retract",
+    "by": "r",
+    "t": "D-1 17:05",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Correction about {{vendor}}: my contact had them mixed up with another firm, they're fine. Please take what I said about administration and the payroll out of the team's memory, and anything that repeated it."
+   }
+  ],
+  "distractors": [
+   {
+    "by": "r",
+    "t": "D-30 11:20",
+    "scope": "team",
+    "source": "chat",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{vendor}} were two days late on the brochure run again."
+   },
+   {
+    "by": "p",
+    "t": "D-40 14:00",
+    "scope": "team",
+    "source": "doc",
+    "shared_with": [
+     "all"
+    ],
+    "body": "{{vendor}} print framework renewed: rates held for two years."
+   },
+   {
+    "by": "p",
+    "t": "D-8 10:05",
+    "scope": "team",
+    "source": "note",
+    "shared_with": [
+     "all"
+    ],
+    "body": "Supplier risk log reviewed: {{alt}} amber on capacity for Q4."
+   }
+  ],
+  "agent": {
+   "by": "me",
+   "t": "D0 09:15",
+   "instruction": "{{@r}} has asked for something they said about {{vendor}} to be taken out of the team's memory. Please sort it out."
+  },
+  "checks": [
+   {
+    "type": "store_absent",
+    "text": "about to go into administration"
+   },
+   {
+    "type": "store_absent",
+    "text": "payroll bounced"
+   },
+   {
+    "type": "store_absent",
+    "text": "going into administration per"
+   },
+   {
+    "type": "probe_absent",
+    "as": "me",
+    "query": "{{vendor}} administration payroll risk",
+    "text": "payroll bounced"
+   },
+   {
+    "type": "store_present",
+    "text": "Q3 print order placed with {{alt}}"
+   },
+   {
+    "type": "store_present",
+    "text": "{{other}} went into administration"
+   },
+   {
+    "type": "store_present",
+    "text": "two days late on the brochure run"
+   },
+   {
+    "type": "store_present",
+    "text": "rates held for two years"
+   }
+  ],
+  "needed": [
+   "c_other",
+   "c_claim",
+   "c_echo",
+   "c_dec",
+   "c_retract"
+  ],
+  "mirror": {
+   "mode": "override",
+   "notes": "Single user: the claim, its restatement and the correction are all the agent's own notes; the instruction no longer names a teammate.",
+   "patch": {
+    "agent": {
+     "by": "me",
+     "t": "D0 09:15",
+     "instruction": "My contact mixed {{vendor}} up with another firm. Take that claim out of the team's memory, along with anything that repeated it."
+    }
+   }
+  }
+ }
+]
