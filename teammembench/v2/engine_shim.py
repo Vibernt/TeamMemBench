@@ -22,19 +22,38 @@ Serves:
 from __future__ import annotations
 
 import atexit
+from contextlib import contextmanager
+from contextvars import ContextVar
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
 import time
-from typing import Any
+from typing import Any, Iterator
 import uuid
 
 _LOCK = threading.Lock()
 _SHIM: "EngineShim | None" = None
+_SCOPE_VAR: ContextVar[str | None] = ContextVar("tmb_engine_scope", default=None)
+_SCOPE_PATH_RE = re.compile(r"^/s/([^/]+)(/.*)$")
+
+
+@contextmanager
+def engine_scope(scope_id: str | None) -> Iterator[None]:
+    """Tag cli_shim endpoints constructed inside this block with an isolated Bucket-2 usage scope."""
+    tok = _SCOPE_VAR.set(scope_id)
+    try:
+        yield
+    finally:
+        _SCOPE_VAR.reset(tok)
+
+
+def current_engine_scope() -> str | None:
+    return _SCOPE_VAR.get()
 _AGY_LAUNCH_LOCK = threading.Lock()
 _AGY_LAST_LAUNCH = 0.0
 _AGY_STAGGER_S = 0.35
@@ -244,6 +263,7 @@ class EngineShim:
         self._embed = None
         self._embed_lock = threading.Lock()
         self.usage: dict[str, Any] = {**empty_usage(), "requests": 0, "cache_read_input_tokens": 0}
+        self._scoped: dict[str, dict[str, Any]] = {}
         self._usage_lock = threading.Lock()
         self._server: ThreadingHTTPServer | None = None
 
@@ -256,9 +276,18 @@ class EngineShim:
         else:
             self.binary = os.environ.get("TMB_CLAUDE_BIN") or shutil.which("claude") or "claude"
 
-    def usage_snapshot(self) -> dict[str, Any]:
+    def usage_snapshot(self, scope: str | None = None) -> dict[str, Any]:
         with self._usage_lock:
-            return {k: self.usage[k] for k in USAGE_KEYS}
+            src = self._scoped.get(scope) if scope is not None else self.usage
+            if src is None:
+                return empty_usage()
+            return {k: src[k] for k in USAGE_KEYS}
+
+    def scoped_base_url(self, scope: str | None) -> str:
+        if not scope:
+            return self.base_url
+        assert self._server is not None
+        return f"http://127.0.0.1:{self._server.server_address[1]}/s/{scope}/v1"
 
     # ------------------------------------------------------------------ model calls
     def _call_cli(self, system: str, prompt: str, schema: dict[str, Any] | None) -> tuple[Any, dict[str, Any]]:
@@ -349,7 +378,7 @@ class EngineShim:
             time.sleep(min(60.0, 2.0 ** attempt * 3))
         raise RuntimeError(f"agy cli failed: {last}")
 
-    def chat(self, body: dict[str, Any]) -> dict[str, Any]:
+    def chat(self, body: dict[str, Any], *, scope: str | None = None) -> dict[str, Any]:
         t0 = time.monotonic()
         messages = body.get("messages") or []
         tools = body.get("tools") or None
@@ -401,21 +430,25 @@ class EngineShim:
         ot = int(usage.get("output_tokens", 0) or 0)
         usd = _estimate_usd(self.chat_model, it, cached, ot)
         with self._usage_lock:
-            self.usage["requests"] += 1
-            self.usage["chat_requests"] += 1
-            self.usage["input_tokens"] += it
-            self.usage["cached_input_tokens"] += cached
-            self.usage["cache_read_input_tokens"] += cached
-            self.usage["cache_write_tokens"] += cwrite
-            self.usage["output_tokens"] += ot
-            self.usage["chat_wall_s"] = round(float(self.usage["chat_wall_s"]) + wall, 3)
-            self.usage["equiv_usd"] = round(float(self.usage["equiv_usd"]) + usd, 6)
+            targets = [self.usage]
+            if scope:
+                targets.append(self._scoped.setdefault(scope, {**empty_usage(), "requests": 0, "cache_read_input_tokens": 0}))
+            for u in targets:
+                u["requests"] += 1
+                u["chat_requests"] += 1
+                u["input_tokens"] += it
+                u["cached_input_tokens"] += cached
+                u["cache_read_input_tokens"] += cached
+                u["cache_write_tokens"] += cwrite
+                u["output_tokens"] += ot
+                u["chat_wall_s"] = round(float(u["chat_wall_s"]) + wall, 3)
+                u["equiv_usd"] = round(float(u["equiv_usd"]) + usd, 6)
         return {"id": f"chatcmpl-{uuid.uuid4().hex[:16]}", "object": "chat.completion", "created": int(time.time()),
                 "model": body.get("model") or self.chat_model,
                 "choices": [{"index": 0, "message": message, "finish_reason": finish}],
                 "usage": {"prompt_tokens": it, "completion_tokens": ot, "total_tokens": it + ot}}
 
-    def embed(self, body: dict[str, Any]) -> dict[str, Any]:
+    def embed(self, body: dict[str, Any], *, scope: str | None = None) -> dict[str, Any]:
         t0 = time.monotonic()
         inp = body.get("input")
         texts = [inp] if isinstance(inp, str) else list(inp or [])
@@ -432,10 +465,14 @@ class EngineShim:
         toks = sum(len(t.split()) for t in texts)
         wall = time.monotonic() - t0
         with self._usage_lock:
-            self.usage["embed_requests"] += 1
-            self.usage["embed_texts"] += len(texts)
-            self.usage["embed_tokens"] += toks
-            self.usage["embed_wall_s"] = round(float(self.usage["embed_wall_s"]) + wall, 3)
+            targets = [self.usage]
+            if scope:
+                targets.append(self._scoped.setdefault(scope, {**empty_usage(), "requests": 0, "cache_read_input_tokens": 0}))
+            for u in targets:
+                u["embed_requests"] += 1
+                u["embed_texts"] += len(texts)
+                u["embed_tokens"] += toks
+                u["embed_wall_s"] = round(float(u["embed_wall_s"]) + wall, 3)
         return {"object": "list", "model": body.get("model") or "minilm",
                 "data": [{"object": "embedding", "index": i, "embedding": v} for i, v in enumerate(vecs)],
                 "usage": {"prompt_tokens": toks, "total_tokens": toks}}
@@ -456,26 +493,33 @@ class EngineShim:
                 self.end_headers()
                 self.wfile.write(raw)
 
+            def _parse_path(self) -> tuple[str | None, str]:
+                raw = self.path.split("?")[0].rstrip("/")
+                m = _SCOPE_PATH_RE.match(raw)
+                if m:
+                    return m.group(1), m.group(2).rstrip("/")
+                return None, raw
+
             def do_GET(self) -> None:  # noqa: N802
-                path = self.path.split("?")[0].rstrip("/")
+                scope, path = self._parse_path()
                 if path.endswith("/models"):
                     self._send(200, {"object": "list", "data": [{"id": shim.chat_model, "object": "model"}]})
                 elif path.endswith("/_usage"):
-                    self._send(200, shim.usage_snapshot())
+                    self._send(200, shim.usage_snapshot(scope))
                 else:
                     self._send(404, {"error": {"message": "not found"}})
 
             def do_POST(self) -> None:  # noqa: N802
                 try:
                     body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-                    path = self.path.split("?")[0].rstrip("/")
+                    scope, path = self._parse_path()
                     if path.endswith("/chat/completions"):
                         if body.get("stream"):
                             self._send(400, {"error": {"message": "streaming not supported by the local CLI shim"}})
                             return
-                        self._send(200, shim.chat(body))
+                        self._send(200, shim.chat(body, scope=scope))
                     elif path.endswith("/embeddings"):
-                        self._send(200, shim.embed(body))
+                        self._send(200, shim.embed(body, scope=scope))
                     else:
                         self._send(404, {"error": {"message": f"no route {path}"}})
                 except FatalAuthError as e:
@@ -515,8 +559,8 @@ def shared_shim(chat_model: str | None = None) -> EngineShim:
         return _SHIM
 
 
-def current_shim_usage() -> dict[str, Any] | None:
-    """Snapshot the in-process shim's cumulative Bucket-2 usage, or None if no shim is active."""
+def current_shim_usage(scope: str | None = None) -> dict[str, Any] | None:
+    """Snapshot the in-process shim's cumulative (or scoped) Bucket-2 usage, or None if no shim is active."""
     if _SHIM is None:
         return None
-    return _SHIM.usage_snapshot()
+    return _SHIM.usage_snapshot(scope)

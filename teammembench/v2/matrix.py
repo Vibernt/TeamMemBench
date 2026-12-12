@@ -390,37 +390,40 @@ class Executor:
             if (d / "meta.json").exists():
                 self._snap_ok[key] = d
                 return d
-            build_root = self.out / "work" / f"snap-{key}"
-            b = self.backend_factory(spec.cell, build_root / "store", f"snap-{key[:10]}")
-            try:
-                if not b.supports_snapshot:
-                    self._snap_ok[key] = None
-                    return None
-                from teammembench.v2.engine_shim import current_shim_usage, usage_delta
+            from teammembench.v2.engine_shim import current_shim_usage, engine_scope, usage_delta
 
-                u0 = current_shim_usage()
-                t0 = time.monotonic()
-                place_task(b, task)
-                ingest_s = round(time.monotonic() - t0, 3)
-                tmp = self.out / "snapshots" / f".{key}.tmp"
-                shutil.rmtree(tmp, ignore_errors=True)
-                t1 = time.monotonic()
-                b.snapshot(tmp / "data")  # lazy indexers (graphrag, qmd) build their index here
-                snapshot_s = round(time.monotonic() - t1, 3)
-                u1 = current_shim_usage()
-                eng_usage = usage_delta(u0, u1) if u1 is not None else None
-                meta: dict[str, Any] = {"key": key, "task_id": task["task_id"], "cell": spec.cell,
-                                        "system": b.describe(), "ingest_s": ingest_s,
-                                        "snapshot_s": snapshot_s, "created_at": utc_now()}
-                if eng_usage is not None:
-                    meta["engine_usage"] = eng_usage
-                write_json_atomic(tmp / "meta.json", meta)
-                shutil.rmtree(d, ignore_errors=True)
-                os.replace(tmp, d)
-                self._bump("snapshots_built")
-            finally:
-                b.teardown()
-                shutil.rmtree(build_root, ignore_errors=True)
+            build_root = self.out / "work" / f"snap-{key}"
+            snap_scope = f"snap-{key}"
+            with engine_scope(snap_scope):
+                b = self.backend_factory(spec.cell, build_root / "store", f"snap-{key[:10]}")
+                try:
+                    if not b.supports_snapshot:
+                        self._snap_ok[key] = None
+                        return None
+                    u0 = current_shim_usage(snap_scope)
+                    t0 = time.monotonic()
+                    place_task(b, task)
+                    ingest_s = round(time.monotonic() - t0, 3)
+                    tmp = self.out / "snapshots" / f".{key}.tmp"
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    t1 = time.monotonic()
+                    b.snapshot(tmp / "data")  # lazy indexers (graphrag, qmd) build their index here
+                    snapshot_s = round(time.monotonic() - t1, 3)
+                    u1 = current_shim_usage(snap_scope)
+                    sys_desc = b.describe()
+                    eng_usage = usage_delta(u0, u1) if (u1 is not None and any(u1.values())) else None
+                    meta: dict[str, Any] = {"key": key, "task_id": task["task_id"], "cell": spec.cell,
+                                            "system": sys_desc, "ingest_s": ingest_s,
+                                            "snapshot_s": snapshot_s, "created_at": utc_now()}
+                    if eng_usage is not None:
+                        meta["engine_usage"] = eng_usage
+                    write_json_atomic(tmp / "meta.json", meta)
+                    shutil.rmtree(d, ignore_errors=True)
+                    os.replace(tmp, d)
+                    self._bump("snapshots_built")
+                finally:
+                    b.teardown()
+                    shutil.rmtree(build_root, ignore_errors=True)
             self._snap_ok[key] = d
             return d
 

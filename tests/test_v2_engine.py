@@ -73,3 +73,31 @@ def test_shim_fails_fast_on_expired_auth(monkeypatch):
     with pytest.raises(FatalAuthError):
         shim._claude("sys", "hi", None)
     assert len(calls) == 1  # zero retries, zero sleep on expired OAuth
+
+
+def test_shim_scoped_usage_isolates_concurrent_runs():
+    import urllib.request
+    from teammembench.v2.engine_shim import EngineShim, ensure_localhost_no_proxy
+
+    ensure_localhost_no_proxy()
+    shim = EngineShim("haiku").start()
+    try:
+        # Mock _call_cli so no external CLI is invoked
+        shim._call_cli = lambda s, p, sc: ("ok", {"input_tokens": 100, "output_tokens": 20})  # type: ignore[method-assign]
+        for scope, n in (("snap-a", 2), ("snap-b", 1)):
+            url = shim.scoped_base_url(scope) + "/chat/completions"
+            for _ in range(n):
+                req = urllib.request.Request(
+                    url,
+                    data=b'{"messages":[{"role":"user","content":"hi"}]}',
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    assert resp.status == 200
+        ua, ub, uc = shim.usage_snapshot("snap-a"), shim.usage_snapshot("snap-b"), shim.usage_snapshot("snap-none")
+        assert ua["chat_requests"] == 2 and ua["input_tokens"] == 200
+        assert ub["chat_requests"] == 1 and ub["input_tokens"] == 100
+        assert uc["chat_requests"] == 0 and uc["input_tokens"] == 0  # zero bleed into non-LLM runs
+    finally:
+        shim.stop()

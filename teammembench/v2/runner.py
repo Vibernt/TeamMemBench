@@ -265,22 +265,30 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
     origin = workdir / "origin.git"
     subprocess.run(["git", "clone", "-q", "--bare", str(mat.repo), str(origin)], check=True, capture_output=True, env=_git_env())
 
-    backend: MemoryBackendV2 | None = None
-    if arm == "memory":
-        backend = backend_factory()
-    elif arm == "oracle":
-        backend = OracleBackend(task["needed"])
-    if backend is not None:
-        hold.append(backend)
-    from teammembench.v2.engine_shim import add_usage, current_shim_usage, usage_delta
+    from teammembench.v2.engine_shim import add_usage, current_shim_usage, engine_scope, usage_delta
+    import uuid as _uuid
 
-    t_index = time.monotonic()
-    u_before_index = current_shim_usage()
-    if backend is not None:
-        (placer if placer is not None and arm == "memory" else place_task)(backend, task)
-    index_s = round(time.monotonic() - t_index, 3)
-    u_after_index = current_shim_usage()
-    ingest_engine_usage = usage_delta(u_before_index, u_after_index) if u_after_index is not None else None
+    run_scope = f"run-{_uuid.uuid4().hex[:12]}" if arm == "memory" else None
+    backend: MemoryBackendV2 | None = None
+    with engine_scope(run_scope):
+        if arm == "memory":
+            backend = backend_factory()
+        elif arm == "oracle":
+            backend = OracleBackend(task["needed"])
+        if backend is not None:
+            hold.append(backend)
+
+        t_index = time.monotonic()
+        u_before_index = current_shim_usage(run_scope) if run_scope else None
+        if backend is not None:
+            (placer if placer is not None and arm == "memory" else place_task)(backend, task)
+        index_s = round(time.monotonic() - t_index, 3)
+        u_after_index = current_shim_usage(run_scope) if run_scope else None
+        ingest_engine_usage = (
+            usage_delta(u_before_index, u_after_index)
+            if (run_scope and u_after_index is not None and any(u_after_index.values()))
+            else None
+        )
 
     docs = mat.docs if arm != "no_memory" else None
     docs_lock = threading.Lock()
@@ -340,8 +348,9 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
     state = EndState(repo=graded_repo, docs=docs, answers={p: s.answer for p, s in sessions.items()},
                      probe=probe, store_texts=store_texts)
     verdict = grade(task, state)
-    u_after_session = current_shim_usage()
-    session_engine_usage = usage_delta(u_after_index, u_after_session) if u_after_session is not None else None
+    u_after_session = current_shim_usage(run_scope) if run_scope else None
+    session_delta = usage_delta(u_after_index, u_after_session) if (run_scope and u_after_session is not None) else None
+    session_engine_usage = session_delta if (session_delta and any(session_delta.values())) else None
     engine_usage: dict[str, Any] | None = None
     if ingest_engine_usage is not None or session_engine_usage is not None:
         engine_usage = {

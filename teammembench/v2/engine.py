@@ -121,8 +121,8 @@ def _endpoint(spec: str, env: dict[str, str], kind: str) -> Endpoint | None:
     if vendor == "gemini":
         return Endpoint(vendor, model, None, env.get("GEMINI_API_KEY"))
     if vendor == "cli_shim":
-        from teammembench.v2.engine_shim import shared_shim
+        from teammembench.v2.engine_shim import current_engine_scope, shared_shim
 
         shim = shared_shim(chat_model=model if kind == "chat" else None)
-        return Endpoint(vendor, model, shim.base_url, "sk-test-only-cli-shim")
+        return Endpoint(vendor, model, shim.scoped_base_url(current_engine_scope()), "sk-test-only-cli-shim")
     raise EngineConfigError(f"unknown engine vendor {vendor!r}")
