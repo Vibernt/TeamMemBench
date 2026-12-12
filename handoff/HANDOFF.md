@@ -96,14 +96,42 @@ Isolation guarantees (each tested): per-run working folder, agent homes, git con
 per-agent provider objects; snapshots written once, atomically; results written atomically per run id; cells never
 split across processes; the agents' shell sandboxed (it sees only its clone, its home and the shared origin).
 
-### 2.6 How long
+### 2.6 How long (12-core, 64 GB Mac)
 
-Measured here: v1 took about 111 s per run (720 runs, about 22 h serial). v2 counts with 1 model and 2 repeats on
-the 12 systems with a confirmed setup, with the identity cuts and one mirror per cell: see §4 for S and L. Agent runs
-are network-bound, so wall time ≈ runs × mean run time ÷ effective parallelism, where parallelism is the provider
-rate limit (model concurrency), not the core count. At 111 s per run and 12 runs in flight, S (about 6,900 runs) is
-about 18 h; at 24 in flight about 9 h. LLM-extracting systems add ingestion time once per (task, system) thanks to
-snapshots. The CLI smoke runs here took 15–35 s per run with a small model.
+**Run counts:** all 12 systems plus 4 baselines, 1 agent model.
+
+| Size | Repeats | Runs | Agent sessions |
+|---|---|---|---|
+| S | 1 | 3,438 | 4,052 |
+| S | 2 | 6,473 | 7,584 |
+| L | 1 | about 6,900 | about 7,550 |
+| L | 2 | about 13,000 | about 14,150 |
+
+L is measured with 4 of 5 hidden tracks (12,578 runs at 2 repeats); the coding hidden track adds about 440 runs.
+
+Agent runs wait on the model API, so wall time ≈ runs × mean run time ÷ runs in flight. Runs in flight are capped by
+the API rate limit (`--concurrency`) and by the facility gate (CPU/memory weights per system), not by the core count.
+
+On 12 cores and 64 GB, about 12 in flight is realistic. 24 is possible if the API limit allows and the weights in the
+facility TOML are lowered.
+
+Measured mean run time:
+- **Small model, CLI smoke runs:** 27 s per run (median 24 s, about 6 turns, about 45k input tokens).
+- **v1, larger model:** 111 s per run.
+
+| Size / repeats | Small model, 12 in flight | Small model, 24 in flight | Large model, 12 in flight | Large model, 24 in flight |
+|---|---|---|---|---|
+| S / 1 | about 2.5 h | about 1.2 h | about 9 h | about 4.5 h |
+| S / 2 | about 4.5 h | about 2.3 h | about 17 h | about 8.5 h |
+| L / 1 | about 5 h | about 2.5 h | about 18 h | about 9 h |
+| L / 2 | about 9 h | about 4.5 h | about 33 h | about 17 h |
+
+What to add on top:
+- **Ingestion by the 8 LLM-extracting systems:** once per (task, system), then snapshotted, so repeats reuse it.
+  Estimate +15–30%.
+- **Service start-up** (Docker Desktop, graphiti's database): a few minutes, once.
+
+The run resumes after an interrupt: rerun the same command with the same `--out`, and finished runs are skipped.
 
 ---
 
