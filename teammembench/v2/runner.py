@@ -139,6 +139,11 @@ def system_prompt(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox)
         f"You are {me['name']} ({me['role']}). Your teammates: {team}.",
         f"Today is {agent['at'][:10]}. Use the tools to do the task. When you are done, reply without calling a tool.",
     ]
+    if len(task.get("agents") or []) > 1:
+        lines.append(
+            "Your repository workspace is a local git clone of the team's shared origin remote; "
+            "commit and push any repository file edits to origin before finishing (pull/rebase if origin has moved)."
+        )
     fields = agent.get("answer_fields") or {}
     if fields:
         spec = "; ".join(f'"{k}": {v}' for k, v in fields.items())
