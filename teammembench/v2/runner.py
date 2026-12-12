@@ -267,10 +267,15 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         backend = OracleBackend(task["needed"])
     if backend is not None:
         hold.append(backend)
+    from teammembench.v2.engine_shim import add_usage, current_shim_usage, usage_delta
+
     t_index = time.monotonic()
+    u_before_index = current_shim_usage()
     if backend is not None:
         (placer if placer is not None and arm == "memory" else place_task)(backend, task)
     index_s = round(time.monotonic() - t_index, 3)
+    u_after_index = current_shim_usage()
+    ingest_engine_usage = usage_delta(u_before_index, u_after_index) if u_after_index is not None else None
 
     docs = mat.docs if arm != "no_memory" else None
     docs_lock = threading.Lock()
@@ -330,6 +335,15 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
     state = EndState(repo=graded_repo, docs=docs, answers={p: s.answer for p, s in sessions.items()},
                      probe=probe, store_texts=store_texts)
     verdict = grade(task, state)
+    u_after_session = current_shim_usage()
+    session_engine_usage = usage_delta(u_after_index, u_after_session) if u_after_session is not None else None
+    engine_usage: dict[str, Any] | None = None
+    if ingest_engine_usage is not None or session_engine_usage is not None:
+        engine_usage = {
+            "ingest": ingest_engine_usage,
+            "session": session_engine_usage,
+            "total": add_usage(ingest_engine_usage, session_engine_usage),
+        }
     bundle = {
         "schema": "teammembench.run.v2",
         "task_id": task["task_id"],
@@ -346,6 +360,7 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         "sessions": {p: asdict(s) for p, s in sessions.items()},
         "usage": {k: sum(getattr(s, k) for s in sessions.values())
                   for k in ("input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens")},
+        **({"engine_usage": engine_usage} if engine_usage is not None else {}),
         "docs_state_hash": docs.state_hash() if docs is not None else None,
         "verdict": verdict,
         # Provider errors that survived retries are harness failures: excluded from the primary analysis and counted

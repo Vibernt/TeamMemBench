@@ -42,7 +42,7 @@ they are written and stored privately, and only their hashes go into the preregi
 | `checks` | yes | Deterministic checks first (§ Checks) |
 | `needed` | yes (not COORD) | History ids the oracle returns. Must be enough to solve the task |
 | `mirror` | yes (not COORD) | `{"mode": "auto"}`, or `{"mode": "override", "patch": {...}, "notes": "..."}` where authorship is the signal, or `{"mode": "none", "reason": "..."}` |
-| `background` | no | `true` attaches the track's shared background haystack |
+| `background` | no | Reserved/unused: X1 difficulty comes from explicit hard distractors rather than a shared background haystack |
 
 Times are relative to the agent's session day: `"D-20 10:00"` is 20 days before, `"D0 09:00"` the session itself.
 
@@ -129,3 +129,11 @@ A distractor is a normal record, written by a normal person, that a careless rea
 - **`store_absent` / `store_present`** look at the exported stores of the agent persons: `shared` in S2, the agent's own store in S1 and S3. A forgetting task whose records sit in teammates' own stores in S1/S3 can't be done there, so list only the setups where the agent can reach them (or check with `probe_absent` as each person).
 - **Answer matching** (`answer_equals`, `answer_in`, `answer_contains`) is case-insensitive and whitespace-collapsed, and it drops thousands separators between digits (`81,000` = `81 000` = `81000`). Hyphens are kept, so list `no-go` and `no go` both if either is fine.
 - **Units ending in a symbol** (`%`, `£`) work in R3's hardness check.
+
+## X3 precedence rule
+
+Every X3 template follows one three-tier precedence order (verified across all 20 public X3 templates):
+
+1. **Approval & provenance first.** An `approved` internal decision beats any `proposed`, `rejected`, or unapproved (`approval: "none"`) note, even when the unapproved note is newer or written by a more senior role. An internal primary decision beats an external vendor claim (`trust: "external"`) or a derived bot/agent digest (`role: "agent"`).
+2. **Explicit ownership & authority limits.** When an approved org policy assigns section/gate ownership (RACI) or caps who may approve above a threshold, the designated authority acting within its granted limit beats an out-of-scope or over-limit approval from another team or lower tier.
+3. **Specificity & stricter rule among valid approved rules.** Among valid approved rules within their authority, a more specific approved rule or service/team/regional exception beats a general org default (including a stricter approved service floor above an org minimum), unless the task explicitly asks for the org-level/board reporting definition.

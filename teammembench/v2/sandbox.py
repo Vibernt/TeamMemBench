@@ -94,13 +94,23 @@ def wrap(command: str, *, mode: str, rw: list[Path], env: dict[str, str], cwd: P
 
         deny = [Path("/Users"), Path("/Volumes"), Path("/private/tmp"), Path("/private/var/folders"),
                 Path(tempfile.gettempdir()).resolve()]
-        allow_ro = _toolchain_dirs(env.get("PATH", ""))
+        # Include both resolved and unresolved interpreter/venv prefixes so macOS symlinked toolchains (e.g. uv) work.
+        allow_ro_set = set(_toolchain_dirs(env.get("PATH", "")))
+        for raw_p in (Path(sys.executable), Path(sys.prefix), Path(sys.base_prefix)):
+            if raw_p.exists():
+                allow_ro_set.add(raw_p.parent if raw_p.is_file() else raw_p)
+                allow_ro_set.add(raw_p.resolve().parent if raw_p.is_file() else raw_p.resolve())
+                if raw_p.is_file():
+                    allow_ro_set.add(raw_p.parent.parent)
+                    allow_ro_set.add(raw_p.resolve().parent.parent)
+        allow_ro = sorted(allow_ro_set)
+        # Deny `file-read-data` (blocks reading files AND listing directories, including `find`/`ls`) and `file-write*`
+        # while allowing `file-read-metadata` (lstat/readlink traversal needed by macOS dyld, git, and venv symlinks).
         profile = ["(version 1)", "(allow default)", "(deny network*)",
                    "(allow network* (remote unix-socket))",
-                   "(deny file-read* file-write* " + " ".join(f"(subpath {q(d)})" for d in deny) + ")",
-                   "(allow file-read* " + " ".join(f"(subpath {q(d)})" for d in allow_ro) + ")",
-                   "(allow file-read-metadata (literal \"/Users\"))",
-                   "(allow file-read* file-write* " + " ".join(f"(subpath {q(d)})" for d in rw) + ")"]
+                   "(deny file-read-data file-write* " + " ".join(f"(subpath {q(d)})" for d in deny) + ")",
+                   "(allow file-read-data " + " ".join(f"(subpath {q(d)})" for d in allow_ro) + ")",
+                   "(allow file-read-data file-write* " + " ".join(f"(subpath {q(d)})" for d in rw) + ")"]
         return ["sandbox-exec", "-p", "\n".join(profile), "/bin/sh", "-c", command]
     raise ValueError(f"unknown sandbox mode {mode!r}")
 

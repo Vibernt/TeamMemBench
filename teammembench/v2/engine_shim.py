@@ -1,15 +1,22 @@
-"""TEST ONLY: an OpenAI-compatible endpoint for memory engines, backed by the local Claude CLI and local embeddings.
+"""Local OAuth CLI OpenAI-compatible endpoint for memory engines (`claude` CLI or `agy` CLI + local ONNX MiniLM).
 
-It lets the LLM-using adapters (mem0, langmem, lightrag, ...) run end to end on a machine with a Claude login and no
-API keys. It is never used for scored runs: the preregistration forbids a CLI shim, and `EngineConfig.describe()`
-marks any run that used it `test_only`.
+Lets all LLM-using adapters (mem0, langmem, lightrag, graphiti, graphrag, cognee, openviking, hindsight) run end to end
+with zero paid API keys using local OAuth (`claude` or `agy`) and local ONNX `all-MiniLM-L6-v2` embeddings, while
+recording exact Bucket-2 usage (chat/embed requests, tokens, wall seconds, and published-rate equivalent USD).
+
+Model spec syntax in `TMB_EXTRACTOR`:
+  cli_shim:default                       claude CLI default model
+  cli_shim:haiku                         claude CLI with --model haiku
+  cli_shim:claude/haiku                  explicit claude CLI backend
+  cli_shim:agy/gemini-4-carbon-low       agy CLI backend with --model gemini-4-carbon-low
+  (or set TMB_SHIM_BACKEND=agy|claude)
 
 Serves:
   POST /v1/chat/completions   messages, optional `tools` (function calling) and `response_format`
-                              (json_object or json_schema); one stateless `claude -p` call per request, no tools of
-                              its own, no MCP, no settings, run in an empty folder
+                              (json_object or json_schema); one stateless CLI call per request, no tools of its own
   POST /v1/embeddings         local ONNX all-MiniLM-L6-v2 (384 dims; padded or cut to `dimensions` if asked)
   GET  /v1/models             a one-entry list
+  GET  /v1/_usage             current cumulative Bucket-2 usage counters
 """
 
 from __future__ import annotations
@@ -28,6 +35,118 @@ import uuid
 
 _LOCK = threading.Lock()
 _SHIM: "EngineShim | None" = None
+_AGY_LAUNCH_LOCK = threading.Lock()
+_AGY_LAST_LAUNCH = 0.0
+_AGY_STAGGER_S = 0.35
+
+# Published API token rates ($ per 1M tokens) used solely to compute published-rate equivalent USD for Bucket-2
+# reporting when running on $0 local OAuth CLIs. Conservative mid-tier defaults when a model alias is not listed.
+_PUBLISHED_RATES_PER_M: dict[str, tuple[float, float]] = {
+    "haiku": (0.80, 4.00),
+    "sonnet": (3.00, 15.00),
+    "opus": (15.00, 75.00),
+    "gemini-4-carbon-low": (0.30, 2.50),
+    "gemini-4-carbon-medium": (0.30, 2.50),
+    "gemini-4-carbon-high": (0.30, 2.50),
+    "gemini-4-neon-low": (1.25, 10.00),
+    "gemini-4-neon-medium": (1.25, 10.00),
+    "gemini-4-neon-high": (1.25, 10.00),
+}
+_DEFAULT_RATE_PER_M = (1.00, 5.00)
+
+USAGE_KEYS = (
+    "chat_requests",
+    "embed_requests",
+    "embed_texts",
+    "embed_tokens",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_tokens",
+    "output_tokens",
+    "chat_wall_s",
+    "embed_wall_s",
+    "equiv_usd",
+)
+
+
+def ensure_localhost_no_proxy() -> None:
+    """Ensure 127.0.0.1 and localhost bypass any shell HTTP_PROXY/HTTPS_PROXY."""
+    for key in ("NO_PROXY", "no_proxy"):
+        cur = [x.strip() for x in os.environ.get(key, "").split(",") if x.strip()]
+        for host in ("127.0.0.1", "localhost"):
+            if host not in cur:
+                cur.append(host)
+        os.environ[key] = ",".join(cur)
+
+
+def parse_shim_model(model: str | None) -> tuple[str, str]:
+    """Return `(backend, clean_model)` where backend is `'claude_cli'` or `'agy_cli'`."""
+    raw = (model or os.environ.get("TMB_SHIM_CHAT_MODEL") or "default").strip()
+    if raw.startswith("agy/"):
+        return "agy_cli", raw.split("/", 1)[1] or "default"
+    if raw.startswith("claude/"):
+        return "claude_cli", raw.split("/", 1)[1] or "default"
+    env_backend = os.environ.get("TMB_SHIM_BACKEND", "").strip().lower()
+    if env_backend in ("agy", "agy_cli"):
+        return "agy_cli", raw
+    return "claude_cli", raw
+
+
+def empty_usage() -> dict[str, Any]:
+    return {
+        "chat_requests": 0,
+        "embed_requests": 0,
+        "embed_texts": 0,
+        "embed_tokens": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_tokens": 0,
+        "output_tokens": 0,
+        "chat_wall_s": 0.0,
+        "embed_wall_s": 0.0,
+        "equiv_usd": 0.0,
+    }
+
+
+def usage_delta(before: dict[str, Any] | None, after: dict[str, Any] | None) -> dict[str, Any]:
+    b, a = before or {}, after or {}
+    out: dict[str, Any] = {}
+    for k in USAGE_KEYS:
+        diff = (a.get(k, 0) or 0) - (b.get(k, 0) or 0)
+        if k in ("chat_wall_s", "embed_wall_s"):
+            out[k] = round(max(0.0, float(diff)), 3)
+        elif k == "equiv_usd":
+            out[k] = round(max(0.0, float(diff)), 6)
+        else:
+            out[k] = max(0, int(diff))
+    return out
+
+
+def add_usage(*parts: dict[str, Any] | None) -> dict[str, Any]:
+    out = empty_usage()
+    for p in parts:
+        if not p:
+            continue
+        for k in USAGE_KEYS:
+            v = p.get(k, 0) or 0
+            if k in ("chat_wall_s", "embed_wall_s"):
+                out[k] = round(float(out[k]) + float(v), 3)
+            elif k == "equiv_usd":
+                out[k] = round(float(out[k]) + float(v), 6)
+            else:
+                out[k] = int(out[k]) + int(v)
+    return out
+
+
+def _estimate_usd(model: str, input_tokens: int, cached_tokens: int, output_tokens: int) -> float:
+    in_rate, out_rate = _DEFAULT_RATE_PER_M
+    ml = model.lower()
+    for key, rates in _PUBLISHED_RATES_PER_M.items():
+        if key in ml:
+            in_rate, out_rate = rates
+            break
+    uncached = max(0, input_tokens - cached_tokens)
+    return (uncached * in_rate + cached_tokens * (in_rate * 0.1) + output_tokens * out_rate) / 1_000_000.0
 
 
 def _text(content: Any) -> str:
@@ -86,48 +205,123 @@ def _json_text(text: str) -> str:
 
 
 class EngineShim:
-    def __init__(self, chat_model: str | None = None, *, binary: str | None = None, timeout: float = 300.0) -> None:
-        # None or "default": the CLI's own default model (TMB_SHIM_CHAT_MODEL overrides)
-        self.chat_model = chat_model or os.environ.get("TMB_SHIM_CHAT_MODEL") or "default"
-        self.binary = binary or shutil.which("claude") or "claude"
+    def __init__(self, chat_model: str | None = None, *, binary: str | None = None, timeout: float = 600.0,
+                 retries: int = 5) -> None:
+        ensure_localhost_no_proxy()
+        backend, clean = parse_shim_model(chat_model)
+        self.backend = backend
+        self.chat_model = clean
+        if binary:
+            self.binary = binary
+        elif backend == "agy_cli":
+            self.binary = os.environ.get("TMB_AGY_BIN") or shutil.which("agy") or "agy"
+        else:
+            self.binary = os.environ.get("TMB_CLAUDE_BIN") or shutil.which("claude") or "claude"
         self.timeout = timeout
+        self.retries = retries
         self._cwd = tempfile.mkdtemp(prefix="tmb-engine-shim-")
         self._embed = None
         self._embed_lock = threading.Lock()
-        self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0}
+        self.usage: dict[str, Any] = {**empty_usage(), "requests": 0, "cache_read_input_tokens": 0}
         self._usage_lock = threading.Lock()
         self._server: ThreadingHTTPServer | None = None
 
+    def set_chat_model(self, model: str) -> None:
+        backend, clean = parse_shim_model(model)
+        self.backend = backend
+        self.chat_model = clean
+        if backend == "agy_cli":
+            self.binary = os.environ.get("TMB_AGY_BIN") or shutil.which("agy") or "agy"
+        else:
+            self.binary = os.environ.get("TMB_CLAUDE_BIN") or shutil.which("claude") or "claude"
+
+    def usage_snapshot(self) -> dict[str, Any]:
+        with self._usage_lock:
+            return {k: self.usage[k] for k in USAGE_KEYS}
+
     # ------------------------------------------------------------------ model calls
+    def _call_cli(self, system: str, prompt: str, schema: dict[str, Any] | None) -> tuple[Any, dict[str, Any]]:
+        if self.backend == "agy_cli":
+            return self._agy(system, prompt, schema)
+        return self._claude(system, prompt, schema)
+
     def _claude(self, system: str, prompt: str, schema: dict[str, Any] | None) -> tuple[Any, dict[str, Any]]:
         cmd = [self.binary, "-p", "--output-format", "json"]
         if self.chat_model and self.chat_model != "default":
             cmd += ["--model", self.chat_model]
         cmd += ["--system-prompt", system or "You are a helpful assistant.", "--tools", "", "--strict-mcp-config",
-               "--setting-sources", "", "--no-session-persistence"]
+                "--setting-sources", "", "--no-session-persistence"]
         if schema is not None:
             cmd += ["--json-schema", json.dumps(schema)]
         last = ""
-        for attempt in range(3):
-            proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=self._cwd, timeout=self.timeout)
-            if proc.returncode == 0:
-                data = json.loads(proc.stdout)
-                if not data.get("is_error"):
-                    out = data.get("structured_output") if schema is not None else data.get("result")
-                    if schema is not None and out is None:  # model answered in text; try to parse it
-                        try:
-                            out = json.loads(str(data.get("result") or "").strip().strip("`").removeprefix("json"))
-                        except ValueError:
-                            out = None
-                    if out is not None:
-                        return out, data.get("usage") or {}
-                last = str(data.get("result"))[:400]
-            else:
-                last = (proc.stderr or proc.stdout)[-400:]
-            time.sleep(2 * (attempt + 1))
+        for attempt in range(self.retries):
+            try:
+                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=self._cwd,
+                                      timeout=self.timeout)
+                if proc.returncode == 0:
+                    data = json.loads(proc.stdout)
+                    if not data.get("is_error"):
+                        out = data.get("structured_output") if schema is not None else data.get("result")
+                        if schema is not None and out is None:
+                            try:
+                                out = json.loads(_json_text(str(data.get("result") or "")))
+                            except ValueError:
+                                out = None
+                        if out is not None:
+                            return out, data.get("usage") or {}
+                    last = str(data.get("result"))[:400]
+                else:
+                    last = (proc.stderr or proc.stdout)[-400:]
+            except (subprocess.TimeoutExpired, ValueError) as exc:
+                last = f"{type(exc).__name__}: {exc}"
+            time.sleep(min(60.0, 2.0 ** attempt * 3))
         raise RuntimeError(f"claude cli failed: {last}")
 
+    def _agy(self, system: str, prompt: str, schema: dict[str, Any] | None) -> tuple[Any, dict[str, Any]]:
+        global _AGY_LAST_LAUNCH
+        full_prompt = (f"[system]\n{system}\n\n" if system else "") + prompt
+        cmd = [self.binary, "--prompt", full_prompt, "--output-format", "json",
+               "--disable-slash-commands", "--dangerously-skip-permissions", "--settings", "{}"]
+        if self.chat_model and self.chat_model != "default":
+            cmd += ["--model", self.chat_model]
+        if schema is not None:
+            cmd += ["--json-schema", json.dumps(schema)]
+        last = ""
+        for attempt in range(self.retries):
+            try:
+                with _AGY_LAUNCH_LOCK:
+                    gap = time.monotonic() - _AGY_LAST_LAUNCH
+                    if gap < _AGY_STAGGER_S:
+                        time.sleep(_AGY_STAGGER_S - gap)
+                    _AGY_LAST_LAUNCH = time.monotonic()
+                proc = subprocess.run(cmd, capture_output=True, text=True, cwd=self._cwd, timeout=self.timeout)
+                if proc.returncode == 0:
+                    data = json.loads(proc.stdout)
+                    if str(data.get("status", "")).upper() != "ERROR" and not data.get("is_error"):
+                        out = data.get("structured_output") if schema is not None else data.get("response")
+                        if schema is not None and out is None:
+                            try:
+                                out = json.loads(_json_text(str(data.get("response") or "")))
+                            except ValueError:
+                                out = None
+                        if out is not None:
+                            u = data.get("usage") or {}
+                            return out, {
+                                "input_tokens": int(u.get("input_tokens", 0) or 0),
+                                "cache_read_input_tokens": int(u.get("cache_read_tokens", 0) or 0),
+                                "cache_creation_input_tokens": 0,
+                                "output_tokens": int(u.get("output_tokens", 0) or 0) + int(u.get("thinking_tokens", 0) or 0),
+                            }
+                    last = str(data.get("response") or data.get("error") or "")[:400]
+                else:
+                    last = (proc.stderr or proc.stdout)[-400:]
+            except (subprocess.TimeoutExpired, ValueError) as exc:
+                last = f"{type(exc).__name__}: {exc}"
+            time.sleep(min(60.0, 2.0 ** attempt * 3))
+        raise RuntimeError(f"agy cli failed: {last}")
+
     def chat(self, body: dict[str, Any]) -> dict[str, Any]:
+        t0 = time.monotonic()
         messages = body.get("messages") or []
         tools = body.get("tools") or None
         if tools and body.get("tool_choice") == "none":
@@ -149,7 +343,7 @@ class EngineShim:
                        "functions to call now with their arguments (empty if none).")
             if forced == "required" or isinstance(forced, dict):
                 prompt += " You must call at least one function."
-            out, usage = self._claude(system, prompt, schema)
+            out, usage = self._call_cli(system, prompt, schema)
             calls = [{"id": f"call_{uuid.uuid4().hex[:12]}", "type": "function",
                       "function": {"name": c["name"], "arguments": json.dumps(c.get("arguments") or {})}}
                      for c in (out.get("tool_calls") or [])]
@@ -159,32 +353,41 @@ class EngineShim:
             finish = "tool_calls" if calls else "stop"
         elif fmt.get("type") == "json_schema":
             schema = (fmt.get("json_schema") or {}).get("schema") or {"type": "object"}
-            out, usage = self._claude(system, prompt + "\n\nAnswer with the JSON object only.", schema)
+            out, usage = self._call_cli(system, prompt + "\n\nAnswer with the JSON object only.", schema)
             message["content"] = json.dumps(out)
             finish = "stop"
         elif fmt.get("type") == "json_object":
-            out, usage = self._claude(system, prompt + "\n\nAnswer with one JSON object only: no prose, no code fences.",
-                                      None)
+            out, usage = self._call_cli(system, prompt + "\n\nAnswer with one JSON object only: no prose, no code fences.",
+                                        None)
             message["content"] = _json_text(str(out))
             finish = "stop"
         else:
-            out, usage = self._claude(system, prompt, None)
+            out, usage = self._call_cli(system, prompt, None)
             message["content"] = str(out)
             finish = "stop"
-        it = int(usage.get("input_tokens", 0)) + int(usage.get("cache_read_input_tokens", 0)) \
-            + int(usage.get("cache_creation_input_tokens", 0))
-        ot = int(usage.get("output_tokens", 0))
+        wall = time.monotonic() - t0
+        cached = int(usage.get("cache_read_input_tokens", 0) or 0)
+        cwrite = int(usage.get("cache_creation_input_tokens", 0) or 0)
+        it = int(usage.get("input_tokens", 0) or 0) + cached + cwrite
+        ot = int(usage.get("output_tokens", 0) or 0)
+        usd = _estimate_usd(self.chat_model, it, cached, ot)
         with self._usage_lock:
             self.usage["requests"] += 1
+            self.usage["chat_requests"] += 1
             self.usage["input_tokens"] += it
+            self.usage["cached_input_tokens"] += cached
+            self.usage["cache_read_input_tokens"] += cached
+            self.usage["cache_write_tokens"] += cwrite
             self.usage["output_tokens"] += ot
-            self.usage["cache_read_input_tokens"] += int(usage.get("cache_read_input_tokens", 0))
+            self.usage["chat_wall_s"] = round(float(self.usage["chat_wall_s"]) + wall, 3)
+            self.usage["equiv_usd"] = round(float(self.usage["equiv_usd"]) + usd, 6)
         return {"id": f"chatcmpl-{uuid.uuid4().hex[:16]}", "object": "chat.completion", "created": int(time.time()),
                 "model": body.get("model") or self.chat_model,
                 "choices": [{"index": 0, "message": message, "finish_reason": finish}],
                 "usage": {"prompt_tokens": it, "completion_tokens": ot, "total_tokens": it + ot}}
 
     def embed(self, body: dict[str, Any]) -> dict[str, Any]:
+        t0 = time.monotonic()
         inp = body.get("input")
         texts = [inp] if isinstance(inp, str) else list(inp or [])
         texts = [t if isinstance(t, str) else " ".join(map(str, t)) for t in texts]
@@ -197,9 +400,16 @@ class EngineShim:
         dims = body.get("dimensions")
         if dims:
             vecs = [(v + [0.0] * dims)[:dims] for v in vecs]
+        toks = sum(len(t.split()) for t in texts)
+        wall = time.monotonic() - t0
+        with self._usage_lock:
+            self.usage["embed_requests"] += 1
+            self.usage["embed_texts"] += len(texts)
+            self.usage["embed_tokens"] += toks
+            self.usage["embed_wall_s"] = round(float(self.usage["embed_wall_s"]) + wall, 3)
         return {"object": "list", "model": body.get("model") or "minilm",
                 "data": [{"object": "embedding", "index": i, "embedding": v} for i, v in enumerate(vecs)],
-                "usage": {"prompt_tokens": sum(len(t.split()) for t in texts), "total_tokens": sum(len(t.split()) for t in texts)}}
+                "usage": {"prompt_tokens": toks, "total_tokens": toks}}
 
     # ------------------------------------------------------------------ server
     def start(self, host: str = "127.0.0.1") -> "EngineShim":
@@ -218,8 +428,11 @@ class EngineShim:
                 self.wfile.write(raw)
 
             def do_GET(self) -> None:  # noqa: N802
-                if self.path.rstrip("/").endswith("/models"):
+                path = self.path.split("?")[0].rstrip("/")
+                if path.endswith("/models"):
                     self._send(200, {"object": "list", "data": [{"id": shim.chat_model, "object": "model"}]})
+                elif path.endswith("/_usage"):
+                    self._send(200, shim.usage_snapshot())
                 else:
                     self._send(404, {"error": {"message": "not found"}})
 
@@ -229,7 +442,7 @@ class EngineShim:
                     path = self.path.split("?")[0].rstrip("/")
                     if path.endswith("/chat/completions"):
                         if body.get("stream"):
-                            self._send(400, {"error": {"message": "streaming not supported by the test shim"}})
+                            self._send(400, {"error": {"message": "streaming not supported by the local CLI shim"}})
                             return
                         self._send(200, shim.chat(body))
                     elif path.endswith("/embeddings"):
@@ -257,12 +470,21 @@ class EngineShim:
 
 
 def shared_shim(chat_model: str | None = None) -> EngineShim:
-    """Start (once per process) and return the test-only shim."""
+    """Start (once per process) and return the local CLI shim."""
     global _SHIM
     with _LOCK:
         if _SHIM is None:
             _SHIM = EngineShim(chat_model).start()
             atexit.register(_SHIM.stop)
-        elif chat_model and _SHIM.chat_model != chat_model and chat_model != "minilm":
-            _SHIM.chat_model = chat_model
+        elif chat_model and chat_model != "minilm":
+            backend, clean = parse_shim_model(chat_model)
+            if _SHIM.backend != backend or _SHIM.chat_model != clean:
+                _SHIM.set_chat_model(chat_model)
         return _SHIM
+
+
+def current_shim_usage() -> dict[str, Any] | None:
+    """Snapshot the in-process shim's cumulative Bucket-2 usage, or None if no shim is active."""
+    if _SHIM is None:
+        return None
+    return _SHIM.usage_snapshot()

@@ -269,6 +269,9 @@ def _solve_check(ns: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from teammembench.v2.engine_shim import ensure_localhost_no_proxy
+
+    ensure_localhost_no_proxy()
     p = argparse.ArgumentParser(prog="python -m teammembench.v2")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("lint")
@@ -322,8 +325,9 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--mirror-repeats", type=int, default=None)
     a.add_argument("--mirrors-per-cell", type=int, default=1,
                    help="single-user mirrors for the N lowest-numbered templates per track x axis; 0 = all")
-    a.add_argument("--size", choices=["S", "L", "all"], default="all",
-                   help="S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
+    a.add_argument("--size", choices=["mini", "S", "L", "all"], default="all",
+                   help="mini: .01 + COORD .01 (40 scored + 40 mirrors + 5 COORD + 5 raw-X2); "
+                        "S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
     a.add_argument("--hidden-dir", default=None, help="folder of decrypted hidden templates (see v2/hidden/README.md)")
     a.add_argument("--allow-incomplete", action="store_true", help="run a size even if some cells are short")
     a.add_argument("--cell-python", action="append", default=[], metavar="CELL=PYTHON",

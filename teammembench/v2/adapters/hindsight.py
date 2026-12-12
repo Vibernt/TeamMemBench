@@ -163,9 +163,12 @@ def _status(e: BaseException) -> int | None:
 
 
 def server_binary() -> Path | None:
-    """The `hindsight-api` server executable: TMB_HINDSIGHT_API, else the one on PATH."""
+    """The `hindsight-api` server executable: TMB_HINDSIGHT_API, else PATH, else <repo>/.venv-hindsight/bin/hindsight-api."""
     p = os.environ.get("TMB_HINDSIGHT_API") or shutil.which("hindsight-api")
-    return Path(p) if p and Path(p).exists() else None
+    if p and Path(p).exists():
+        return Path(p)
+    repo_venv = Path(__file__).resolve().parents[3] / ".venv-hindsight" / "bin" / "hindsight-api"
+    return repo_venv if repo_venv.exists() else None
 
 
 @functools.lru_cache(maxsize=8)

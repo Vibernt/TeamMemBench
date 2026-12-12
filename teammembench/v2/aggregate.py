@@ -65,8 +65,11 @@ class Row:
     reason: str = ""
     aliased: bool = False
     usage: dict[str, int] = field(default_factory=dict)
+    engine_usage: dict[str, Any] = field(default_factory=dict)
     wall_s: float | None = None
     index_s: float | None = None
+    snapshot_ingest_s: float | None = None
+    snapshot_build_s: float | None = None
     collisions: int | None = None
     silent_drops: int | None = None
 
@@ -178,11 +181,30 @@ def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], d
         else:
             outcome, reason = final_outcome(bundle, lookup)
         col, drops = _coord_payload(bundle)
+        timings = bundle.get("timings") or {}
+        snap_ingest_s = timings.get("snapshot_ingest_s")
+        snap_build_s = timings.get("snapshot_build_s")
+        eu = bundle.get("engine_usage") or {}
+        eng_total = eu.get("total_with_snapshot") or eu.get("total") or {}
+        snap_key = (bundle.get("matrix") or {}).get("snapshot")
+        if snap_key and (snap_ingest_s is None or not eng_total):
+            try:
+                smeta = json.loads((out / "snapshots" / snap_key / "meta.json").read_text(encoding="utf-8"))
+                if snap_ingest_s is None:
+                    snap_ingest_s = smeta.get("ingest_s")
+                if snap_build_s is None:
+                    snap_build_s = smeta.get("snapshot_s")
+                if not eng_total and isinstance(smeta.get("engine_usage"), dict):
+                    eng_total = smeta["engine_usage"]
+            except (OSError, ValueError):
+                pass
         rows.append(Row(
             run_id=s["run_id"], template_id=s["template_id"], track=track, axis=axis, seed=s["seed"], setup=s["setup"],
             variant=s["variant"], mirror=s["mirror"], kind=s["kind"], cell=s["cell"], arm=s["arm"], model=s["model"],
             repeat=s["repeat"], outcome=outcome, reason=reason, usage=bundle.get("usage") or {},
-            wall_s=(bundle.get("matrix") or {}).get("wall_s"), index_s=(bundle.get("timings") or {}).get("index_s"),
+            engine_usage=eng_total,
+            wall_s=(bundle.get("matrix") or {}).get("wall_s"), index_s=timings.get("index_s"),
+            snapshot_ingest_s=snap_ingest_s, snapshot_build_s=snap_build_s,
             collisions=col, silent_drops=drops))
     rows += alias_rows(rows, plan_meta.get("aliases", []))
     return rows, plan_meta
@@ -369,12 +391,35 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
             if not rs:
                 continue
             avg = lambda xs: round(sum(xs) / len(xs), 1) if xs else None  # noqa: E731
+            avg3 = lambda xs: round(sum(xs) / len(xs), 3) if xs else None  # noqa: E731
+            avg6 = lambda xs: round(sum(xs) / len(xs), 6) if xs else None  # noqa: E731
+            with_eng = [r for r in rs if r.engine_usage]
+            if with_eng:
+                mem_llm: Any = {
+                    "mean_chat_requests": avg([r.engine_usage.get("chat_requests", 0) for r in with_eng]),
+                    "mean_input_tokens": avg([r.engine_usage.get("input_tokens", 0) for r in with_eng]),
+                    "mean_cached_input_tokens": avg([r.engine_usage.get("cached_input_tokens", 0) for r in with_eng]),
+                    "mean_output_tokens": avg([r.engine_usage.get("output_tokens", 0) for r in with_eng]),
+                    "mean_chat_wall_s": avg3([r.engine_usage.get("chat_wall_s", 0.0) for r in with_eng]),
+                    "mean_equiv_usd": avg6([r.engine_usage.get("equiv_usd", 0.0) for r in with_eng]),
+                }
+                emb_stats: Any = {
+                    "mean_embed_requests": avg([r.engine_usage.get("embed_requests", 0) for r in with_eng]),
+                    "mean_embed_texts": avg([r.engine_usage.get("embed_texts", 0) for r in with_eng]),
+                    "mean_embed_tokens": avg([r.engine_usage.get("embed_tokens", 0) for r in with_eng]),
+                    "mean_embed_wall_s": avg3([r.engine_usage.get("embed_wall_s", 0.0) for r in with_eng]),
+                }
+            else:
+                mem_llm = "none"
+                emb_stats = "none"
             cost.append({"cell": cell, "setup": setup, "runs": len(rs),
                          **{f"mean_{k}": avg([r.usage.get(k, 0) for r in rs])
                             for k in ("input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens")},
                          "mean_wall_s": avg([r.wall_s for r in rs if r.wall_s is not None]),
                          "mean_index_s": avg([r.index_s for r in rs if r.index_s is not None]),
-                         "memory_engine_llm": "not recorded yet", "embeddings": "not recorded yet"})
+                         "mean_snapshot_ingest_s": avg3([r.snapshot_ingest_s for r in rs if r.snapshot_ingest_s is not None]),
+                         "mean_snapshot_build_s": avg3([r.snapshot_build_s for r in rs if r.snapshot_build_s is not None]),
+                         "memory_engine_llm": mem_llm, "embeddings": emb_stats})
 
     # 5. overall score and ranking per setup
     overall = []
@@ -476,13 +521,18 @@ def render_markdown(agg: dict[str, Any]) -> str:
         for c in agg["coordination"]:
             out.append(f"| {c['cell']} | {c['setup']} | {_fmt(c)} | {c['mean_collisions']} | {c['mean_silent_drops']} |")
     if agg["cost"]:
-        out += ["", "## Cost and latency (means per run; agent tokens)", "",
-                "| cell | setup | runs | input | cached | cache write | output | wall s | ingest s |",
-                "|---|---|---|---|---|---|---|---|---|"]
+        out += ["", "## Cost and latency (means per run; Bucket 1 agent + Bucket 2 memory engine)", "",
+                "| cell | setup | runs | agent in | cached | out | wall s | restore s | snap ingest s | snap build s | eng reqs | eng in | eng out | eng eq $ |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for c in agg["cost"]:
+            ml = c.get("memory_engine_llm") if isinstance(c.get("memory_engine_llm"), dict) else {}
             out.append(f"| {c['cell']} | {c['setup']} | {c['runs']} | {c['mean_input_tokens']} | "
-                       f"{c['mean_cached_input_tokens']} | {c['mean_cache_write_tokens']} | {c['mean_output_tokens']} | "
-                       f"{c['mean_wall_s']} | {c['mean_index_s']} |")
+                       f"{c['mean_cached_input_tokens']} | {c['mean_output_tokens']} | "
+                       f"{c['mean_wall_s']} | {c['mean_index_s']} | "
+                       f"{c.get('mean_snapshot_ingest_s') if c.get('mean_snapshot_ingest_s') is not None else '—'} | "
+                       f"{c.get('mean_snapshot_build_s') if c.get('mean_snapshot_build_s') is not None else '—'} | "
+                       f"{ml.get('mean_chat_requests', '—')} | {ml.get('mean_input_tokens', '—')} | "
+                       f"{ml.get('mean_output_tokens', '—')} | {ml.get('mean_equiv_usd', '—')} |")
     if agg["own_agent_cells"]:
         out += ["", "## Systems that run their own agent (separate table, not ranked)", ""]
         for o in agg["overall"]:

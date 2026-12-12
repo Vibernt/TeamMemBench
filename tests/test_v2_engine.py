@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from teammembench.v2.engine import EngineConfig, EngineConfigError
-from teammembench.v2.engine_shim import _json_text, render
+from teammembench.v2.engine_shim import _json_text, add_usage, empty_usage, parse_shim_model, render, usage_delta
 
 
 def test_from_env_parses_vendors_and_dims():
@@ -41,3 +41,15 @@ def test_shim_render_and_json_extraction():
     assert _json_text('```json\n{"facts": [1]}\n```') == '{"facts": [1]}'
     assert _json_text('Here: {"a": 2} done') == '{"a": 2}'
     assert _json_text("no json") == "no json"
+
+
+def test_parse_shim_model_and_usage_helpers():
+    assert parse_shim_model("agy/gemini-4-carbon-low") == ("agy_cli", "gemini-4-carbon-low")
+    assert parse_shim_model("claude/haiku") == ("claude_cli", "haiku")
+    assert parse_shim_model("haiku") == ("claude_cli", "haiku")
+    a = empty_usage()
+    b = {**a, "chat_requests": 3, "input_tokens": 500, "output_tokens": 100, "chat_wall_s": 2.5, "equiv_usd": 0.001}
+    d = usage_delta(a, b)
+    assert d["chat_requests"] == 3 and d["input_tokens"] == 500 and d["chat_wall_s"] == 2.5
+    s = add_usage(d, d)
+    assert s["chat_requests"] == 6 and s["input_tokens"] == 1000 and s["chat_wall_s"] == 5.0

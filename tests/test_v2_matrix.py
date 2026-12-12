@@ -78,6 +78,34 @@ def test_mirrors_per_cell_and_sizes():
     assert [t["template_id"] for t in s2] == [t["template_id"] for t in s]
     _l, problems_l = select_size(TEMPLATES, "L")
     assert any(".05" in p for p in problems_l)  # the hidden set is not in the public folder
+    mini, problems_mini = select_size(TEMPLATES, "mini")
+    assert problems_mini == []
+    assert len(mini) == 45  # 40 scored (.01 across 8 axes x 5 tracks) + 5 COORD (.01 across 5 tracks)
+    assert sum(1 for t in mini if t["axis"] != "COORD") == 40
+    assert sum(1 for t in mini if t["axis"] == "COORD") == 5
+    assert all(t["template_id"].endswith(".01") for t in mini)
+
+
+def test_size_mini_plan_counts_11_systems():
+    eleven = ["chroma", "flat_md_rg", "harness_auto_md", "mem0", "langmem", "lightrag",
+              "graphiti", "graphrag", "cognee", "openviking", "hindsight"]
+    mini, problems = select_size(TEMPLATES, "mini")
+    assert problems == []
+    pc = PlanConfig(systems=eleven, models=["claude_cli:sonnet"], repeats=1)
+    p = plan(mini, pc)
+    s = p.summary()
+    assert s["runs"] > 0 and s["by_kind"]["coord"] > 0 and s["by_kind"]["mirror"] > 0 and s["by_kind"]["raw"] > 0
+    assert set(s["by_cell"]) == set(eleven) | {"no_memory", "shared_artifacts_only", "oracle", "lock_control"}
+    # Unique (task_id, cell) snapshots needed for memory arm
+    from teammembench.v2.templates import instantiate
+
+    by_t = {t["template_id"]: t for t in mini}
+    snaps = set()
+    for r in p.runs:
+        if r.arm == "memory":
+            tk = instantiate(by_t[r.template_id], seed=r.seed, setup=r.setup, variant=r.variant, mirror=r.mirror)
+            snaps.add((tk["task_id"], r.cell))
+    assert len(snaps) == sum(1 for r in p.runs if r.arm == "memory")  # 1 repeat = 1 snapshot per memory run
 
 
 def _small(tmp_path, **ec_kw):

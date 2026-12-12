@@ -294,12 +294,9 @@ class DryProvider(ScriptedProvider):
 class ClaudeCliProvider(Provider):
     """`claude_cli:<model alias>`: drives the local `claude` command line (print mode, structured output) as the model.
 
-    TEST ONLY. The preregistration forbids a CLI shim for scored runs: the CLI adds its own prompt layer and its tool
-    use is emulated here as structured output, so behaviour differs from the native APIs above. It exists to smoke-test
-    the whole loop (agent turns, tool calls, grading, judge, aggregate) with a real model before API keys are set up.
-    Every turn starts a fresh, stateless CLI process in an empty folder with no tools, no MCP servers, no settings and
-    no session persistence; the whole conversation is rendered into the prompt, so nothing carries between turns or
-    runs except what the harness sends.
+    Runs via local OAuth (`auth_mode="oauth_local_cli"`). Every turn starts a fresh, stateless CLI process in an empty
+    folder with no tools, no MCP servers, no settings and no session persistence; the whole conversation is rendered
+    into the prompt, so nothing carries between turns or runs except what the harness sends.
     """
 
     vendor = "claude_cli"
@@ -309,8 +306,10 @@ class ClaudeCliProvider(Provider):
                                  "type": "object", "required": ["name", "args"], "additionalProperties": False,
                                  "properties": {"name": {"type": "string"}, "args": {"type": "object"}}}}}}
 
-    def __init__(self, model: str, *, binary: str | None = None, timeout: float = 300.0, **kw: Any) -> None:
-        super().__init__(model, timeout=timeout, cache=False, **{k: v for k, v in kw.items() if k != "cache"})
+    def __init__(self, model: str, *, binary: str | None = None, timeout: float = 600.0, retries: int = 5,
+                 **kw: Any) -> None:
+        super().__init__(model, timeout=timeout, retries=retries, cache=False,
+                         **{k: v for k, v in kw.items() if k != "cache"})
         import shutil as _sh
 
         self.binary = binary or os.environ.get("TMB_CLAUDE_BIN") or _sh.which("claude") or "claude"
@@ -376,7 +375,7 @@ class ClaudeCliProvider(Provider):
             except ProviderError:
                 if attempt >= self.retries:
                     raise
-            self.sleep(min(30.0, 2.0 ** attempt * 2))
+            self.sleep(min(60.0, 2.0 ** attempt * 3))
             attempt += 1
 
     def _parse(self, data: dict[str, Any]) -> Turn:
@@ -395,12 +394,122 @@ class ClaudeCliProvider(Provider):
         return Turn(text=str(out.get("text") or ""), tool_calls=calls,
                     input_tokens=int(u.get("input_tokens", 0)) + read + write, output_tokens=int(u.get("output_tokens", 0)),
                     cached_input_tokens=read, cache_write_tokens=write,
-                    raw={"total_cost_usd": data.get("total_cost_usd"), "test_only": True})
+                    raw={"total_cost_usd": data.get("total_cost_usd"), "test_only": True,
+                         "auth_mode": "oauth_local_cli"})
 
 
-TEST_ONLY_VENDORS = ("dry", "scripted", "claude_cli")
+class AgyCliProvider(Provider):
+    """`agy_cli:<model>`: drives the local `agy` CLI (`--print --output-format json`) via local OAuth.
 
-PROVIDERS = {"claude_cli": ClaudeCliProvider, "dry": DryProvider, "anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
+    Distinct vendor (`agy_cli`) from `claude_cli`, allowing true cross-vendor judging (D3) with zero paid API keys.
+    Every turn runs statelessly in an empty temp directory with `--disable-slash-commands` and `--settings '{}'`.
+    """
+
+    vendor = "agy_cli"
+    SCHEMA = ClaudeCliProvider.SCHEMA
+    _launch_lock = __import__("threading").Lock()
+    _last_launch = 0.0
+    _launch_stagger_s = 0.4
+
+    def __init__(self, model: str, *, binary: str | None = None, timeout: float = 600.0, retries: int = 5,
+                 **kw: Any) -> None:
+        super().__init__(model, timeout=timeout, retries=retries, cache=False,
+                         **{k: v for k, v in kw.items() if k != "cache"})
+        import shutil as _sh
+
+        self.binary = binary or os.environ.get("TMB_AGY_BIN") or _sh.which("agy") or "agy"
+        self._n = 0
+
+    @classmethod
+    def _stagger(cls) -> None:
+        with cls._launch_lock:
+            now = time.monotonic()
+            gap = now - cls._last_launch
+            if gap < cls._launch_stagger_s:
+                time.sleep(cls._launch_stagger_s - gap)
+            cls._last_launch = time.monotonic()
+
+    @staticmethod
+    def render_plain(system: str, messages: list[dict[str, Any]]) -> str:
+        lines: list[str] = []
+        if system:
+            lines += ["[system]", system, ""]
+        for m in messages:
+            if m["role"] == "user":
+                lines += ["[user]", m["text"]]
+            elif m["role"] == "assistant":
+                lines += ["[assistant]", m.get("text", "")]
+        return "\n".join(lines)
+
+    def complete(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Turn:
+        import subprocess
+        import tempfile
+
+        use_schema = bool(tools)
+        if use_schema:
+            prompt = (f"[system]\n{system}\n\n" if system else "") + ClaudeCliProvider.render(messages, tools)
+        else:
+            prompt = self.render_plain(system, messages)
+        model_args = [] if self.model in ("", "default") else ["--model", self.model]
+        cmd = [self.binary, "--prompt", prompt, "--output-format", "json", *model_args,
+               "--disable-slash-commands", "--dangerously-skip-permissions", "--settings", "{}"]
+        if use_schema:
+            cmd += ["--json-schema", json.dumps(self.SCHEMA)]
+        if getattr(self, "_cwd", None) is None or not os.path.isdir(self._cwd):
+            self._cwd = tempfile.mkdtemp(prefix="tmb-agy-not-the-task-workspace-")
+        attempt = 0
+        while True:
+            try:
+                self._stagger()
+                proc = subprocess.run(cmd, capture_output=True, text=True, cwd=self._cwd, timeout=self.timeout)
+                if proc.returncode != 0:
+                    raise ProviderError(f"agy cli exit {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
+                                        retryable=True)
+                data = json.loads(proc.stdout)
+                if str(data.get("status", "")).upper() == "ERROR" or data.get("is_error"):
+                    err_txt = str(data.get("response") or data.get("error") or data.get("result") or "")[:400]
+                    raise ProviderError(f"agy cli error: {err_txt}", retryable=True)
+                return self._parse(data, use_schema=use_schema)
+            except (subprocess.TimeoutExpired, ValueError) as e:
+                err = ProviderError(f"agy cli: {type(e).__name__}: {e}", retryable=True)
+                if attempt >= self.retries:
+                    raise err from e
+            except ProviderError:
+                if attempt >= self.retries:
+                    raise
+            self.sleep(min(60.0, 2.0 ** attempt * 3))
+            attempt += 1
+
+    def _parse(self, data: dict[str, Any], *, use_schema: bool) -> Turn:
+        u = data.get("usage") or {}
+        read = int(u.get("cache_read_tokens", u.get("cache_read_input_tokens", 0)) or 0)
+        uncached = int(u.get("input_tokens", 0) or 0)
+        tin = uncached + read
+        tout = int(u.get("output_tokens", 0) or 0) + int(u.get("thinking_tokens", 0) or 0)
+        if not use_schema:
+            text = str(data.get("response") or data.get("result") or "")
+            return Turn(text=text, tool_calls=[], input_tokens=tin, output_tokens=tout, cached_input_tokens=read,
+                        raw={"auth_mode": "oauth_local_cli", "duration_seconds": data.get("duration_seconds")})
+        out = data.get("structured_output")
+        if not isinstance(out, dict):
+            raw_text = str(data.get("response") or data.get("result") or "{}")
+            try:
+                out = json.loads(raw_text)
+            except ValueError:
+                out = {"text": raw_text, "tool_calls": []}
+        calls = []
+        for c in out.get("tool_calls") or []:
+            self._n += 1
+            calls.append(ToolCall(f"agy{self._n}", str(c.get("name", "")), c.get("args") or {}))
+        return Turn(text=str(out.get("text") or ""), tool_calls=calls, input_tokens=tin, output_tokens=tout,
+                    cached_input_tokens=read,
+                    raw={"auth_mode": "oauth_local_cli", "duration_seconds": data.get("duration_seconds")})
+
+
+TEST_ONLY_VENDORS = ("dry", "scripted", "claude_cli", "agy_cli")
+
+PROVIDERS = {"claude_cli": ClaudeCliProvider, "agy_cli": AgyCliProvider, "dry": DryProvider,
+             "anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
              "gemini": GeminiProvider}
 
 

@@ -102,8 +102,12 @@ class PlanConfig:
     cell_setups: dict[str, list[str]] | None = None  # restrict cells to setups, e.g. {"chroma": ["S2"]}; None = all
 
 
-# number of templates per track x axis in each size; COORD is sized separately (3 per track in both)
-SIZES: dict[str, dict[str, int]] = {"S": {"scored": 2, "coord": 3}, "L": {"scored": 5, "coord": 3}}
+# number of templates per track x axis in each size; COORD is sized separately (1 per track in mini, 3 in S and L)
+SIZES: dict[str, dict[str, int]] = {
+    "mini": {"scored": 1, "coord": 1},
+    "S": {"scored": 2, "coord": 3},
+    "L": {"scored": 5, "coord": 3},
+}
 
 
 def template_number(tid: str) -> int:
@@ -387,6 +391,9 @@ class Executor:
                 if not b.supports_snapshot:
                     self._snap_ok[key] = None
                     return None
+                from teammembench.v2.engine_shim import current_shim_usage, usage_delta
+
+                u0 = current_shim_usage()
                 t0 = time.monotonic()
                 place_task(b, task)
                 ingest_s = round(time.monotonic() - t0, 3)
@@ -395,10 +402,14 @@ class Executor:
                 t1 = time.monotonic()
                 b.snapshot(tmp / "data")  # lazy indexers (graphrag, qmd) build their index here
                 snapshot_s = round(time.monotonic() - t1, 3)
-                write_json_atomic(tmp / "meta.json", {"key": key, "task_id": task["task_id"], "cell": spec.cell,
-                                                      "system": b.describe(), "ingest_s": ingest_s,
-                                                      "snapshot_s": snapshot_s,
-                                                      "created_at": utc_now()})
+                u1 = current_shim_usage()
+                eng_usage = usage_delta(u0, u1) if u1 is not None else None
+                meta: dict[str, Any] = {"key": key, "task_id": task["task_id"], "cell": spec.cell,
+                                        "system": b.describe(), "ingest_s": ingest_s,
+                                        "snapshot_s": snapshot_s, "created_at": utc_now()}
+                if eng_usage is not None:
+                    meta["engine_usage"] = eng_usage
+                write_json_atomic(tmp / "meta.json", meta)
                 shutil.rmtree(d, ignore_errors=True)
                 os.replace(tmp, d)
                 self._bump("snapshots_built")
@@ -468,6 +479,21 @@ class Executor:
                                     "attempt": attempt, "started_at": started, "ended_at": utc_now(),
                                     "wall_s": round(time.monotonic() - t0, 3), "order_index": order_index,
                                     "smoke": smoke, "snapshot": snap_key}
+                if snap_key:
+                    try:
+                        smeta = json.loads((self.out / "snapshots" / snap_key / "meta.json").read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        smeta = None
+                    if isinstance(smeta, dict):
+                        timings = bundle.setdefault("timings", {})
+                        timings["snapshot_ingest_s"] = smeta.get("ingest_s")
+                        timings["snapshot_build_s"] = smeta.get("snapshot_s")
+                        if isinstance(smeta.get("engine_usage"), dict):
+                            from teammembench.v2.engine_shim import add_usage
+
+                            eu = bundle.setdefault("engine_usage", {})
+                            eu["snapshot_ingest"] = smeta["engine_usage"]
+                            eu["total_with_snapshot"] = add_usage(smeta["engine_usage"], eu.get("session"))
                 if not self.ec.keep_workdirs:
                     shutil.rmtree(work, ignore_errors=True)
                 if not bundle.get("harness_failure"):

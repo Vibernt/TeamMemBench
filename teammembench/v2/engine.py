@@ -75,14 +75,26 @@ class EngineConfig:
             return KNOWN_DIMS.get(self.embedder.model)
         return None
 
+    def extractor_vendor(self) -> str | None:
+        if self.extractor is None:
+            return None
+        if self.extractor.vendor == "cli_shim":
+            from teammembench.v2.engine_shim import parse_shim_model
+
+            backend, _ = parse_shim_model(self.extractor.model)
+            return backend
+        return self.extractor.vendor
+
     def describe(self) -> dict[str, Any]:
         d: dict[str, Any] = {
             "extractor": f"{self.extractor.vendor}:{self.extractor.model}" if self.extractor else None,
+            "extractor_vendor": self.extractor_vendor(),
             "embedder": f"{self.embedder.vendor}:{self.embedder.model}" if self.embedder else "system default",
             "embed_dims": self.dims(),
         }
         if self.test_only:
             d["test_only"] = True
+            d["auth_mode"] = "oauth_local_cli"
         return d
 
     @classmethod

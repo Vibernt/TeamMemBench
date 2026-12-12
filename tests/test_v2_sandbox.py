@@ -36,7 +36,14 @@ def test_sandbox_exec_profile_denies_users_and_temp(tmp_path):
     argv = sandbox.wrap("true", mode="sandbox-exec", rw=[tmp_path], env={"PATH": "/usr/bin"}, cwd=tmp_path)
     profile = argv[2]
     assert '(subpath "/Users")' in profile and "(deny network*)" in profile
-    assert profile.rfind(str(tmp_path.resolve())) > profile.find("(deny file-read*")  # the allow comes after the deny
+    assert "(deny file-read-data" in profile
+    # the allow for the workspace comes after the deny rule
+    assert profile.rfind(str(tmp_path.resolve())) > profile.find("(deny file-read-data")
+    # interpreter directories (including unresolved venv/uv symlink paths) are allowed read-only
+    import sys
+
+    assert str(Path(sys.executable).resolve().parent) in profile
+    assert str(Path(sys.executable).parent) in profile
 
 
 def test_runner_tool_cannot_read_a_sibling_run(tmp_path):
