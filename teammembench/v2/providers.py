@@ -350,7 +350,8 @@ class ClaudeCliProvider(Provider):
         import tempfile
 
         prompt = self.render(messages, tools)
-        cmd = [self.binary, "-p", "--output-format", "json", "--model", self.model, "--system-prompt", system,
+        model_args = [] if self.model in ("", "default") else ["--model", self.model]  # default: the CLI's own model
+        cmd = [self.binary, "-p", "--output-format", "json", *model_args, "--system-prompt", system,
                "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
                "--json-schema", json.dumps(self.SCHEMA)]
         # one stable, empty directory per provider: a new random path every turn made the model chase it
