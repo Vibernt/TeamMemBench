@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Benchmarks — TeamMemBench (12 Verified Neutral Systems)</title>
+  <title>Benchmarks — TeamMemBench (12 Systems, v1 under correction)</title>
   <meta name="description" content="Complete 12-system verified TeamMemBench-S leaderboard, 6-axis breakdown, LLM Memory Tax Pareto analysis, and end-to-end latency decomposition.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/benchmarks.html">
   <link rel="stylesheet" href="styles.css">
@@ -33,7 +33,11 @@
   </header>
 
   <main id="main" class="container">
-    <p class="eyebrow">Verified Leaderboard · TeamMemBench-S (60 Tasks × 12 Neutral Systems = 720 Runs)</p>
+    <aside class="notice" role="note" aria-label="Known issues in v1">
+      <p><strong>Known issues in v1; a corrected v2 is in preparation.</strong> The v1 results for A2 (temporal supersession), A6 (multi-agent concurrency) and the LLM memory cost comparison should not be cited: each is driven mainly by the harness and adapters, not by the systems tested. <code>graphrag</code>, <code>qmd</code>, <code>claude_mem</code> and <code>graphify</code> are reimplementations, not the real packages. <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">Read the known issues</a>.</p>
+      <p><strong>Competing interests:</strong> the author is developing a memory product (Prill, not released, not evaluated here) at Vibernt.</p>
+    </aside>
+    <p class="eyebrow">Verified Leaderboard · TeamMemBench-S (60 Tasks × 12 Systems = 720 Runs)</p>
     <h1>12-System Empirical Benchmarks</h1>
     <p class="lead">
       Every run below used identical tasks, uniform sandbox isolation (<code>0o700</code> temporary <code>HOME</code>),
@@ -55,7 +59,7 @@
 
     <div tabindex="0" role="region" aria-labelledby="lb-caption" class="table-wrapper">
       <table id="leaderboard-table" class="data-table" data-sortable data-status-id="leaderboard-status">
-        <caption id="lb-caption">Verified 12-system scorecard on TeamMemBench-S (N = 60 tasks each). All costs in USD published-rate equivalents.</caption>
+        <caption id="lb-caption">Verified 12-system scorecard on TeamMemBench-S (N = 60 tasks each). All costs in USD published-rate equivalents. The <code>graphrag</code>, <code>qmd</code>, <code>claude_mem</code> and <code>graphify</code> rows describe reimplementations, not the real packages.</caption>
         <thead>
           <tr>
             <th scope="col" data-type="text" data-default-dir="ascending"><button type="button" commandfor="leaderboard-table" command="--sort" aria-description="Sortable">System <span class="sort-ind" aria-hidden="true"></span></button></th>
@@ -236,6 +240,7 @@
     </p>
 
     <h2>2. Six-Axis Failure Matrix &amp; The 0/10 Concurrency Wall</h2>
+    <p class="claim-note">The A2 and A6 columns are under correction: in v1 some adapters hid <code>valid_to</code>, and the A6 task guaranteed a collision. See the notice at the top of this page.</p>
     <figure class="figure-frame">
       <img src="assets/figures/fig2_axis_heatmap.svg" alt="12 systems by 6 failure axes heatmap showing 0 out of 10 concurrency pass rate across all 12 systems.">
       <figcaption>
@@ -280,6 +285,7 @@
     </div>
 
     <h2>3. The "LLM Memory Tax" Inversion (Top-Right = Better)</h2>
+    <p class="claim-note">This cost comparison is under correction: v1 routed every memory-engine LLM call through a CLI shim with imitated tool calling and a 120 s cap. Do not cite it.</p>
     <figure class="figure-frame">
       <img src="assets/figures/fig3_llm_tax_pareto.svg" alt="Two-panel chart showing Accuracy vs Total Cost Pareto (Top-Right is better) and stacked internal LLM extractor tax vs agent inference cost across 12 systems.">
       <figcaption>
@@ -299,9 +305,9 @@
 
     <h2>5. Cryptographic Verification &amp; Methodological Disclosure</h2>
     <dl class="receipt-box">
-      <dt>corpus_sha256 (Identical Across All 12 Neutral Arms)</dt>
+      <dt>corpus_sha256 (Identical Across All 12 Arms)</dt>
       <dd>9d5881e79a064ef6dbfc3aca2316f8dd483cc3ea4afe7d3c50685a66049e643b</dd>
-      <dt>grader_sha256 (Identical Across All 12 Neutral Arms)</dt>
+      <dt>grader_sha256 (Identical Across All 12 Arms)</dt>
       <dd>9d763781bb6b3c21db0556e6283833781257f5c2733027873dd549090fd8eac0</dd>
       <dt>Adapter Code Pin Disclosure</dt>
       <dd>11 of 12 arms pin commit 0ec8cd8 (harness_sha256 c1962d715020cf84...); lightrag pins commit 4cd26af (5464a8bf314842ce...) containing only the LightRAG 1.5.8 per-scope workspace isolation fix and Mem0 telemetry lock guard—with zero corpus or grader changes. All 12 runs pass offline <code>teammembench verify</code>.</dd>
@@ -314,7 +320,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>TeamMemBench</strong> — Open, vendor-neutral enterprise team-memory benchmark (MIT) · <a href="https://doi.org/10.5281/zenodo.25118320">DOI: 10.5281/zenodo.25118320</a></span>
+      <span><strong>TeamMemBench</strong> — Open enterprise team-memory benchmark (MIT) · v1 under correction, see <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">known issues</a> · Competing interests: the author develops Prill (not evaluated) · <a href="https://doi.org/10.5281/zenodo.25118320">DOI: 10.5281/zenodo.25118320</a></span>
       <span><a href="index.html">Overview</a> · <a href="methodology.html">Methodology</a> · <a href="adapters.html">Adapters</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
     </div>
   </footer>

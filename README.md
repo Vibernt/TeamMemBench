@@ -1,18 +1,27 @@
 # TeamMemBench
 
-**Twelve memory systems. Zero pass multiplayer concurrency.**
+> [!WARNING]
+> **Known issues in v1; a corrected v2 is in preparation.** The v1 results for **A2 (temporal supersession)**, **A6 (multi-agent concurrency)** and the **LLM memory cost comparison** should not be cited: each is driven mainly by the harness and adapters, not by the systems tested. Four of the twelve systems (`graphrag`, `qmd`, `claude_mem`, `graphify`) are reimplementations, not the real packages. Details: [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+>
+> **Competing interests:** the author is developing a memory product (Prill, not released, not evaluated here) at Vibernt.
+
+**Twelve memory systems. Zero pass multiplayer concurrency** *(v1 result under correction; see the notice above)*.
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25118320-1e40af)](https://doi.org/10.5281/zenodo.25118320) [![Docs & Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-vibernt.github.io%2FTeamMemBench-0f766e)](https://vibernt.github.io/TeamMemBench/) [![License: MIT](https://img.shields.io/badge/License-MIT-334155)](LICENSE)
 
 Most agent memory benchmarks ask whether a single assistant remembers what one user said last Tuesday. Production engineering teams do not work like single-user chat. Engineers and autonomous agents share repositories, supersede policies with near-identical wording, commit code that invalidates older guidance, triage untrusted external bug reports, and race on shared release slots.
 
-**TeamMemBench** is an open, vendor-neutral benchmark of **150 enterprise tasks** (`TeamMemBench-L`) and a **60-task stratified leaderboard split** (`TeamMemBench-S`) across **Coding**, **QA & Release Operations**, and **Multi-Person Team Planning**—with deterministic execution grading, 3-bucket cost accounting, and offline SHA-256 tamper-evident verification.
+**TeamMemBench** is an open benchmark of **150 enterprise tasks** (`TeamMemBench-L`) and a **60-task stratified leaderboard split** (`TeamMemBench-S`) across **Coding**, **QA & Release Operations**, and **Multi-Person Team Planning**—with deterministic execution grading, 3-bucket cost accounting, and offline SHA-256 tamper-evident verification.
+
+Instead of a neutrality claim, TeamMemBench lists its safeguards: deterministic outcome graders, a cross-vendor judge for prose only, released graders and corpus hashes, and (from v2) maintainer review of adapters, released run bundles and a hidden test set. The author's own memory product is not evaluated.
 
 [**Paper on Zenodo (`10.5281/zenodo.25118320`)**](https://doi.org/10.5281/zenodo.25118320) · [**Paper PDF**](paper/main.pdf) · [**Live Benchmarks & Docs**](https://vibernt.github.io/TeamMemBench/) · [**Methodology (`SPEC.md`)**](SPEC.md) · [**Adapter Contract**](ADAPTER_CONTRACT.md)
 
 ---
 
 ## Headline Empirical Findings (`TeamMemBench-S`, 12 Systems × 60 Tasks = 720 Verified Runs)
+
+> Findings 1, 2 and 3 below are under correction. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before citing any of them.
 
 Across 12 open-source and baseline memory architectures—spanning dense vector RAG, agent memory frameworks, hybrid BM25+vector search, flat markdown with `ripgrep`, SQLite session logs, static AST graphs, and LLM-extracting knowledge graphs—three structural failures emerge:
 
@@ -25,6 +34,8 @@ Across 12 open-source and baseline memory architectures—spanning dense vector 
 ---
 
 ## Verified 12-System Leaderboard (`TeamMemBench-S`, $N = 60$ Tasks Each)
+
+> `graphrag`, `qmd`, `claude_mem` and `graphify` rows describe standard-library reimplementations, not the real packages. The A2 and A6 columns and the internal LLM cost columns are under correction ([KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 Controlled runner: `gemini-4-hydrogen-medium` (`--reasoning-effort medium`, `120s` per-session wall cap, `40`-turn cap). Cross-vendor Tier-2 judge on Track 3 Planning rubrics: `claude-opus-5-5` (`temperature = 0`). All 12 runs pass offline `teammembench verify`.
 

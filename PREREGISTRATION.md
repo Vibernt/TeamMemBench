@@ -1,5 +1,7 @@
 # TeamMemBench Pre-Registration (DRAFT — NOT FROZEN)
 
+> **Deviations not disclosed in v1.** The v1 paper departed from this preregistration (agent model, task count, harness and model matrix, background mode, and four dropped systems), and graders changed after early runs. These deviations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). v2 will be preregistered on an independent registry before its frozen run; this file is kept unchanged below as the historical v1 record.
+
 > **STATUS: DRAFT / NOT FROZEN.** Per benchmark governance, this file remains unlocked until:
 > 1. All 150 tasks (`50` Coding, `50` QA & Release Ops, `50` Conversational & Planning) pass self-check and static validation.
 > 2. Exact Anthropic API snapshot ID for `claude-haiku-5-5` (`effort="high"`) and exact cross-vendor Tier-2 judge snapshot ID (`gpt-5.6-luna` / `gpt-5.4` at `temperature=0`) are confirmed and pinned by the Owner.

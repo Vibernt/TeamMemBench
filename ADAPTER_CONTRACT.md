@@ -1,6 +1,6 @@
 # MemoryBackend Adapter Contract
 
-TeamMemBench evaluates all memory systems across coding, QA & release ops, and multi-person team conversations & planning through a single vendor-neutral Python interface: `teammembench.adapters.base.MemoryBackend`.
+TeamMemBench evaluates all memory systems across coding, QA & release ops, and multi-person team conversations & planning through a single shared Python interface: `teammembench.adapters.base.MemoryBackend`.
 
 ---
 

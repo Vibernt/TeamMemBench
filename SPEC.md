@@ -1,6 +1,6 @@
 # TeamMemBench Specification (`v1`)
 
-This document defines the normative design of **TeamMemBench** — an open, vendor-neutral **multi-player enterprise agent memory benchmark** across **coding**, **QA & release ops**, and **multi-person team conversations & planning**: task tracks, enterprise failure axes, workspace & CLI harness anti-contamination isolation, background distractors, atomic checkpoint/resume, execution parity, and cryptographic reproducibility.
+This document defines the normative design of **TeamMemBench** — an open **multi-player enterprise agent memory benchmark** across **coding**, **QA & release ops**, and **multi-person team conversations & planning**: task tracks, enterprise failure axes, workspace & CLI harness anti-contamination isolation, background distractors, atomic checkpoint/resume, execution parity, and cryptographic reproducibility.
 
 ---
 
