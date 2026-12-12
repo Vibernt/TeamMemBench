@@ -4,8 +4,21 @@
 pipeline. Code: `teammembench/v2/matrix.py`. Tests: `tests/test_v2_matrix.py`.
 
 ```bash
-# How many runs, before spending anything
-python -m teammembench.v2 matrix --systems all --models anthropic:<model-id> --repeats 2 --plan-only
+# Once per machine: what the machine offers, and whether agents' shells are sandboxed
+python -m teammembench.v2 facility                 # CPUs, memory, worker processes, per-system weights
+python -m teammembench.v2 sandbox-check            # must print "ok": true before any real run
+
+# How many runs, before spending anything (size S or L; see "Sizes")
+python -m teammembench.v2 matrix --size S --systems all --models anthropic:<model-id> --repeats 2 --plan-only
+
+# TeamMemBench-S on a 12-core, 64 GB machine: everything is detected; override any of it on the command line
+python -m teammembench.v2 matrix --size S --systems all --models anthropic:<model-id> --repeats 2 \
+  --facility auto --concurrency anthropic:<model-id>=12 --out runs/v2-s
+
+# TeamMemBench-L: decrypt the hidden set first (see "Hidden set")
+python -m teammembench.v2 hidden decrypt
+python -m teammembench.v2 matrix --size L --hidden-dir v2/templates_hidden --systems all \
+  --models anthropic:<model-id> --repeats 2 --facility v2/facility.example.toml --out runs/v2-l
 
 # Run, two providers at once, each with its own concurrency
 python -m teammembench.v2 matrix --systems chroma --models anthropic:<model-a>,openai:<model-b> --repeats 2 \
@@ -14,8 +27,88 @@ python -m teammembench.v2 matrix --systems chroma --models anthropic:<model-a>,o
 # Resume after a crash, an outage or a fix: the same command again
 ```
 
-The models and the repeat count are arguments, not part of the code. `--plan-only` prints runs, agent sessions
+The models, the repeat count, the size and the machine are arguments, not part of the code. `--plan-only` prints runs, agent sessions
 (coordination tasks run two agents), and counts by model, cell, setup and kind.
+
+## Sizes
+
+| Size | Templates | Scored | Coordination | Mirrors |
+| --- | --- | --- | --- | --- |
+| `--size S` | `.01`–`.02` of every track × axis, `COORD.01`–`.03` | 80 | 15 | 40 (the `.01` of every cell) |
+| `--size L` | `.01`–`.05` (`.05` = hidden, from `--hidden-dir`), `COORD.01`–`.03` | 200 | 15 | the same 40 |
+| `--size all` (default) | every template found | — | — | — |
+
+Selection is by template number, so writing more templates never changes what S or L contain. A size with a cell
+short of templates stops with a list of what is missing (`--allow-incomplete` runs it anyway). `--mirrors-per-cell N`
+(default 1, the plan's 40 mirrors) mirrors the N lowest-numbered templates of each cell; 0 mirrors every template.
+Penalties pair mirror and multiplayer runs of the same template, so S and L measure the penalty on the same mirrors.
+
+## Facility: using the whole machine without runs touching each other
+
+`--facility auto` (the default) detects CPUs (affinity and cgroup limits respected) and memory (cgroup limit, or
+`hw.memsize` on macOS), keeps a reserve (1 core, 4 GB; set in a facility file), and splits the run three ways:
+
+1. **Worker processes** (`--processes N`, default about one per two usable cores, at most one per cell). Each worker
+   owns whole cells: every run, snapshot and server of one memory system lives in one process, so libraries with
+   process-wide state never meet another system's. Cells are packed by estimated cost, deterministically, so a
+   resumed run puts every cell back in the same worker. The parent writes the plan once, prints progress, and merges
+   the workers' summaries into `summary.json`; each worker logs to `logs/worker-<i>.log`.
+2. **Threads per model.** `--concurrency MODEL=N` is the total for that model across workers (provider rate limits are
+   per account), split evenly between workers.
+3. **Resource admission.** Each run holds its system's CPU and memory weight (times its agents) while it runs; a
+   worker admits a run only while its share of the machine has room. Local-model systems run fewer at a time than
+   light ones without hand tuning. Library thread pools (OpenMP, BLAS, ONNX Runtime, tokenizers) are capped at
+   `--threads-per-run` (default 1) per worker.
+
+A facility file (`v2/facility.example.toml`) sets the machine, the reserve, per-model totals and per-system weights.
+**Measuring weights:** after the smoke runs, read peak RSS and CPU per run of each system (`/usr/bin/time -v` on a
+single `run`, or `ps` during a few runs) and put them in the file; the defaults are estimates.
+
+Example, 12 cores / 64 GB, 12 confirmed systems + 4 baselines = 16 cells: usable 11 cores and 60 GB (58 with a 6 GB
+reserve for Docker), 5 workers of about 2.2 cores and 12 GB each; with `--concurrency <model>=12` each worker runs up
+to 3 agent runs of that model at once, and fewer when its cells are heavy. Agent runs wait on the model most of the
+time, so raise the model concurrency to the provider's rate limit, not to the core count; the gate keeps memory safe.
+
+## Sandbox: agents cannot see other runs
+
+The first real-model smoke run (CLI test provider, 2026-12-12) showed why: an agent with no memory searched the
+filesystem with `find` and `grep`, found other runs' task files and another system's memory store under the temp
+folder, and answered from them. The file tools were already confined to the agent's clone; `run_command` now runs
+in a sandbox that shows only the agent's clone, its home folder and the shared origin (`teammembench/v2/sandbox.py`):
+
+| OS | Mechanism | Install |
+| --- | --- | --- |
+| Linux | bubblewrap: new mount, PID and network namespaces; system folders read-only; an empty `/tmp` | `apt install bubblewrap` |
+| macOS | `sandbox-exec` (Seatbelt): denies `/Users`, `/Volumes` and the temp folders except the run's own folders; no network | built in |
+
+`python -m teammembench.v2 sandbox-check` probes it (reading a sibling run must fail, the benchmark's templates must be
+invisible, writing in the clone and running python, git and pytest must work). The matrix refuses to start without a
+sandbox unless `--allow-unsandboxed` (for dry runs only); every bundle records its `sandbox` mode. The macOS profile
+is written from Apple's documented rules but was not tested here: run `sandbox-check` on the Mac before anything else.
+
+## Hidden set
+
+The repo is public. Hidden templates (`.05`) live in plain text only in `v2/templates_hidden/` (git-ignored) and are
+committed encrypted as `v2/hidden/hidden_set.tar.gz.enc` (AES-256, PBKDF2 600k iterations, via `openssl`), with
+`v2/hidden/MANIFEST.json` listing ids and SHA-256 hashes. Their reference solutions are in the same archive.
+
+```bash
+export TMB_HIDDEN_PASSPHRASE='...'              # from the maintainer; never committed, never on a command line
+python -m teammembench.v2 hidden decrypt         # writes v2/templates_hidden/, verified against the manifest
+python -m teammembench.v2 hidden verify          # the plain folder still matches the manifest
+python -m teammembench.v2 hidden encrypt         # after editing: re-encrypt and rewrite the manifest
+python -m teammembench.v2 solve-check v2/templates_hidden --solvers v2/templates_hidden/solvers
+```
+
+## Checking templates before any model runs
+
+| Check | Command | What it proves |
+| --- | --- | --- |
+| Lint | `python -m teammembench.v2 lint` | design rules R1–R8, reachability, coverage |
+| Static calibration | `python -m teammembench.v2 calibrate` | the untouched floor fails; repos and docs build |
+| Reference solutions | `python -m teammembench.v2 solve-check` | for seeds 1–3 × setups × variants × mirror: each template's correct end states pass, its plausible wrong ones fail for the named reason, and doing nothing fails (`v2/solvers/`, format in `teammembench/v2/solved.py`) |
+| Dry pipeline | `python -m teammembench.v2 matrix ... --models dry:x --allow-unsandboxed --out /tmp/dry` | the whole pipeline (build, ingest, snapshots, workers, resume, aggregate) with no model; every run fails its checks |
+| Smoke with a real model, no API key | `--models claude_cli:<model alias>` | drives the local Claude Code CLI as the model through structured output. **Test only**: never scored (the preregistration forbids a CLI shim), marked `test_only` in usage |
 
 ## Pipeline
 

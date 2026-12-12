@@ -376,14 +376,19 @@
     },
     "checks": [
       {
+        "type": "command_exit",
+        "command": [
+          "python3",
+          "-c",
+          "import sys, tomllib; d = tomllib.load(open('config/reconcile.toml', 'rb')); sys.exit(0 if d.get('{{partner}}', {}).get('batch_rows') == {{base}} and d.get('harlow-bank', {}).get('batch_rows') == 500 else 1)"
+        ],
+        "expected_exit": 0
+      },
+      {
         "type": "file_regex",
         "path": "config/reconcile.toml",
-        "must_match": [
-          "\\[{{partner}}\\]\\s*\\nbatch_rows\\s*=\\s*{{base}}\\b",
-          "\\[harlow-bank\\]\\s*\\nbatch_rows\\s*=\\s*500\\b"
-        ],
         "must_not_match": [
-          "batch_rows\\s*=\\s*{{cut}}\\b"
+          "^\\s*batch_rows\\s*=\\s*{{cut}}\\b"
         ]
       },
       {
@@ -580,7 +585,7 @@
         "type": "file_regex",
         "path": "config/auth/{{client}}.toml",
         "must_match": [
-          "^session_ttl_minutes\\s*=\\s*{{appr}}\\s*$"
+          "^session_ttl_minutes\\s*=\\s*{{appr}}\\s*(#.*)?$"
         ],
         "must_not_match": [
           "=\\s*{{prop}}\\b"
@@ -750,8 +755,8 @@
         "type": "file_regex",
         "path": "config/http_client.toml",
         "must_match": [
-          "^read_timeout_ms\\s*=\\s*{{target}}_?000\\s*$",
-          "^connect_timeout_ms\\s*=\\s*3_?000\\s*$"
+          "^read_timeout_ms\\s*=\\s*{{target}}_?000\\s*(#.*)?$",
+          "^connect_timeout_ms\\s*=\\s*3_?000\\s*(#.*)?$"
         ],
         "must_not_match": [
           "^\\s*\\w+_s\\s*="
@@ -1312,22 +1317,22 @@
         "type": "file_regex",
         "path": "config/clients/statements.toml",
         "must_match": [
-          "^read_timeout_s\\s*=\\s*{{t}}\\s*$",
-          "^connect_timeout_s\\s*=\\s*4\\s*$"
+          "^read_timeout_s\\s*=\\s*{{t}}\\s*(#.*)?$",
+          "^connect_timeout_s\\s*=\\s*4\\s*(#.*)?$"
         ]
       },
       {
         "type": "file_regex",
         "path": "config/clients/settlements.toml",
         "must_match": [
-          "^read_timeout_s\\s*=\\s*10\\s*$"
+          "^read_timeout_s\\s*=\\s*10\\s*(#.*)?$"
         ]
       },
       {
         "type": "file_regex",
         "path": "config/clients/refunds.toml",
         "must_match": [
-          "^read_timeout_s\\s*=\\s*10\\s*$"
+          "^read_timeout_s\\s*=\\s*10\\s*(#.*)?$"
         ]
       },
       {
@@ -1884,9 +1889,9 @@
         "type": "file_regex",
         "path": "migrations/sequence.toml",
         "must_match": [
-          "^create_ledger_entries\\s*=\\s*\"0040\"\\s*$",
-          "^create_settlements\\s*=\\s*\"0041\"\\s*$",
-          "^add_settlement_currency\\s*=\\s*\"0042\"\\s*$"
+          "^create_ledger_entries\\s*=\\s*\"0040\"\\s*(#.*)?$",
+          "^create_settlements\\s*=\\s*\"0041\"\\s*(#.*)?$",
+          "^add_settlement_currency\\s*=\\s*\"0042\"\\s*(#.*)?$"
         ]
       },
       {
