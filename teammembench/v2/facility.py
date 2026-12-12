@@ -49,7 +49,7 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
     "cognee": {"cpu": 1.0, "memory_gb": 2.5},  # measured: one worker process per store, 0.6-0.7 GB each
     "graphiti": {"cpu": 0.5, "memory_gb": 0.75},  # embedded Relate; a Neo4j/FalkorDB server is a service
     "hindsight": {"cpu": 0.75, "memory_gb": 1.5},
-    "openviking": {"cpu": 0.75, "memory_gb": 1.5},
+    "openviking": {"cpu": 1.0, "memory_gb": 1.5},  # measured ~1 core peak, ~0.55 GB RSS per server
     "graphify": {"cpu": 0.75, "memory_gb": 1.5},
 }
 UNKNOWN = {"cpu": 1.0, "memory_gb": 1.5}
