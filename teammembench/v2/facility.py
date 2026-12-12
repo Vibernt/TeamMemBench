@@ -44,7 +44,7 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
     "claude_mem": {"cpu": 0.5, "memory_gb": 1.0},
     "langmem": {"cpu": 0.25, "memory_gb": 0.5},  # measured: 0.15 GB client side; Postgres (S2) is a service
     "mem0": {"cpu": 0.5, "memory_gb": 1.0},
-    "graphrag": {"cpu": 0.75, "memory_gb": 1.5},
+    "graphrag": {"cpu": 0.5, "memory_gb": 1.0},  # measured: about 0.4 cores, 1.3 GB peak for 4 runs
     "lightrag": {"cpu": 0.5, "memory_gb": 0.75},  # measured: about 0.4 cores, 0.8 GB peak incl. the test embedder
     "cognee": {"cpu": 0.75, "memory_gb": 1.5},
     "graphiti": {"cpu": 0.5, "memory_gb": 0.75},  # embedded Relate; a Neo4j/FalkorDB server is a service
@@ -112,6 +112,7 @@ class Facility:
     default_model_concurrency: int = 8  # total concurrent runs per agent model across workers
     model_concurrency: dict[str, int] = field(default_factory=dict)
     weights: dict[str, dict[str, float]] = field(default_factory=dict)  # overrides DEFAULT_WEIGHTS
+    cell_python: dict[str, str] = field(default_factory=dict)  # cell -> interpreter of its own environment
     service_memory_gb: dict[str, float] = field(default_factory=dict)  # overrides DEFAULT_SERVICE_GB
     source: str = "auto"
 
@@ -185,6 +186,7 @@ def load(spec: str | None = "auto", *, cpus: int | None = None, memory_gb: float
                  for k, v in data.get("systems", {}).items()},
         service_memory_gb={k: float(v["service_memory_gb"]) for k, v in data.get("systems", {}).items()
                            if "service_memory_gb" in v},
+        cell_python={k: str(v["python"]) for k, v in data.get("systems", {}).items() if "python" in v},
         source=source,
     )
     p = processes if processes is not None else par.get("processes", "auto")
@@ -234,6 +236,24 @@ def assign_shards(cells_cost: dict[str, float], n: int) -> dict[str, int]:
         out[cell] = i
         load_[i] += cost
     return out
+
+
+def assign_shards_python(cells_cost: dict[str, float], n: int,
+                         cell_python: dict[str, str] | None) -> tuple[dict[str, int], dict[int, str]]:
+    """Like `assign_shards`, but cells with their own interpreter (a system whose pinned dependencies cannot share
+    the main environment, e.g. graphrag) get dedicated workers, one per interpreter, after the normal ones.
+    Returns (cell -> worker, worker -> interpreter for the dedicated workers). Deterministic for the same input."""
+    cell_python = {c: py for c, py in (cell_python or {}).items() if c in cells_cost}
+    normal = {c: v for c, v in cells_cost.items() if c not in cell_python}
+    n_normal = max(1, n - len(set(cell_python.values()))) if normal else 0
+    out = assign_shards(normal, n_normal) if normal else {}
+    pythons: dict[int, str] = {}
+    for py in sorted(set(cell_python.values())):
+        i = n_normal + len(pythons)
+        pythons[i] = py
+        for c in sorted(c for c, v in cell_python.items() if v == py):
+            out[c] = i
+    return out, pythons
 
 
 def cell_costs(runs: Iterable[Any], fac: Facility) -> dict[str, float]:

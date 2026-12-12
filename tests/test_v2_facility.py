@@ -76,3 +76,15 @@ def test_multiprocess_matrix_matches_single_process(tmp_path):
     assert many["workers"] == 3 and many["worker_exit_codes"] == [0, 0, 0]
     assert sorted(p.name for p in (tmp_path / "one" / "runs").iterdir()) == \
         sorted(p.name for p in (tmp_path / "many" / "runs").iterdir())
+
+
+def test_cells_with_their_own_interpreter_get_dedicated_workers():
+    from teammembench.v2.facility import assign_shards_python
+
+    costs = {"chroma": 4.0, "mem0": 3.0, "graphrag": 2.0, "oracle": 1.0}
+    shards, pythons = assign_shards_python(costs, 3, {"graphrag": "/venv/bin/python", "absent": "/x/python"})
+    assert pythons == {2: "/venv/bin/python"}
+    assert shards["graphrag"] == 2 and {shards[c] for c in ("chroma", "mem0", "oracle")} <= {0, 1}
+    assert assign_shards_python(costs, 3, {"graphrag": "/venv/bin/python"}) == (shards, pythons)  # deterministic
+    only, py = assign_shards_python({"graphrag": 1.0}, 4, {"graphrag": "/v/python"})
+    assert only == {"graphrag": 0} and py == {0: "/v/python"}

@@ -135,7 +135,12 @@ def _matrix(ns: argparse.Namespace) -> int:
     costs = fac_mod.cell_costs(p.runs, fac)
     workers = fac.processes or fac_mod.auto_processes(fac.usable_cpus, len(costs))
     workers = max(1, min(workers, len(costs) or 1))
-    shards = fac_mod.assign_shards(costs, workers)
+    cell_python = dict(fac.cell_python)
+    for item in ns.cell_python:
+        cell, _, py = item.partition("=")
+        cell_python[cell.strip()] = py.strip()
+    shards, worker_python = fac_mod.assign_shards_python(costs, workers, cell_python)
+    workers = max(shards.values(), default=0) + 1
     os.environ.update(fac.thread_env())
 
     def exec_config(cells: set[str] | None, shard: str | None, n_workers: int) -> ExecConfig:
@@ -163,14 +168,15 @@ def _matrix(ns: argparse.Namespace) -> int:
     print(json.dumps({"facility": fac.describe(), "workers": workers,
                       "cells_per_worker": {i: sorted(c for c, k in shards.items() if k == i) for i in range(workers)}},
                      indent=2))
-    if workers == 1:
+    if workers == 1 and not worker_python:
         summary = Executor(p, templates, exec_config(None, None, 1)).execute()
         print(json.dumps(summary, indent=2))
         return 1 if summary.get("blocked") else 0
-    return _run_workers(ns, p, templates, workers, fac)
+    return _run_workers(ns, p, templates, workers, fac, worker_python)
 
 
-def _run_workers(ns: argparse.Namespace, p, templates, workers: int, fac) -> int:  # noqa: ANN001
+def _run_workers(ns: argparse.Namespace, p, templates, workers: int, fac,  # noqa: ANN001
+                 worker_python: dict[int, str] | None = None) -> int:
     """Start one worker process per shard, show progress, merge their summaries."""
     import subprocess
     import time
@@ -186,7 +192,8 @@ def _run_workers(ns: argparse.Namespace, p, templates, workers: int, fac) -> int
     procs = []
     for i in range(workers):
         log = (out / "logs" / f"worker-{i}.log").open("a", encoding="utf-8")
-        cmd = [sys.executable, "-m", "teammembench.v2", *argv, "--shard", f"{i}/{workers}"]
+        py = (worker_python or {}).get(i, sys.executable)  # a cell with its own environment (--cell-python)
+        cmd = [py, "-m", "teammembench.v2", *argv, "--shard", f"{i}/{workers}"]
         procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env), log))
     total = len(p.runs)
     ids = {r.run_id for r in p.runs}
@@ -319,6 +326,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
     a.add_argument("--hidden-dir", default=None, help="folder of decrypted hidden templates (see v2/hidden/README.md)")
     a.add_argument("--allow-incomplete", action="store_true", help="run a size even if some cells are short")
+    a.add_argument("--cell-python", action="append", default=[], metavar="CELL=PYTHON",
+                   help="run this cell in its own worker with this interpreter (a venv for a system whose pinned "
+                        "dependencies conflict, e.g. graphrag=.venv-graphrag/bin/python); repeatable")
     a.add_argument("--cell-setups", default=None, metavar="CELL=S1[+S2],...",
                    help="run these cells only in these setups, e.g. harness_auto_md=S1,chroma=S2,flat_md_rg=S3")
     a.add_argument("--seeds", default="1", help="comma-separated template seeds")

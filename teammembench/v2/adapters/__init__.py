@@ -40,4 +40,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.graphiti import GraphitiBackend
 
         return GraphitiBackend
+    if system == "graphrag":
+        from teammembench.v2.adapters.graphrag import GraphRagBackend  # needs its own venv: see facility.example.toml
+
+        return GraphRagBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")

@@ -35,3 +35,11 @@ memory_gb = 3.0
 cpu = 0.5
 memory_gb = 1.0
 service_memory_gb = 2.0
+
+[systems.graphrag]
+cpu = 0.5
+memory_gb = 1.0
+# graphrag pins dependencies that conflict with the main environment (litellm, openai, lancedb), so it runs in its
+# own venv: python -m venv --system-site-packages .venv-graphrag && .venv-graphrag/bin/pip install graphrag
+# Its cell then gets a dedicated worker on that interpreter (same as --cell-python graphrag=...).
+python = ".venv-graphrag/bin/python"
