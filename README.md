@@ -2,11 +2,13 @@
 
 **Twelve memory systems. Zero pass multiplayer concurrency.**
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25118320-1e40af)](https://doi.org/10.5281/zenodo.25118320) [![Docs & Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-vibernt.github.io%2FTeamMemBench-0f766e)](https://vibernt.github.io/TeamMemBench/) [![License: MIT](https://img.shields.io/badge/License-MIT-334155)](LICENSE)
+
 Most agent memory benchmarks ask whether a single assistant remembers what one user said last Tuesday. Production engineering teams do not work like single-user chat. Engineers and autonomous agents share repositories, supersede policies with near-identical wording, commit code that invalidates older guidance, triage untrusted external bug reports, and race on shared release slots.
 
 **TeamMemBench** is an open, vendor-neutral benchmark of **150 enterprise tasks** (`TeamMemBench-L`) and a **60-task stratified leaderboard split** (`TeamMemBench-S`) across **Coding**, **QA & Release Operations**, and **Multi-Person Team Planning**—with deterministic execution grading, 3-bucket cost accounting, and offline SHA-256 tamper-evident verification.
 
-[**Read the Paper (PDF)**](paper/main.pdf) · [**Live Benchmarks & Docs (`docs/`)**](docs/benchmarks.html) · [**Methodology (`SPEC.md`)**](SPEC.md) · [**Adapter Contract**](ADAPTER_CONTRACT.md)
+[**Paper on Zenodo (`10.5281/zenodo.25118320`)**](https://doi.org/10.5281/zenodo.25118320) · [**Paper PDF**](paper/main.pdf) · [**Live Benchmarks & Docs**](https://vibernt.github.io/TeamMemBench/) · [**Methodology (`SPEC.md`)**](SPEC.md) · [**Adapter Contract**](ADAPTER_CONTRACT.md)
 
 ---
 
@@ -98,18 +100,23 @@ For graph and LLM-extracting backends, add `--background-mode track_snapshot --s
 
 ## Citation
 
+Published on Zenodo by **Vidhata Nand** ([ORCID: `0009-0004-8353-6595`](https://orcid.org/0009-0004-8353-6595), Vibernt Research) — permanent DOI: [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320) ([Zenodo Record](https://zenodo.org/records/25118320)). Machine-readable metadata is provided in [CITATION.cff](CITATION.cff).
+
 ```bibtex
 @article{nand2026teammembench,
   title   = {TeamMemBench: Why Single-Agent Memory Fails in Multiplayer Software Engineering},
   author  = {Nand, Vidhata},
   year    = {2026},
-  url     = {https://github.com/Vibernt/TeamMemBench}
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.25118320},
+  url     = {https://doi.org/10.5281/zenodo.25118320}
 }
 ```
 
 ## Documentation & License
 
-- [Research Paper (`paper/main.pdf`)](paper/main.pdf) — Full 12-system empirical study, statistical analysis, and related work.
+- [Research Paper on Zenodo (`10.5281/zenodo.25118320`)](https://doi.org/10.5281/zenodo.25118320) · [Local PDF (`paper/main.pdf`)](paper/main.pdf) — Full 12-system empirical study, statistical analysis, and related work.
+- [Live Docs & Benchmarks Site](https://vibernt.github.io/TeamMemBench/) — Sortable 12-system scorecard, six-axis heatmap, cost Pareto, and latency decomposition.
 - [SPEC.md](SPEC.md) — Task tracks, six failure axes, background haystacks, and sandbox isolation.
 - [SCORING.md](SCORING.md) — Tier-1 deterministic grading, cross-vendor Tier-2 judging, and 3-bucket cost accounting.
 - [ADAPTER_CONTRACT.md](ADAPTER_CONTRACT.md) — `MemoryBackend` contract and parity rules for adding new memory systems.
