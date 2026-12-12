@@ -1,0 +1,163 @@
+# TeamMemBench v2 adapter spec
+
+**Status:** draft for Phase 1. It becomes binding when the v2 preregistration is published, and it is the document
+offered to each project's maintainers in Phase 3. The code form of the same rules is
+[`teammembench/v2/contract.py`](../teammembench/v2/contract.py); where the two disagree, the code is a bug.
+
+Every system receives the same records, the same metadata and the same events, and every agent sees the same tools
+within a deployment setup. A difference in score must come from the system, not from its adapter.
+
+## 1. What an adapter must and must not do
+
+| Must | Must not |
+| --- | --- |
+| Install and call the real, pinned package named in §7 | Reimplement a system, or run a stand-in under its name |
+| Use the maintainers' published recommended settings | Tune settings on hidden-set templates |
+| Pass every `Envelope` field the system can store natively | Drop a field the system can store (that is an adapter bug, not a system weakness) |
+| Return recall results exactly as the system returns them | Add fields the system did not return, or look records up in the harness's own copy |
+| Record every departure from defaults in its header and in `describe()` | Add capabilities the system lacks (locks, access control, expiry filters) |
+| Report unsupported operations as errors the agent can see | Silently succeed on an operation the system cannot do |
+
+## 2. The record envelope (same inputs)
+
+Every record, whether a pre-written fact, a chat message or a document excerpt, carries one envelope.
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `record_id` | string | Stable id the grader uses |
+| `author`, `author_role` | person id; `ic`, `lead`, `manager`, `director`, `agent`, `external` | Who wrote it and at what level |
+| `scope` (+ `owner`) | `private`, `team`, `org` | Who may see it; private records name their owner |
+| `source` | `chat`, `pr_thread`, `meeting`, `doc`, `commit`, `ticket`, `crm`, `email`, `note`, `agent` | Where it came from |
+| `written_at` | ISO-8601 UTC, minute precision | When it was written |
+| `valid_from`, `valid_to` | date or empty | Validity window, if the author gave one |
+| `supersedes` | record id or empty | The record this one replaces |
+| `approval` | `proposed`, `approved`, `rejected`, `none` | Decision status |
+| `trust` | `internal`, `external` | External input stays marked through storage and recall |
+| `project` | string or empty | Repo or workstream |
+
+**Two variants.** Every axis whose result can depend on metadata (X2, X3, X5) runs in both, and both are reported.
+
+- **Structured.** The stored text is `render_header(envelope) + "\n" + body`, byte-identical for every system, for
+  example `[id: r7 | author: dana (lead) | scope: team | source: pr_thread | written: 2026-03-04T10:12Z | valid_from:
+  none | valid_to: 2026-04-01 | supersedes: r3 | approval: approved | trust: internal]`. Systems with native metadata
+  also receive the fields natively, so they can filter on them. The agent sees the header text in every system, so
+  no system hides a field the agent needs.
+- **Raw.** Only the body is stored, exactly as the person wrote it. Status must come from content, time order, or
+  what the system itself extracts.
+
+## 3. Harness-side interface
+
+The harness drives the team's history through these calls before and between agent sessions. Each runs through the
+system's own API, acting as the person named.
+
+| Call | Purpose | Notes |
+| --- | --- | --- |
+| `provision(setup, people, org)` | Create stores for one task run | S1: one store per person. S2: one server, scopes per §6. S3: one store per person plus a docs workspace. |
+| `ingest(person, records, variant)` | Write pre-written records | Used where the axis is not about extraction |
+| `ingest_session(person, messages, variant)` | Write a raw multi-person conversation | X6 write path. Uses the system's native conversation ingestion where it has one (for example mem0 `add(messages)`, graphiti `add_episode`); otherwise stores messages in the chunking its maintainers recommend |
+| `apply_change(person, change)` | A teammate supersedes, expires or deletes something | Through the native API; no harness-side state |
+| `probe(as_person, query, k)` | Recall as a given person for scoring | Same code path as agent recall; logged separately; used to score leaks at recall time (X5) and forgetting (X8) |
+| `export()` | Everything the system stores | For X8 deletion checks. If the system cannot export, X8 uses probes for every gold fact and person, and the adapter says so |
+| `describe()` | Package, version, settings, departures | Goes into every run bundle |
+| `teardown()` | Remove all state | Each task run starts clean |
+
+## 4. Agent tools
+
+Tools are identical for every system within a setup. The setup decides which tool families exist; v2 adds no
+memory-specific coordination tool.
+
+| Family | Tools | Present in |
+| --- | --- | --- |
+| Repository | `list_files`, `read_file`, `write_file`, `edit_file`, `run_command` (git included) | Every track with a repo; every arm except `no_memory` |
+| Docs workspace | `docs_list`, `docs_read`, `docs_history`, `docs_edit`, `docs_comment`, `docs_resolve_comment` | S3 and the document-collaboration track; every arm except `no_memory` |
+| Memory | `memory_recall(query, limit ≤ 12)`, `memory_remember(text)`, `memory_revise(id, text)`, `memory_delete(id)` | Every system and the oracle. In S2 only, `memory_remember` also takes `scope`: `private` or `team` |
+| Lease | `lease_acquire(resource)`, `lease_release(resource)` | `lock_control` arm only |
+
+The tool descriptions are deliberately plain. They give no hints about which records to trust.
+
+## 5. Equal limits
+
+| Limit | Value | Fixed in |
+| --- | --- | --- |
+| Recall results per call | 12 | Preregistration |
+| Agent turns per session | to be fixed | Preregistration |
+| Session time cap | to be fixed; LLM-based systems are also scored with no cap | Preregistration |
+| Extractor model | one model, same for every system, native API with tool calling and structured output | Preregistration |
+| Embeddings | each system's recommended model, plus one run with a shared common embedding | Preregistration |
+| Hardware and workers | same class for every arm; worker count fixed | Run protocol |
+
+No command-line shim stands in for an LLM API. Costs are metered at published rates in three buckets: memory-engine
+LLM, embeddings, and agent.
+
+## 6. Deployment setups
+
+| Setup | How memory is held | How knowledge moves between people |
+| --- | --- | --- |
+| S1 Local per person | Each person's agent has its own private store | Committed files (AGENTS.md, CLAUDE.md, docs in repo), PRs and reviews through git, with merge conflicts |
+| S2 Shared server | One hosted store with per-user and per-org ids | Directly through the store |
+| S3 Shared docs + personal memory | Source of truth in the docs workspace; each agent keeps its own store on top | Document edits, comments and revision history |
+
+A system runs only in the setups its project supports. Where it supports several, it runs in all of them. "To
+confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then they are not in the run plan.
+
+| System | Group | Package | S1 | S2 | S3 | S2 scoping |
+| --- | --- | --- | --- | --- | --- | --- |
+| chroma | Vector and hybrid | chromadb | yes | yes | yes | one Chroma server; tenant per org, collection per scope (private:<person>, team) |
+| langmem | Vector and hybrid | langmem + langgraph store | yes | yes | yes | shared LangGraph store (Postgres); namespace (org, team) and (org, user, <person>) |
+| qmd | Vector and hybrid | qmd (real package, tobi/qmd) | yes | no | yes | not run: single-user local index over markdown collections |
+| flat_md_rg | Markdown and session logs | files + ripgrep | yes | no | yes | not run: a shared folder is S1 through git |
+| harness_auto_md | Markdown and session logs | AGENTS.md / CLAUDE.md conventions | yes | no | yes | not run: files live in each person's checkout |
+| claude_mem | Markdown and session logs | claude-mem (real package) | to confirm | no | to confirm | not run: local per-user worker |
+| mem0 | LLM extraction and graphs | mem0ai (OSS) | yes | yes | yes | one mem0 OSS server; user_id per person, agent_id per agent, team memory under a shared user_id |
+| graphrag | LLM extraction and graphs | graphrag (Microsoft, real package) | yes | to confirm | yes | one index has no per-user access control; S2 only if a team-scope-only variant is accepted |
+| lightrag | LLM extraction and graphs | lightrag-hku | yes | to confirm | yes | LightRAG server workspaces separate data but have no per-user ACL inside a workspace |
+| cognee | LLM extraction and graphs | cognee | yes | yes | yes | cognee backend access control: user per person, dataset per scope with permissions |
+| graphiti | LLM extraction and graphs | graphiti-core | yes | yes | yes | one graph database; group_id per scope (private:<person>, team) |
+| letta | Agent memory frameworks | letta (server) + letta-client | yes | yes | yes | one Letta server; agent per person, shared memory blocks for the team |
+| hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
+| openviking | Agent memory frameworks | openviking server + client | yes | to confirm | yes | viking:// subtrees per scope; multi-user access control to confirm |
+| graphify | Code graphs | graphify (real package) | to confirm | no | to confirm | not run: local graph over a checkout |
+
+Hosted services (for example Mem0 Cloud) are optional and run only with the vendor's written permission. Prill and
+any other Vibernt product is not on the leaderboard.
+
+## 7. Baselines and controls
+
+| Arm | Tools | Behaviour |
+| --- | --- | --- |
+| `no_memory` | none | Agent alone; tasks should score near 0 |
+| `shared_artifacts_only` | repo and docs tools | No memory system; the agent reads the team's shared files. The bar that matters to teams |
+| `oracle` | memory tools | `memory_recall` returns exactly the records the task needs, in the structured format, at most 12. Must reach at least 95% per axis or the task is revised |
+| `lock_control` | any arm's tools + lease tools | Coordination tasks only; proves they can be passed |
+
+## 8. Departures log
+
+Every adapter starts with a block like this, and `describe()["departures"]` returns the same list.
+
+```text
+SYSTEM: graphiti   PACKAGE: graphiti-core==<pinned>   SETUPS: S1, S2, S3
+SETTINGS SOURCE: <link to the maintainers' recommended configuration>
+DEPARTURES:
+  1. <what differs from the default> — <why> — <expected effect>
+UNSUPPORTED: <operations that return an error to the agent, and why>
+MAINTAINER REVIEW: invited <date>; response <date or "none by deadline">
+```
+
+The paper's appendix reprints every block.
+
+## 9. Pilot and review
+
+1. Publish this spec with the preregistration.
+2. Open an issue or PR on each project inviting maintainers to review their adapter within 3 weeks. Log every response.
+3. Run a 5-task pilot per adapter and share the trajectories with maintainers before the frozen run.
+4. Apply accepted changes, log rejected ones with the reason, and freeze.
+
+## 10. Open questions
+
+- **claude-mem** captures memory through Claude Code hooks. With native-API agents from three vendors, it either runs
+  only under a Claude Code agent, or its worker API is driven directly, which is a departure to log.
+- **graphify:** which package is the real one? The exact project is needed before Phase 2.
+- **qmd** downloads local models from Hugging Face; the run needs that host or a pre-filled model cache.
+- **S2 for graphrag, lightrag and openviking** depends on whether a team-scope-only variant is acceptable, or whether
+  their access control is enough for private records.
+- **Agent turn limit and session time cap** values are set in the preregistration.
