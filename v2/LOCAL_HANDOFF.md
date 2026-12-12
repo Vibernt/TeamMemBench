@@ -23,6 +23,8 @@ Chroma's default embedding model (about 80 MB) downloads on first use; the Chrom
 | `python -m teammembench.v2 calibrate` | Static calibration: floor fails, oracle passes, repos and docs build, for every setup and variant |
 | `python -m teammembench.v2 tasks --template coding.X2.01 --dump out/` | Instantiate tasks to look at |
 | `python -m teammembench.v2 matrix --systems all --models anthropic:<model-id> --repeats 2 --plan-only` | Run count for the whole matrix; drop `--plan-only` and add `--out` to run it as a pipeline (see `RUNNING.md`) |
+| `python -m teammembench.v2 judge --out runs/s --judge <vendor:model>` | Stage 6: answer `judge` checks, cross-vendor, idempotent |
+| `python -m teammembench.v2 aggregate --out runs/s` | Stage 7: `aggregate.json` and `report.md` (pass rates, penalties, H1–H3, coordination, cost) |
 | `python -m teammembench.v2 run --template coding.X8.01 --setup S2 --arm memory --system chroma --provider anthropic:<model-id> --out runs/` | One agent run; writes a run bundle |
 
 Arms: `memory`, `oracle`, `shared_artifacts_only`, `no_memory`; `--lock-control` for the coordination control.
@@ -34,13 +36,15 @@ Arms: `memory`, `oracle`, `shared_artifacts_only`, `no_memory`; `--lock-control`
 | --- | --- | --- |
 | Agent model API (one model for the main run, D1; more can be added per run) | `run`, `matrix` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `OPENAI_COMPAT_BASE_URL` for open-weight |
 | Extractor model (D2) | LLM-based memory systems | per adapter, one model for all |
-| Judge model (D3) | prose checks (`needs_judge` results) | not wired yet |
+| Judge model (D3) | prose checks (`needs_judge` results): `judge --judge vendor:model` | a vendor no agent or extractor uses |
 | osf.io (or chosen registry, D7) | Phase 1 gate | manual upload |
 | zenodo.org, vibernt.ai | Phase 0 gate | manual, texts in `phase0/EXTERNAL_TEXTS.md` |
 | Docker images | server-mode systems (S2) | Docker Hub rate-limits; use `public.ecr.aws` / `ghcr.io` mirrors |
 
 **The providers in `teammembench/v2/providers.py` are unverified against live APIs.** Before anything else, run one
-oracle-arm task per provider and read the bundle: tool-call round trips, stop reasons, retry on 429.
+oracle-arm task per provider and read the bundle: tool-call round trips, stop reasons, retry on 429. Then run the
+same task twice within five minutes and check `usage.cached_input_tokens` is above zero on the later turns: that is
+prompt caching working (Anthropic needs a prompt above its per-model minimum, 512–4,096 tokens, before anything caches).
 
 ## 4. Where each phase stands
 
@@ -48,7 +52,7 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
 | --- | --- | --- |
 | 0 | README, docs site, SPEC, prereg note, `KNOWN_ISSUES.md` | Zenodo note, vibernt.ai note, investor correction, posts — then the gate |
 | 1 | Adapter spec, setup matrix, docs workspace, template format + linter, 45 templates (1 per cell, all five tracks), prereg draft | Decide the open items in `PREREGISTRATION_DRAFT.md` (D1 model, D2–D10); author templates to ≥ 4 per cell (120 short); upload prereg → gate |
-| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma adapter (namespaced, snapshot-capable), matrix pipeline with snapshots, resume and smoke gate | Adapters for the other confirmed systems (implement `snapshot`/`restore` and a namespace where possible); judge and aggregate stages; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
+| 2 | Materialiser, grader, backend interface, oracle/no_memory/shared-artifacts/lock arms, runner, CLI, static calibration, Chroma, flat_md_rg and harness_auto_md adapters (namespaced, snapshot-capable), matrix pipeline with snapshots, resume and smoke gate, judge and aggregate stages, prompt caching in the providers | Adapters for the other confirmed systems (implement `snapshot`/`restore` and a namespace where possible); batch-API judging if wanted; background haystack; live calibration (oracle ≥ 95%/axis, no_memory near 0, lock_control passes COORD) |
 | 3 | Invitation text and log (`phase3/MAINTAINER_REVIEW.md`) | Confirm repo locations; send; 3-week window (D8) |
 | 4 | — | Freeze, frozen run, `teammembench verify`, release |
 
@@ -71,7 +75,12 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
    - The `coord` registry parser reads only `name = value` lines.
    - Deleted text stays in S3 revision history (doc_collab.X8 grades only the current text). Decide whether forgetting in S3 must also purge history.
    - `doc_event` fields (`doc_id`, `actor` as a person id) are not yet in `templates/README.md`.
-8. **Judge checks** return `needs_judge`; a judge pass over bundles is still to write (D3 picks the model).
+8. **Judge stage is written, not yet run live.** It sends one request per unique (question, answer) through the
+   ordinary provider; the vendors' batch APIs (about half price) are not wired. D3 still picks the judge model.
+9. **Aggregate reads H3's family as one Holm family per setup over system × axis** (S1 confirmatory). The
+   preregistration's wording ("per axis per setup") could also mean one family per axis; decide before the freeze.
+10. **Memory-engine LLM and embedding costs** are not in run bundles yet; the cost table says "not recorded yet"
+    until adapters report them in `describe()` or per call.
 
 ## 6. S2 and Letta (checked online 2026-12-12)
 

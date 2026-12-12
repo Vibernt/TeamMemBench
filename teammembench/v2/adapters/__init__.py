@@ -16,4 +16,12 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.chroma import ChromaBackend
 
         return ChromaBackend
+    if system == "flat_md_rg":
+        from teammembench.v2.adapters.flat_md import FlatMdRgBackend
+
+        return FlatMdRgBackend
+    if system == "harness_auto_md":
+        from teammembench.v2.adapters.flat_md import HarnessAutoMdBackend
+
+        return HarnessAutoMdBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")

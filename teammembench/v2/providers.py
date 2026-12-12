@@ -8,6 +8,18 @@ identical for all vendors. Keys come from the environment and are never passed t
     openai_compatible OPENAI_COMPAT_API_KEY, OPENAI_COMPAT_BASE_URL (open-weight hosts with an OpenAI-style API)
     gemini            GEMINI_API_KEY                            generateContent
 
+Prompt caching. A session resends the same tools, system prompt and growing conversation every turn, so the
+prefix is cached wherever the vendor allows it (`cache=True`, the default):
+
+    anthropic   top-level `cache_control` (automatic breakpoint on the last cacheable block; it moves forward each turn)
+    openai      automatic for prompts over the vendor minimum; `prompt_cache_key` keeps one session on one cache shard
+    gemini      implicit caching, automatic on current models; nothing to send
+    openai_compatible   nothing sent (hosts differ); cached tokens are read if the host reports them
+
+`Turn.input_tokens` is the full prompt size for every vendor (cached tokens included), `cached_input_tokens` the part
+served from cache and `cache_write_tokens` the part written to it (Anthropic only), so costs can be priced per vendor.
+Caching changes cost and latency, never the model's input, so it does not affect scores.
+
 STATUS: written against the public API references, exercised here only with a fake transport. Verify each against
 the live API (one short call) before the Phase 2 pilot.
 """
@@ -41,6 +53,8 @@ class Turn:
     tool_calls: list[ToolCall]
     input_tokens: int = 0
     output_tokens: int = 0
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -71,8 +85,9 @@ class Provider:
     vendor = ""
 
     def __init__(self, model: str, *, max_tokens: int = 4096, timeout: float = 120.0, retries: int = 3,
-                 transport: Transport | None = None, sleep: Callable[[float], None] = time.sleep) -> None:
+                 transport: Transport | None = None, sleep: Callable[[float], None] = time.sleep, cache: bool = True) -> None:
         self.model = model
+        self.cache = cache
         self.max_tokens = max_tokens
         self.timeout = timeout
         self.retries = retries
@@ -97,6 +112,13 @@ class Provider:
 
     def _parse(self, data):  # pragma: no cover - abstract
         raise NotImplementedError
+
+
+def _prefix_key(system: str, tools: list[dict[str, Any]]) -> str:
+    """Stable routing key for a session's fixed prefix (system prompt and tools)."""
+    import hashlib
+    blob = json.dumps({"s": system, "t": tools}, sort_keys=True, ensure_ascii=False)
+    return "tmb-" + hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
 
 
 def _key(env: str) -> str:
@@ -124,6 +146,8 @@ class AnthropicProvider(Provider):
                                                         for r in m["results"]]})
         body = {"model": self.model, "max_tokens": self.max_tokens, "system": system, "messages": out,
                 "tools": [{"name": t["name"], "description": t["description"], "input_schema": t["input_schema"]} for t in tools]}
+        if self.cache:
+            body["cache_control"] = {"type": "ephemeral"}
         headers = {"x-api-key": _key("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"}
         return self.URL, headers, body
 
@@ -131,7 +155,9 @@ class AnthropicProvider(Provider):
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         calls = [ToolCall(b["id"], b["name"], b.get("input") or {}) for b in data.get("content", []) if b.get("type") == "tool_use"]
         u = data.get("usage", {})
-        return Turn(text, calls, u.get("input_tokens", 0), u.get("output_tokens", 0), data)
+        read, write = u.get("cache_read_input_tokens") or 0, u.get("cache_creation_input_tokens") or 0
+        # Anthropic's input_tokens counts only the uncached part; report the full prompt like the other vendors.
+        return Turn(text, calls, (u.get("input_tokens") or 0) + read + write, u.get("output_tokens", 0), read, write, data)
 
 
 class OpenAIProvider(Provider):
@@ -162,6 +188,8 @@ class OpenAIProvider(Provider):
         body = {"model": self.model, "messages": out, "max_completion_tokens": self.max_tokens,
                 "tools": [{"type": "function", "function": {"name": t["name"], "description": t["description"],
                                                             "parameters": t["input_schema"]}} for t in tools]}
+        if self.cache and self.vendor == "openai":
+            body["prompt_cache_key"] = _prefix_key(system, tools)
         return f"{self._base()}/chat/completions", {"Authorization": f"Bearer {_key(self.KEY_ENV)}"}, body
 
     def _parse(self, data):
@@ -174,7 +202,8 @@ class OpenAIProvider(Provider):
                 args = {"_unparseable_arguments": c["function"].get("arguments")}
             calls.append(ToolCall(c["id"], c["function"]["name"], args))
         u = data.get("usage", {})
-        return Turn(msg.get("content") or "", calls, u.get("prompt_tokens", 0), u.get("completion_tokens", 0), data)
+        cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        return Turn(msg.get("content") or "", calls, u.get("prompt_tokens", 0), u.get("completion_tokens", 0), cached, 0, data)
 
 
 class OpenAICompatibleProvider(OpenAIProvider):
@@ -230,7 +259,8 @@ class GeminiProvider(Provider):
         calls = [ToolCall(f"g{i}", p["functionCall"]["name"], p["functionCall"].get("args") or {})
                  for i, p in enumerate(parts) if "functionCall" in p]
         u = data.get("usageMetadata", {})
-        return Turn(text, calls, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0), data)
+        return Turn(text, calls, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0),
+                    u.get("cachedContentTokenCount") or 0, 0, data)
 
 
 class ScriptedProvider(Provider):
@@ -239,7 +269,7 @@ class ScriptedProvider(Provider):
     vendor = "scripted"
 
     def __init__(self, turns: list[Turn]) -> None:
-        super().__init__("scripted")
+        super().__init__("scripted", cache=False)
         self.turns = list(turns)
         self.seen: list[list[dict[str, Any]]] = []
 

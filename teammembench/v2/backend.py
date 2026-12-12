@@ -84,6 +84,12 @@ class MemoryBackendV2(ABC):
     @abstractmethod
     def delete(self, store: str, record_id: str, *, as_person: str) -> None: ...
 
+    # ---- session side (optional): memory a system loads into the agent's context by itself at session start
+    def session_context(self, store: str, *, as_person: str) -> str | None:
+        """Text the system itself puts in front of the agent when a session starts (for example an auto-loaded
+        MEMORY.md), or None. The harness appends it to the system prompt verbatim, memory arm only."""
+        return None
+
     # ---- grading side
     def export(self, store: str) -> list[str] | None:
         """Every text the store holds, or None if the system cannot export (X8 then uses probes)."""

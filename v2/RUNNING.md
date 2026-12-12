@@ -26,8 +26,25 @@ The models and the repeat count are arguments, not part of the code. `--plan-onl
 | 3 Ingest | For each (task, system): ingest once, save a read-only snapshot. Each run restores a copy | every model and repeat | extractor rate limit, embedding CPU |
 | 4 Session | The agent run | — | one thread pool per model (`--concurrency`) |
 | 5 Grade | Deterministic checks, right after the run | — | CPU |
-| 6 Judge | Prose checks over result files (to build; can use a batch API) | — | judge provider |
-| 7 Aggregate | Scores and statistics over result files (to build) | — | — |
+| 6 Judge | `judge` checks over result files: one call per unique (question, answer), blind to the expected value, cross-vendor (D3) | identical answers across runs | judge provider (`--concurrency`) |
+| 7 Aggregate | Pass rates, penalties, H1–H3, coordination, cost tables → `aggregate.json`, `report.md` | — | CPU (about 20 s at full size with 10,000 resamples) |
+
+After the matrix:
+
+```
+python -m teammembench.v2 judge --out runs/s --judge <vendor:model> --sample 50   # stage 6, plus 50 items for human labels
+python -m teammembench.v2 judge --out runs/s --judge <vendor:model> --agreement labels.jsonl   # judge vs human labels
+python -m teammembench.v2 aggregate --out runs/s --judge <vendor:model>           # stage 7
+```
+
+Both are idempotent and only read the run files. A run is excluded from the primary numbers, and counted, when it is
+a harness failure, a grader error (a broken check), or has a judge check that is not yet judged or that the judge
+could not answer. Runs that fail a deterministic check are final without the judge. See the module docstrings of
+`teammembench/v2/judge.py` and `aggregate.py` for every statistic and how H3's Holm families are drawn.
+
+**Prompt caching** is on in every provider (`cache=True`): Anthropic gets an automatic cache breakpoint, OpenAI a
+per-session `prompt_cache_key`, Gemini caches implicitly. Each bundle's `usage` reports uncached, cached and
+cache-write tokens separately so cost can be priced per vendor. Caching changes cost and latency, not what the model sees.
 
 Snapshots hold what the system stored (texts, metadata, vectors), so restoring skips the system's own ingestion work.
 Systems without snapshot support ingest per run. With snapshots, repeats sample the agent's variance only;

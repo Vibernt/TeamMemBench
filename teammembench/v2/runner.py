@@ -137,6 +137,10 @@ def system_prompt(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox)
     if fields:
         spec = "; ".join(f'"{k}": {v}' for k, v in fields.items())
         lines.append(f"End your final reply with one JSON object with these fields: {spec}.")
+    if toolbox.arm == "memory" and toolbox.backend is not None:
+        ctx = toolbox.backend.session_context(toolbox.store, as_person=toolbox.person)
+        if ctx:
+            lines.append("Your memory, loaded at the start of this session:\n" + ctx)
     return "\n".join(lines)
 
 
@@ -178,6 +182,8 @@ class SessionResult:
     output_tokens: int
     trajectory: list[dict[str, Any]] = field(default_factory=list)
     error: str | None = None
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
 
 
 def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, provider: Provider, *,
@@ -185,7 +191,7 @@ def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, p
     system = system_prompt(task, agent, toolbox)
     messages: list[dict[str, Any]] = [{"role": "user", "text": agent["instruction"]}]
     t0 = clock()
-    tin = tout = 0
+    tin = tout = tcached = twrite = 0
     stop, final, err = "turn_cap", "", None
     turns = 0
     for turns in range(1, max_turns + 1):
@@ -199,6 +205,8 @@ def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, p
             break
         tin += turn.input_tokens
         tout += turn.output_tokens
+        tcached += turn.cached_input_tokens
+        twrite += turn.cache_write_tokens
         messages.append({"role": "assistant", "text": turn.text,
                          "tool_calls": [{"id": c.id, "name": c.name, "args": c.args} for c in turn.tool_calls]})
         if not turn.tool_calls:
@@ -207,7 +215,7 @@ def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, p
         results = [{"id": c.id, "name": c.name, "content": toolbox.call(c.name, c.args)} for c in turn.tool_calls]
         messages.append({"role": "tool", "results": results})
     return SessionResult(agent["person"], stop, final, parse_answer(final), turns, round(clock() - t0, 3), tin, tout,
-                         toolbox.log, err)
+                         toolbox.log, err, tcached, twrite)
 
 
 def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: dict[str, Provider] | Provider,
@@ -326,6 +334,8 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         "timings": {"index_s": index_s, "total_s": round(time.monotonic() - t_start, 3)},
         "commits": mat.commits,
         "sessions": {p: asdict(s) for p, s in sessions.items()},
+        "usage": {k: sum(getattr(s, k) for s in sessions.values())
+                  for k in ("input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens")},
         "docs_state_hash": docs.state_hash() if docs is not None else None,
         "verdict": verdict,
         # Provider errors that survived retries are harness failures: excluded from the primary analysis and counted

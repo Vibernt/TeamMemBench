@@ -213,3 +213,43 @@ def test_crash_in_one_coordination_agent_is_raised_not_graded(tmp_path):
     provs = {a["person"]: (Boom([]) if i == 0 else ScriptedProvider([])) for i, a in enumerate(task["agents"])}
     with pytest.raises(RuntimeError, match="boom"):
         run_task(task, arm="shared_artifacts_only", workdir=tmp_path / "w", providers=provs)
+
+
+def test_prompt_caching_payloads_and_usage(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY", "k2")
+    monkeypatch.setenv("OPENAI_COMPAT_BASE_URL", "https://host.example/v1")
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    # Anthropic: automatic breakpoint, and input_tokens reported as the full prompt.
+    ft = FakeTransport([{"content": [{"type": "text", "text": "ok"}],
+                         "usage": {"input_tokens": 10, "cache_read_input_tokens": 900, "cache_creation_input_tokens": 90,
+                                   "output_tokens": 3}}] * 2)
+    turn = AnthropicProvider("m", transport=ft).complete("sys", CONV, TOOLS)
+    assert ft.calls[0][2]["cache_control"] == {"type": "ephemeral"}
+    assert (turn.input_tokens, turn.cached_input_tokens, turn.cache_write_tokens) == (1000, 900, 90)
+    AnthropicProvider("m", transport=ft, cache=False).complete("sys", CONV, TOOLS)
+    assert "cache_control" not in ft.calls[1][2]
+    # OpenAI: a stable routing key for the session prefix; compatible hosts get nothing extra.
+    resp = {"choices": [{"message": {"content": "x"}}],
+            "usage": {"prompt_tokens": 500, "completion_tokens": 2, "prompt_tokens_details": {"cached_tokens": 384}}}
+    ft = FakeTransport([resp] * 4)
+    t1 = OpenAIProvider("m", transport=ft).complete("sys", CONV, TOOLS)
+    OpenAIProvider("m", transport=ft).complete("sys", CONV[:1], TOOLS)
+    OpenAIProvider("m", transport=ft).complete("other", CONV, TOOLS)
+    OpenAICompatibleProvider("m", transport=ft).complete("sys", CONV, TOOLS)
+    keys = [c[2].get("prompt_cache_key") for c in ft.calls]
+    assert keys[0] and keys[0] == keys[1] != keys[2] and keys[3] is None
+    assert (t1.input_tokens, t1.cached_input_tokens) == (500, 384)
+    # Gemini: implicit caching, read from usage metadata.
+    ft = FakeTransport([{"candidates": [{"content": {"parts": [{"text": "y"}]}}],
+                         "usageMetadata": {"promptTokenCount": 800, "cachedContentTokenCount": 640, "candidatesTokenCount": 1}}])
+    g = GeminiProvider("m", transport=ft).complete("sys", CONV, TOOLS)
+    assert (g.input_tokens, g.cached_input_tokens) == (800, 640)
+
+
+def test_session_and_bundle_sum_cached_tokens(tmp_path):
+    turns = [Turn("", [ToolCall("a", "list_files", {})], 100, 5, cached_input_tokens=0, cache_write_tokens=90),
+             Turn("done", [], 150, 5, cached_input_tokens=90)]
+    bundle = run_task(x2(), arm="no_memory", workdir=tmp_path, providers=ScriptedProvider(turns))
+    assert bundle["usage"] == {"input_tokens": 250, "cached_input_tokens": 90, "cache_write_tokens": 90, "output_tokens": 10}

@@ -62,6 +62,7 @@ system's own API, acting as the person named.
 | `probe(as_person, query, k)` | Recall as a given person for scoring | Same code path as agent recall; logged separately; used to score leaks at recall time (X5) and forgetting (X8) |
 | `export()` | Everything the system stores | For X8 deletion checks. If the system cannot export, X8 uses probes for every gold fact and person, and the adapter says so |
 | `describe()` | Package, version, settings, departures | Goes into every run bundle |
+| `session_context(person)` | Optional: memory the system itself loads into the agent's context at session start | For systems whose native behaviour is to load memory up front (for example an auto-loaded `MEMORY.md`, capped at 200 lines / 25 KB in `harness_auto_md`). The harness appends the text to the system prompt verbatim, memory arm only. Every other system returns nothing |
 | `teardown()` | Remove all state | Each task run starts clean |
 
 ## 4. Agent tools

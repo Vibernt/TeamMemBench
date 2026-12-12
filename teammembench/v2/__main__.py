@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--setup", choices=SETUPS, required=True)
     a.add_argument("--variant", default="structured", choices=["structured", "raw"])
     a.add_argument("--arm", default="oracle", choices=["memory", "oracle", "shared_artifacts_only", "no_memory"])
-    a.add_argument("--system", default="test-store", help="memory arm: chroma, or test-store (harness test double)")
+    a.add_argument("--system", default="test-store", help="memory arm: chroma, flat_md_rg, harness_auto_md, or test-store (harness test double)")
     a.add_argument("--provider", required=True, help="vendor:model, e.g. anthropic:<model-id>")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--mirror", action="store_true")
@@ -167,9 +167,37 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--keep-workdirs", action="store_true")
     a.add_argument("--no-retry-failed", action="store_true", help="on resume, keep stored harness failures")
     a.add_argument("--rerun-system-errors", action="store_true", help="on resume, run again runs whose system failed to start")
+    a = sub.add_parser("judge", help="stage 6: answer the judge checks in a matrix output folder")
+    a.add_argument("--out", required=True)
+    a.add_argument("--judge", required=True, metavar="VENDOR:MODEL", help="a vendor no agent or extractor uses (D3)")
+    a.add_argument("--concurrency", type=int, default=4)
+    a.add_argument("--sample", type=int, default=0, metavar="N", help="also write N judged items for human labels")
+    a.add_argument("--agreement", default=None, metavar="LABELS.jsonl", help="report agreement with human labels and stop")
+    a = sub.add_parser("aggregate", help="stage 7: tables and hypotheses from a matrix output folder")
+    a.add_argument("--out", required=True)
+    a.add_argument("--judge", default=None, metavar="VENDOR:MODEL", help="the judge used in stage 6, if any")
+    a.add_argument("--boot", type=int, default=10_000, help="bootstrap resamples")
+    a.add_argument("--seed", type=int, default=0)
     ns = p.parse_args(argv)
     if ns.cmd == "matrix":
         return _matrix(ns)
+    if ns.cmd == "judge":
+        from teammembench.v2 import judge
+
+        if ns.agreement:
+            print(json.dumps(judge.agreement(Path(ns.out), Path(ns.agreement))))
+            return 0
+        c = judge.run_judge(Path(ns.out), ns.judge, concurrency=ns.concurrency)
+        if ns.sample:
+            print(f"sample for human labels: {judge.sample_for_labels(Path(ns.out), ns.judge, n=ns.sample)}")
+        return 0 if c["undecided"] == 0 else 1
+    if ns.cmd == "aggregate":
+        from teammembench.v2.aggregate import run_aggregate
+
+        agg = run_aggregate(Path(ns.out), judge_spec=ns.judge, boot=ns.boot, seed=ns.seed)
+        print(f"run outcomes: {agg['counts']}")
+        print(f"wrote {Path(ns.out) / 'aggregate.json'} and {Path(ns.out) / 'report.md'}")
+        return 0
     if ns.cmd == "lint":
         return lint.main([ns.root])
     if ns.cmd == "calibrate":
