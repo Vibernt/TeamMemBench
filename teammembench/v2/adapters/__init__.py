@@ -56,4 +56,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.openviking import OpenVikingBackend  # server in its own venv: .venv-openviking
 
         return OpenVikingBackend
+    if system == "hindsight":
+        from teammembench.v2.adapters.hindsight import HindsightBackend  # server in its own venv: .venv-hindsight
+
+        return HindsightBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
