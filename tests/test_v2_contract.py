@@ -78,3 +78,12 @@ def test_spec_table_matches_code():
 
     spec = (Path(__file__).resolve().parents[1] / "v2" / "ADAPTER_SPEC.md").read_text(encoding="utf-8")
     assert c.matrix_markdown() in spec, "regenerate the §6 table with `python -m teammembench.v2.contract`"
+    assert c.s2_markdown() in spec, "regenerate the §6.1 table with `python -m teammembench.v2.contract`"
+
+
+def test_every_s2_system_has_sourced_evidence():
+    from teammembench.v2 import contract as c
+
+    for e in c.SETUP_MATRIX:
+        if e.setups["S2"] == c.YES:
+            assert e.s2_server and e.s2_team and e.s2_enforced_by in ("system", "harness") and e.sources, e.system

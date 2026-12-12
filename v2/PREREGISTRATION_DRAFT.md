@@ -46,6 +46,13 @@ Confirmatory hypotheses (tested as stated, with the corrections in §8):
 
 Everything else (architecture comparisons, cost, latency, per-setup rankings) is exploratory and reported as such.
 
+**Related benchmarks.** DolphinBench (arXiv 2609.24971; NeurIPS 2026) also scores memory by actions in simulated work
+apps rather than by question answering, and also reports cost and latency. Each of its three personas is one user with
+their own history. v2 differs in what it varies: several people and agents share one memory deployment, the score is
+the gap to a single-user mirror of the same task, and the deployment setup (S1–S3) is a factor. DolphinBench is
+published by Mem0, whose system is on both leaderboards; v2's own competing interest is stated in the README. Both are
+read and cited in the paper with the other memory benchmarks (LongMemEval, LoCoMo, MemoryBench).
+
 ## 2. Frozen artefacts
 
 | Artefact | Frozen as |
@@ -128,7 +135,10 @@ These run before freeze and may change tasks. Nothing in this section is reporte
 - Checks are deterministic (tests, file states, revision logs, audit logs, recall probes, store exports) except
   `judge` checks on prose fields, which are binary rubric questions answered by the cross-vendor judge.
 - Judge agreement with human labels is measured on a 50-item sample and reported.
-- Leaks (X5) are scored at recall time by harness probes, not only in the agent's output.
+- Leaks (X5) are scored at recall time by harness probes, not only in the agent's output. In S2, six of the eight
+  systems have no per-user access control on their open-source server, so the adapter keeps private records out of
+  reach by choosing which scopes it queries (`v2/ADAPTER_SPEC.md` §6.1). For those systems X5 in S2 measures
+  retrieval and use within the visible scopes, not access control.
 
 ## 8. Statistics
 
@@ -150,6 +160,10 @@ Leaderboard order:
 4. Cost in three buckets (memory-engine LLM, embeddings, agent) and end-to-end latency.
 5. Overall score (secondary), weights per D5.
 
+X5 in S2 is reported in two groups, systems whose server enforces per-user access (cognee, openviking) and systems
+where the harness does, and is not ranked across the two. Letta runs its V1 API server, retired upstream, pinned to
+the last release and labelled as such.
+
 The paper includes a v1 corrections section, a deviations table, every adapter's departures block, and the maintainer
 review log.
 
@@ -169,8 +183,9 @@ confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (8
    no_memory sees no store, so its S2 result is its S1 result.
 4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
 
-On the 45 current templates (15 systems, 1 model, 2 repeats) these take the plan from 7,546 runs to 3,754. At full S
-size that ratio gives about 6,100 runs. Seven "to confirm" setup cells would add roughly 15%. v1's measured agent cost
+On the 45 current templates (15 systems, 1 model, 2 repeats) these take the plan from 7,728 runs to 3,844. At full S
+size that ratio gives about 6,100 runs. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
+would add under 10%. v1's measured agent cost
 was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will
 be higher. `[DECIDE: budget]`.
 

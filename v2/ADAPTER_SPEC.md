@@ -112,17 +112,50 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | harness_auto_md | Markdown and session logs | AGENTS.md / CLAUDE.md conventions | yes | no | yes | not run: files live in each person's checkout |
 | claude_mem | Markdown and session logs | claude-mem (real package) | to confirm | no | to confirm | not run: local per-user worker |
 | mem0 | LLM extraction and graphs | mem0ai (OSS) | yes | yes | yes | one mem0 OSS server; user_id per person, agent_id per agent, team memory under a shared user_id |
-| graphrag | LLM extraction and graphs | graphrag (Microsoft, real package) | yes | to confirm | yes | one index has no per-user access control; S2 only if a team-scope-only variant is accepted |
-| lightrag | LLM extraction and graphs | lightrag-hku | yes | to confirm | yes | LightRAG server workspaces separate data but have no per-user ACL inside a workspace |
+| graphrag | LLM extraction and graphs | graphrag (Microsoft, real package) | yes | no | yes | not run: a library and batch indexing CLI with no server or per-user access |
+| lightrag | LLM extraction and graphs | lightrag-hku | yes | no | yes | not run: workspaces isolate server instances, but inside one every user sees everything (no private scope; issue #2220) |
 | cognee | LLM extraction and graphs | cognee | yes | yes | yes | cognee backend access control: user per person, dataset per scope with permissions |
 | graphiti | LLM extraction and graphs | graphiti-core | yes | yes | yes | one graph database; group_id per scope (private:<person>, team) |
-| letta | Agent memory frameworks | letta (server) + letta-client | yes | yes | yes | one Letta server; agent per person, shared memory blocks for the team |
+| letta | Agent memory frameworks | letta V1 API server, pinned to its last release + letta-client | yes | yes | yes | one Letta server; agent per person, shared memory blocks for the team |
 | hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
-| openviking | Agent memory frameworks | openviking server + client | yes | to confirm | yes | viking:// subtrees per scope; multi-user access control to confirm |
+| openviking | Agent memory frameworks | openviking server + client | yes | yes | yes | one OpenViking server; account per org, user per person (private memories), team knowledge in shared resources with ACL |
 | graphify | Code graphs | graphify (real package) | to confirm | no | to confirm | not run: local graph over a checkout |
 
 Hosted services (for example Mem0 Cloud) are optional and run only with the vendor's written permission. Prill and
 any other Vibernt product is not on the leaderboard.
+
+### 6.1 S2 evidence: what each project's open-source server actually offers
+
+Checked against each project's own repository and docs on 2026-12-12. "Team memory" says how the team-plus-private
+layout of S2 maps onto the project: a **documented team feature**, a **multi-user primitive** the harness arranges
+into team and private scopes, or a **harness composition** built from isolated stores. "Enforced by" says who stops an
+agent from reading a teammate's private records: the **system** (its server checks the caller) or the **harness** (the
+adapter only ever queries the agent's own and the team's scopes).
+
+| System | S2 | Server in the open-source package | Team memory | Per-user access enforced by | Sources |
+| --- | --- | --- | --- | --- | --- |
+| chroma | yes | `chroma run` server, HttpClient; no built-in auth since v1.0 (proxy recommended) | multi-user primitive | harness | [1](https://docs.trychroma.com/docs/run-chroma/client-server) [2](https://docs.trychroma.com/reference/server-env-vars.md) [3](https://cookbook.chromadb.dev/security/auth-1.0.x) |
+| langmem | yes | no server of its own; LangGraph PostgresStore shared by every agent (MIT) | documented team feature | harness | [1](https://raw.githubusercontent.com/langchain-ai/langmem/main/docs/docs/guides/memory_tools.md) [2](https://docs.langchain.com/langsmith/store-auth) |
+| mem0 | yes | self-hosted FastAPI server + dashboard (Docker, Postgres/pgvector), auth on by default | harness composition | harness | [1](https://raw.githubusercontent.com/mem0ai/mem0/main/server/README.md) [2](https://raw.githubusercontent.com/mem0ai/mem0/main/server/main.py) [3](https://raw.githubusercontent.com/mem0ai/mem0/main/server/auth.py) |
+| graphrag | no | — | — | — | [1](https://raw.githubusercontent.com/microsoft/graphrag/main/README.md) |
+| lightrag | no | — | — | — | [1](https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md) [2](https://github.com/HKUDS/LightRAG/issues/2220) |
+| cognee | yes | cognee API server with ENABLE_BACKEND_ACCESS_CONTROL=true | documented team feature | system | [1](https://docs.cognee.ai/core-concepts/multi-user-mode/permissions-system/overview) [2](https://raw.githubusercontent.com/topoteretes/cognee/main/cognee/api/v1/permissions/routers/get_permissions_router.py) |
+| graphiti | yes | graphiti-core against one shared graph database (Neo4j / FalkorDB) | multi-user primitive | harness | [1](https://raw.githubusercontent.com/getzep/graphiti/main/README.md) [2](https://help.getzep.com/graphiti/core-concepts/graph-namespacing) |
+| letta | yes | Letta V1 API server (Docker or `letta server`), pinned | documented team feature | harness | [1](https://raw.githubusercontent.com/letta-ai/letta/main/README.md) [2](https://docs.letta.com/tutorials/shared-memory-blocks) [3](https://docs.letta.com/letta-code/memfs/index.md) |
+| hindsight | yes | Hindsight API server (Docker, Postgres/pgvector) | harness composition | harness | [1](https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md) [2](https://hindsight.vectorize.io/developer/extensions) |
+| openviking | yes | openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys) | documented team feature | system | [1](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md) [2](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md) |
+
+**What this means for X5 (scope and trust) in S2.** Where enforcement is by the harness, a teammate's private records
+are out of reach because the adapter never queries them, not because the system refuses. X5 in S2 then measures what
+the system retrieves and how the agent uses it within the visible scopes (trust, external parties, withholding), not
+the system's access control. X5 results in S2 are therefore reported in two groups, system-enforced (cognee,
+openviking) and harness-enforced (the rest), and never ranked as a single access-control comparison. Every
+harness-composed layout (mem0's shared team `user_id`, Hindsight's team bank) is logged as a departure.
+
+**Letta.** The V1 API server, the one with shared memory blocks, is retired upstream; the current Letta Code is an
+agent harness with its own agent loop and file-based memory (MemFS). Running it would replace the benchmark's agent,
+which the benchmark does not allow (every system is used by the same agent model through the same tools), so the last V1 release is pinned and reported as a retired release. Letta's maintainers
+are asked in Phase 3 whether they accept that or prefer exclusion.
 
 ## 7. Baselines and controls
 
@@ -161,6 +194,7 @@ The paper's appendix reprints every block.
   only under a Claude Code agent, or its worker API is driven directly, which is a departure to log.
 - **graphify:** which package is the real one? The exact project is needed before Phase 2.
 - **qmd** downloads local models from Hugging Face; the run needs that host or a pre-filled model cache.
-- **S2 for graphrag, lightrag and openviking** depends on whether a team-scope-only variant is acceptable, or whether
-  their access control is enough for private records.
+- **S2 settled on 2026-12-12 (§6.1):** openviking runs in S2 (accounts, users, ACL); graphrag (no server) and
+  lightrag (no private scope inside a workspace) do not. Maintainers may still propose a team-scope-only variant.
+- **Letta:** pinned V1 server, retired upstream (§6.1); maintainers are asked whether they accept that or prefer exclusion.
 - **Agent turn limit and session time cap** values are set in the preregistration.

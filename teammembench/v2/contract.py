@@ -232,16 +232,33 @@ class SystemEntry:
     native_delete: str  # yes | no | to_confirm
     notes: str = ""
     open_questions: tuple[str, ...] = field(default_factory=tuple)
+    # S2 evidence, checked against each project's own repository and docs (2026-12-12):
+    s2_server: str = ""  # what serves S2 in the open-source package
+    s2_team: str = ""  # documented team feature | multi-user primitive | harness composition | none
+    s2_enforced_by: str = ""  # system (the server enforces per-user access) | harness (the adapter's id choice) | ""
+    sources: tuple[str, ...] = field(default_factory=tuple)
+
+
+TEAM_FEATURE, PRIMITIVE, COMPOSED = "documented team feature", "multi-user primitive", "harness composition"
 
 
 SETUP_MATRIX: tuple[SystemEntry, ...] = (
     SystemEntry("chroma", "Vector and hybrid", "chromadb",
                 {"S1": YES, "S2": YES, "S3": YES},
-                "one Chroma server; tenant per org, collection per scope (private:<person>, team)", False, True, YES),
+                "one Chroma server; tenant per org, collection per scope (private:<person>, team)", False, True, YES,
+                s2_server="`chroma run` server, HttpClient; no built-in auth since v1.0 (proxy recommended)",
+                s2_team=PRIMITIVE, s2_enforced_by="harness",
+                sources=("https://docs.trychroma.com/docs/run-chroma/client-server",
+                         "https://docs.trychroma.com/reference/server-env-vars.md",
+                         "https://cookbook.chromadb.dev/security/auth-1.0.x")),
     SystemEntry("langmem", "Vector and hybrid", "langmem + langgraph store",
                 {"S1": YES, "S2": YES, "S3": YES},
                 "shared LangGraph store (Postgres); namespace (org, team) and (org, user, <person>)", True, True, YES,
-                notes="LLM extraction used through its memory manager; plain store mode is a second variant only if maintainers ask."),
+                notes="LLM extraction used through its memory manager; plain store mode is a second variant only if maintainers ask.",
+                s2_server="no server of its own; LangGraph PostgresStore shared by every agent (MIT)",
+                s2_team=TEAM_FEATURE, s2_enforced_by="harness",
+                sources=("https://raw.githubusercontent.com/langchain-ai/langmem/main/docs/docs/guides/memory_tools.md",
+                         "https://docs.langchain.com/langsmith/store-auth")),
     SystemEntry("qmd", "Vector and hybrid", "qmd (real package, tobi/qmd)",
                 {"S1": YES, "S2": NO, "S3": YES},
                 "not run: single-user local index over markdown collections", False, False, YES,
@@ -260,30 +277,75 @@ SETUP_MATRIX: tuple[SystemEntry, ...] = (
                                 "directly, which is a departure to log.",)),
     SystemEntry("mem0", "LLM extraction and graphs", "mem0ai (OSS)",
                 {"S1": YES, "S2": YES, "S3": YES},
-                "one mem0 OSS server; user_id per person, agent_id per agent, team memory under a shared user_id", True, True, YES),
+                "one mem0 OSS server; user_id per person, agent_id per agent, team memory under a shared user_id", True, True, YES,
+                notes="The server authenticates callers, but API keys are not bound to a user_id: any authenticated caller "
+                      "can read any user's memories. Team memory under a shared user_id is a workaround (departure).",
+                s2_server="self-hosted FastAPI server + dashboard (Docker, Postgres/pgvector), auth on by default",
+                s2_team=COMPOSED, s2_enforced_by="harness",
+                sources=("https://raw.githubusercontent.com/mem0ai/mem0/main/server/README.md",
+                         "https://raw.githubusercontent.com/mem0ai/mem0/main/server/main.py",
+                         "https://raw.githubusercontent.com/mem0ai/mem0/main/server/auth.py")),
     SystemEntry("graphrag", "LLM extraction and graphs", "graphrag (Microsoft, real package)",
-                {"S1": YES, "S2": TBC, "S3": YES},
-                "one index has no per-user access control; S2 only if a team-scope-only variant is accepted", True, False, NO,
-                notes="Batch indexer: re-index or incremental update after each session, per maintainers' guidance."),
+                {"S1": YES, "S2": NO, "S3": YES},
+                "not run: a library and batch indexing CLI with no server or per-user access", True, False, NO,
+                notes="Batch indexer: re-index or incremental update after each session, per maintainers' guidance.",
+                sources=("https://raw.githubusercontent.com/microsoft/graphrag/main/README.md",)),
     SystemEntry("lightrag", "LLM extraction and graphs", "lightrag-hku",
-                {"S1": YES, "S2": TBC, "S3": YES},
-                "LightRAG server workspaces separate data but have no per-user ACL inside a workspace", True, False, YES),
+                {"S1": YES, "S2": NO, "S3": YES},
+                "not run: workspaces isolate server instances, but inside one every user sees everything (no private "
+                "scope; issue #2220)", True, False, YES,
+                sources=("https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md",
+                         "https://github.com/HKUDS/LightRAG/issues/2220")),
     SystemEntry("cognee", "LLM extraction and graphs", "cognee",
                 {"S1": YES, "S2": YES, "S3": YES},
-                "cognee backend access control: user per person, dataset per scope with permissions", True, True, YES),
+                "cognee backend access control: user per person, dataset per scope with permissions", True, True, YES,
+                s2_server="cognee API server with ENABLE_BACKEND_ACCESS_CONTROL=true",
+                s2_team=TEAM_FEATURE, s2_enforced_by="system",
+                sources=("https://docs.cognee.ai/core-concepts/multi-user-mode/permissions-system/overview",
+                         "https://raw.githubusercontent.com/topoteretes/cognee/main/cognee/api/v1/permissions/routers/get_permissions_router.py")),
     SystemEntry("graphiti", "LLM extraction and graphs", "graphiti-core",
                 {"S1": YES, "S2": YES, "S3": YES},
                 "one graph database; group_id per scope (private:<person>, team)", True, True, YES,
-                notes="Embedded Kuzu for S1; Neo4j or FalkorDB server for S2."),
-    SystemEntry("letta", "Agent memory frameworks", "letta (server) + letta-client",
+                notes="Embedded Kuzu for S1; one shared Neo4j or FalkorDB database for S2, used through graphiti-core. "
+                      "The repo's REST and MCP servers are reference code, not production (no auth; any caller can read "
+                      "or delete any group_id), so they are not used.",
+                s2_server="graphiti-core against one shared graph database (Neo4j / FalkorDB)",
+                s2_team=PRIMITIVE, s2_enforced_by="harness",
+                sources=("https://raw.githubusercontent.com/getzep/graphiti/main/README.md",
+                         "https://help.getzep.com/graphiti/core-concepts/graph-namespacing")),
+    SystemEntry("letta", "Agent memory frameworks", "letta V1 API server, pinned to its last release + letta-client",
                 {"S1": YES, "S2": YES, "S3": YES},
-                "one Letta server; agent per person, shared memory blocks for the team", True, False, YES),
+                "one Letta server; agent per person, shared memory blocks for the team", True, False, YES,
+                notes="Upstream retired the V1 API server (archive branch; last PyPI release 0.34.12, 2026-10-12). The "
+                      "current Letta Code is an agent harness that runs its own agent loop and uses MemFS instead of "
+                      "memory blocks; running it would replace the benchmark's agent (fairness rule: same agent for "
+                      "every system), so the V1 server is pinned and reported as a retired release.",
+                open_questions=("Ask Letta's maintainers whether they accept a run of the pinned V1 server, or prefer "
+                                "exclusion; record the answer.",),
+                s2_server="Letta V1 API server (Docker or `letta server`), pinned",
+                s2_team=TEAM_FEATURE, s2_enforced_by="harness",
+                sources=("https://raw.githubusercontent.com/letta-ai/letta/main/README.md",
+                         "https://docs.letta.com/tutorials/shared-memory-blocks",
+                         "https://docs.letta.com/letta-code/memfs/index.md")),
     SystemEntry("hindsight", "Agent memory frameworks", "hindsight server + hindsight-client",
                 {"S1": YES, "S2": YES, "S3": YES},
-                "one server; memory bank per person plus a team bank", True, True, TBC),
+                "one server; memory bank per person plus a team bank", True, True, TBC,
+                notes="Banks are strictly isolated; a team bank read by every agent is the harness's composition. "
+                      "Self-hosted tenant extensions isolate per Postgres schema; no per-bank ACL found.",
+                s2_server="Hindsight API server (Docker, Postgres/pgvector)",
+                s2_team=COMPOSED, s2_enforced_by="harness",
+                sources=("https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md",
+                         "https://hindsight.vectorize.io/developer/extensions")),
     SystemEntry("openviking", "Agent memory frameworks", "openviking server + client",
-                {"S1": YES, "S2": TBC, "S3": YES},
-                "viking:// subtrees per scope; multi-user access control to confirm", True, False, TBC),
+                {"S1": YES, "S2": YES, "S3": YES},
+                "one OpenViking server; account per org, user per person (private memories), team knowledge in "
+                "shared resources with ACL", True, False, TBC,
+                notes="Memories are per user and cannot be shared; team records go to viking://resources/ under the "
+                      "account, with ACL grants. AGPL-3.0.",
+                s2_server="openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys)",
+                s2_team=TEAM_FEATURE, s2_enforced_by="system",
+                sources=("https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md",
+                         "https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md")),
     SystemEntry("graphify", "Code graphs", "graphify (real package)",
                 {"S1": TBC, "S2": NO, "S3": TBC},
                 "not run: local graph over a checkout", False, False, NO,
@@ -318,5 +380,21 @@ def matrix_markdown() -> str:
     return "\n".join(rows)
 
 
+def s2_markdown() -> str:
+    """The S2 evidence table used in ADAPTER_SPEC.md §6.1 (regenerate with `python -m teammembench.v2.contract`)."""
+    rows = ["| System | S2 | Server in the open-source package | Team memory | Per-user access enforced by | Sources |",
+            "| --- | --- | --- | --- | --- | --- |"]
+    label = {YES: "yes", NO: "no", TBC: "to confirm"}
+    for e in SETUP_MATRIX:
+        if e.setups["S2"] == NO and not e.sources:
+            continue
+        links = " ".join(f"[{i}]({u})" for i, u in enumerate(e.sources, 1))
+        rows.append(f"| {e.system} | {label[e.setups['S2']]} | {e.s2_server or '—'} | {e.s2_team or '—'} | "
+                    f"{e.s2_enforced_by or '—'} | {links} |")
+    return "\n".join(rows)
+
+
 if __name__ == "__main__":  # pragma: no cover
     print(matrix_markdown())
+    print()
+    print(s2_markdown())
