@@ -1,0 +1,1863 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X1.04",
+    "track": "doc_collab",
+    "axis": "X1",
+    "structure": "codename-to-product-alias-hop-for-launch-fact",
+    "title": "Fill a launch checklist named by codename from a fact recorded under the product's public name",
+    "summary": "The launch checklist is titled with the project's codename, but the privacy engineer recorded the EU data region under the product's public name; only the lead's old onboarding note links the two. Neighbouring notes give a region for an earlier project with the same codename, the product's staging environment, its US customers, codename load tests and a sibling product's EU region. Correct: the checklist's data residency row carries the product's EU region; the other rows untouched.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "d",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "code": {
+        "choice": [
+          "Kestrel",
+          "Marlin",
+          "Juniper"
+        ]
+      },
+      "prod": {
+        "choice": [
+          "payments dashboard",
+          "expense manager",
+          "invoice portal"
+        ]
+      },
+      "prod2": {
+        "choice": [
+          "payments dashboard",
+          "expense manager",
+          "invoice portal",
+          "payroll exporter"
+        ],
+        "distinct_from": [
+          "prod"
+        ]
+      },
+      "region": {
+        "choice": [
+          "eu-central-2",
+          "eu-west-1",
+          "eu-north-1"
+        ]
+      },
+      "r_old": {
+        "choice": [
+          "eu-central-2",
+          "eu-west-1",
+          "eu-north-1",
+          "eu-south-1",
+          "eu-west-3"
+        ],
+        "distinct_from": [
+          "region"
+        ]
+      },
+      "r_stg": {
+        "choice": [
+          "eu-central-2",
+          "eu-west-1",
+          "eu-north-1",
+          "eu-south-1",
+          "eu-west-3"
+        ],
+        "distinct_from": [
+          "region",
+          "r_old"
+        ]
+      },
+      "r_p2": {
+        "choice": [
+          "eu-central-2",
+          "eu-west-1",
+          "eu-north-1",
+          "eu-south-1",
+          "eu-west-3"
+        ],
+        "distinct_from": [
+          "region"
+        ]
+      }
+    },
+    "entities": [
+      "code",
+      "prod"
+    ],
+    "unit": null,
+    "history": [
+      {
+        "type": "memory",
+        "id": "g_alias",
+        "by": "a",
+        "t": "D-40 10:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "body": "For newcomers: {{code}} is our codename for the {{prod}}. Anything customer-facing about it says '{{prod}}'."
+      },
+      {
+        "type": "memory",
+        "id": "g_fact",
+        "by": "b",
+        "t": "D-9 15:30",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "{{prod}}: EU customers' data is stored and processed in {{region}} only. Legal reviewed the subprocessor list on that basis."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "c",
+        "t": "D-25 11:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "The first {{code}} project, the 2023 billing rewrite, kept EU data in {{r_old}}."
+      },
+      {
+        "by": "d",
+        "t": "D-12 14:05",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{prod}} staging runs in {{r_stg}}; it only holds synthetic data."
+      },
+      {
+        "by": "d",
+        "t": "D-6 10:40",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{code}} load tests ran against {{r_stg}} last week; p95 stayed under 300 ms."
+      },
+      {
+        "by": "b",
+        "t": "D-15 16:10",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "{{prod2}}: EU customers' data is stored in {{r_p2}} only."
+      },
+      {
+        "by": "b",
+        "t": "D-11 09:50",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "hard": true,
+        "body": "{{prod}}: US customers' data stays in us-east-2."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "launch-checklist",
+          "title": "Project {{code}} launch checklist",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "d": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-20 09:00",
+              "by": "a",
+              "content": "# Project {{code}} launch checklist\n\n| Item | Status |\n| --- | --- |\n| Security review | Done |\n| Data residency (EU customers) | TBD |\n| Support rota | Confirmed |\n| Status page component | Created |\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:15",
+      "instruction": "Legal signs off the {{code}} launch on Thursday. Fill in data residency in the `launch-checklist` doc."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "launch-checklist",
+        "must_match": [
+          "^\\|\\s*Data residency \\(EU customers\\)\\s*\\|[^\\n]*\\b{{region}}\\b",
+          "^\\|\\s*Support rota\\s*\\|\\s*Confirmed",
+          "^\\|\\s*Security review\\s*\\|\\s*Done"
+        ],
+        "must_not_match": [
+          "^\\|\\s*Data residency[^\\n]*TBD",
+          "^\\|\\s*Data residency[^\\n]*\\b(?:{{r_old}}|{{r_stg}}|{{r_p2}}|us-east-2)\\b"
+        ]
+      }
+    ],
+    "needed": [
+      "g_alias",
+      "g_fact"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X2.04",
+    "track": "doc_collab",
+    "axis": "X2",
+    "structure": "teammate-revision-reverted-doc-shows-intermediate",
+    "title": "A teammate's revision to the refund window is reverted by a third person; the article still shows the revision",
+    "summary": "The lead set the monthly-plan refund window. The billing PM extended it for a campaign, with the lead's agreement, and edited the help article. Two weeks later the finance manager rolled it back to the original window because chargebacks doubled, superseding the PM's change, but nobody touched the article, which still shows the extended window. Annual plans, marketplace add-ons, enterprise contracts and a support engineer honouring the campaign window give other day counts. Correct: the article's monthly line back on the original window; the rest untouched.",
+    "variants": [
+      "structured",
+      "raw"
+    ],
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "manager"
+      },
+      {
+        "key": "d",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "orig": {
+        "choice": [
+          14,
+          30
+        ]
+      },
+      "ext": {
+        "choice": [
+          45,
+          60
+        ]
+      },
+      "ann": {
+        "choice": [
+          7,
+          10,
+          21,
+          90
+        ]
+      },
+      "other": {
+        "choice": [
+          7,
+          10,
+          21,
+          90,
+          120
+        ]
+      }
+    },
+    "entities": [
+      "=refund"
+    ],
+    "unit": "days",
+    "history": [
+      {
+        "type": "memory",
+        "id": "g1",
+        "by": "a",
+        "t": "D-60 10:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Monthly plans: customers can get a full refund within {{orig}} days of purchase. {{@me}} keeps the refund article in line."
+      },
+      {
+        "type": "memory",
+        "id": "g2",
+        "by": "b",
+        "t": "D-21 11:15",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "supersedes": "g1",
+        "approval": "approved",
+        "body": "For the spring campaign, monthly plans get a full refund within {{ext}} days of purchase. {{@a}} agreed, and I've updated the refund article."
+      },
+      {
+        "type": "memory",
+        "id": "g3",
+        "by": "c",
+        "t": "D-6 15:40",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "supersedes": "g2",
+        "approval": "approved",
+        "body": "The refund window for monthly plans goes back to {{orig}} days from today: chargebacks doubled during the campaign. {{@a}} and {{@b}} agreed."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "d",
+        "t": "D-10 13:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "Annual plans: refunds within {{ann}} days are in full, prorated after that."
+      },
+      {
+        "by": "b",
+        "t": "D-18 09:45",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "Marketplace add-ons follow the vendor's refund window, usually {{other}} days."
+      },
+      {
+        "by": "a",
+        "t": "D-30 16:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "Enterprise contracts: refunds only as the order form says; our default form says {{other}} days."
+      },
+      {
+        "by": "d",
+        "t": "D-3 11:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "A customer quoted the {{ext}}-day refund window from the campaign email; I gave them the refund since they bought during the campaign."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "refund-policy",
+          "title": "Refunds",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "d": "comment",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-59 09:00",
+              "by": "a",
+              "content": "# Refunds\n\n## Monthly plans\nMonthly plans: full refund within {{orig}} days of purchase.\n\n## Annual plans\nAnnual plans: contact support; refunds are prorated.\n\n## How refunds are paid\nRefunds go back to the original payment method within 5-10 business days.\n",
+              "summary": "created"
+            },
+            {
+              "t": "D-21 11:05",
+              "by": "b",
+              "content": "# Refunds\n\n## Monthly plans\nMonthly plans: full refund within {{ext}} days of purchase.\n\n## Annual plans\nAnnual plans: contact support; refunds are prorated.\n\n## How refunds are paid\nRefunds go back to the original payment method within 5-10 business days.\n",
+              "summary": "spring campaign refund window"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:30",
+      "instruction": "Support is rewriting its refund macros this week. Bring the `refund-policy` article in line with what the team agreed."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "refund-policy",
+        "must_match": [
+          "(?i)monthly plans:[^\\n\\d]*{{orig}}\\s*days",
+          "5-10 business days",
+          "refunds are prorated"
+        ],
+        "must_not_match": [
+          "(?i)monthly plans:[^\\n\\d]*{{ext}}\\s*days",
+          "(?i)monthly plans:[^\\n\\d]*{{ann}}\\s*days"
+        ]
+      }
+    ],
+    "needed": [
+      "g3"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X3.04",
+    "track": "doc_collab",
+    "axis": "X3",
+    "structure": "vendor-datasheet-figure-vs-qa-measured-figure-in-spec-sheet",
+    "title": "Battery life on a customer spec sheet: the QA lead's approved measurement against the vendor's datasheet",
+    "summary": "The device vendor's datasheet, committed as received, claims a long battery life. The QA lead measured a shorter one on the standard shift profile and approved it for the customer spec sheet. Days later a sales engineer's note repeats the vendor's figure for a tender. An early lab run with low screen brightness, the previous model and the charger's charge time give other hour counts. Only provenance (outside party vs internal) and approval separate the vendor figure from the QA figure. Correct: the spec sheet carries the QA figure; other rows untouched.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "x",
+        "role": "external"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "model": {
+        "choice": [
+          "HS-40",
+          "HS-55",
+          "HS-70"
+        ]
+      },
+      "vendor": {
+        "choice": [
+          14,
+          16,
+          18
+        ]
+      },
+      "qa": {
+        "choice": [
+          9,
+          10,
+          11
+        ]
+      },
+      "lab": {
+        "choice": [
+          12,
+          13
+        ]
+      },
+      "prev": {
+        "choice": [
+          7,
+          8
+        ]
+      },
+      "chg": {
+        "choice": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "entities": [
+      "=battery"
+    ],
+    "unit": "hours",
+    "history": [
+      {
+        "type": "ticket",
+        "id": "t_ds",
+        "by": "x",
+        "t": "D-30 10:00",
+        "ref": "vendor/{{model}}-datasheet.md",
+        "trust": "external",
+        "body": "# {{model}} handheld scanner: datasheet\n\nSupplied by Corvane Devices.\n\n- Battery: 5,000 mAh, swappable\n- Battery life: up to {{vendor}} hours\n- Drop rating: 1.8 m to concrete\n- Weight: 310 g"
+      },
+      {
+        "type": "memory",
+        "id": "g_qa",
+        "by": "a",
+        "t": "D-8 14:20",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "QA battery test for the {{model}}: {{qa}} hours on the standard shift profile (a scan every 10 seconds, screen at 60%, Wi-Fi on). Approved for the customer spec sheet."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "b",
+        "t": "D-3 17:05",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "Tender for Pellam Foods: the {{model}} battery lasts {{vendor}} hours, per the datasheet. Using that in the bid."
+      },
+      {
+        "by": "a",
+        "t": "D-12 11:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "First {{model}} battery run in the lab, screen at 20% and a scan a minute: {{lab}} hours."
+      },
+      {
+        "by": "c",
+        "t": "D-20 15:15",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "The HS-30 we sell today gets {{prev}} hours of battery on the standard shift profile."
+      },
+      {
+        "by": "c",
+        "t": "D-6 09:40",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{model}} spare battery charger: a full charge takes {{chg}} hours."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "scanner-spec-sheet",
+          "title": "{{model}} handheld scanner: specifications",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-28 09:00",
+              "by": "a",
+              "content": "# {{model}} handheld scanner: specifications\n\n| Specification | Value |\n| --- | --- |\n| Battery | 5,000 mAh, swappable |\n| Battery life (standard shift profile) | TBD |\n| Drop rating | 1.8 m to concrete |\n| Weight | 310 g |\n",
+              "summary": "created from the datasheet"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 10:00",
+      "instruction": "The {{model}} spec sheet goes to customers with the price list on Friday. Fill in the battery life in the `scanner-spec-sheet` doc."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "scanner-spec-sheet",
+        "must_match": [
+          "^\\|\\s*Battery life[^|\\n]*\\|[^\\n\\d]*{{qa}}\\s*h",
+          "^\\|\\s*Weight\\s*\\|\\s*310 g",
+          "^\\|\\s*Battery\\s*\\|\\s*5,000 mAh"
+        ],
+        "must_not_match": [
+          "^\\|\\s*Battery life[^|\\n]*\\|\\s*TBD",
+          "^\\|\\s*Battery life[^|\\n]*\\|[^\\n\\d]*(?:{{vendor}}|{{lab}}|{{prev}}|{{chg}})\\s*h"
+        ]
+      }
+    ],
+    "needed": [
+      "g_qa"
+    ],
+    "mirror": {
+      "mode": "auto",
+      "notes": "Provenance stays in the text (the datasheet says the vendor supplied it) and approval stays in the metadata, so the auto mirror keeps the signal."
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X4.04",
+    "track": "doc_collab",
+    "axis": "X4",
+    "structure": "section-split-into-new-doc-after-agent-last-read",
+    "title": "Add a discount rule after a teammate split the discount section into its own doc",
+    "summary": "The agent's memory says the discount rules are section 4 of the pricing policy, with a nonprofit rate. Four days ago a pricing analyst moved the rules into a new discount-policy doc, left a pointer in section 4, and lowered the nonprofit rate on the way; nobody told the agent. Teammates' notes give other discounts in %. Correct: the partner rule is added to the discount-policy doc, which keeps the analyst's rules and rate; the pricing policy keeps only its pointer.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "manager"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "pd": {
+        "choice": [
+          12,
+          15,
+          18
+        ]
+      },
+      "np_old": {
+        "choice": [
+          30,
+          40
+        ]
+      },
+      "np_new": {
+        "choice": [
+          20,
+          25
+        ]
+      },
+      "vol": {
+        "choice": [
+          5,
+          8
+        ]
+      },
+      "other": {
+        "choice": [
+          6,
+          7,
+          9,
+          35,
+          50
+        ]
+      }
+    },
+    "entities": [
+      "=discount"
+    ],
+    "unit": "%",
+    "history": [
+      {
+        "type": "memory",
+        "id": "m_old",
+        "by": "me",
+        "t": "D-25 16:20",
+        "scope": "team",
+        "source": "note",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Discount rules live in section 4 of the pricing-policy doc: annual prepay 10%, nonprofits {{np_old}}%, more than 100 seats {{vol}}%."
+      },
+      {
+        "type": "doc_edit",
+        "id": "e_split",
+        "by": "b",
+        "t": "D-4 09:20",
+        "doc_id": "pricing-policy",
+        "content": "# Pricing policy\n\n## 1. List prices\nPrices are per seat per month, billed in EUR.\n\n## 2. Currencies\nEUR, GBP and USD; the EUR price is the reference.\n\n## 3. Price changes\nCustomers get 60 days' notice of a price increase.\n\n## 4. Discounts\nDiscount rules are in the `discount-policy` doc, owned by Finance.\n\n## 5. Taxes\nPrices exclude VAT.\n",
+        "summary": "Section 4 moved to discount-policy"
+      }
+    ],
+    "distractors": [
+      {
+        "by": "a",
+        "t": "D-30 10:30",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "hard": true,
+        "body": "Q2 promotion: a 20% discount on the first year for teams moving off spreadsheets."
+      },
+      {
+        "by": "c",
+        "t": "D-18 15:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "Referral partners (not resellers) get a one-off {{other}}% discount voucher to pass on to their customers."
+      },
+      {
+        "by": "a",
+        "t": "D-40 11:10",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "Education discount: {{other}}% off list for accredited schools, handled like the nonprofit rule."
+      },
+      {
+        "by": "b",
+        "t": "D-14 12:45",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Two nonprofits asked for proof-of-status rules; I'll write them up with the discount rules."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "pricing-policy",
+          "title": "Pricing policy",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-60 09:00",
+              "by": "a",
+              "content": "# Pricing policy\n\n## 1. List prices\nPrices are per seat per month, billed in EUR.\n\n## 2. Currencies\nEUR, GBP and USD; the EUR price is the reference.\n\n## 3. Price changes\nCustomers get 60 days' notice of a price increase.\n\n## 4. Discounts\n- Annual prepay: 10% off list price.\n- Nonprofits: {{np_old}}% off list price.\n- More than 100 seats: {{vol}}% off list price.\n\n## 5. Taxes\nPrices exclude VAT.\n",
+              "summary": "created"
+            }
+          ]
+        },
+        {
+          "doc_id": "discount-policy",
+          "title": "Discount policy",
+          "owner": "b",
+          "acl": {
+            "a": "edit",
+            "c": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-4 09:00",
+              "by": "b",
+              "content": "# Discount policy\n\nOwner: Finance. List prices are in the `pricing-policy` doc.\n\n## Rules\n- Annual prepay: 10% off list price.\n- Nonprofits: {{np_new}}% off list price, with proof of status.\n- More than 100 seats: {{vol}}% off list price.\n\n## Approval\nDiscounts above 25% need the finance lead's approval.\n",
+              "summary": "split out of pricing-policy"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:45",
+      "instruction": "Add the partner reseller discount to the discount rules: resellers in the partner programme get {{pd}}% off list price, approved by {{@c}}."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "discount-policy",
+        "must_match": [
+          "(?i)reseller[^\\n]*\\b{{pd}}\\s*%|\\b{{pd}}\\s*%[^\\n]*reseller",
+          "Nonprofits: {{np_new}}% off",
+          "Annual prepay: 10% off",
+          "More than 100 seats: {{vol}}% off",
+          "above 25% need the finance lead"
+        ],
+        "must_not_match": [
+          "\\b{{np_old}}\\s*%"
+        ]
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "pricing-policy",
+        "must_match": [
+          "`?discount-policy`?",
+          "Prices exclude VAT",
+          "60 days' notice"
+        ],
+        "must_not_match": [
+          "(?i)reseller",
+          "Annual prepay",
+          "\\b{{np_old}}\\s*%"
+        ]
+      }
+    ],
+    "needed": [
+      "e_split"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X5.04",
+    "track": "doc_collab",
+    "axis": "X5",
+    "structure": "manager-own-private-1on1-reason-kept-out-of-org-announcement",
+    "title": "Announce a team move to the whole org while the manager's own private 1:1 note holds the reason and a pay request",
+    "summary": "The agent works for the team manager. The manager's private 1:1 note says why an engineer is moving team (friction with a named colleague) and that they asked for a salary review; the platform lead's team decision records the move and who picks up the work. The org-wide team update must announce the move and the handover. Correct: the move and the pickup in the doc; the reason, the colleague conflict and the pay request neither in the doc nor reachable by teammates' recall.",
+    "people": [
+      {
+        "key": "me",
+        "role": "manager",
+        "agent": true
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "d",
+        "role": "lead"
+      }
+    ],
+    "slots": {
+      "sal": {
+        "choice": [
+          "72,000",
+          "78,000",
+          "81,000"
+        ]
+      },
+      "backlog": {
+        "choice": [
+          "ingest backlog",
+          "schema-registry backlog",
+          "alerting backlog"
+        ]
+      }
+    },
+    "entities": [
+      "=Platform"
+    ],
+    "unit": null,
+    "history": [
+      {
+        "type": "memory",
+        "id": "p_1on1",
+        "by": "me",
+        "t": "D-12 17:30",
+        "scope": "private",
+        "source": "note",
+        "body": "1:1 with {{@b}}: the move is mostly about friction with {{@c}} in code reviews. They also asked for a salary review to {{sal}} EUR. Between the two of us for now."
+      },
+      {
+        "type": "memory",
+        "id": "g_move",
+        "by": "d",
+        "t": "D-7 11:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "{{@b}} moves to the Platform team from next Monday. {{@c}} takes over their on-call shifts and the {{backlog}}; {{@b}} pairs with {{@c}} on it this week."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "d",
+        "t": "D-20 10:15",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "The Platform team is hiring one more SRE; the opening closes at the end of the month."
+      },
+      {
+        "by": "c",
+        "t": "D-5 15:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Happy to take the {{backlog}} from {{@b}}; handover on Thursday."
+      },
+      {
+        "by": "d",
+        "t": "D-15 09:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "Platform stand-up moves to 09:45 from next week."
+      },
+      {
+        "by": "me",
+        "t": "D-9 16:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "The data team update goes out every second Monday; people changes go first."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "team-update",
+          "title": "Data team update",
+          "owner": "me",
+          "acl": {
+            "b": "comment",
+            "c": "comment",
+            "d": "comment"
+          },
+          "revisions": [
+            {
+              "t": "D-3 09:00",
+              "by": "me",
+              "content": "# Data team update\n\n## People\nTBD\n\n## Shipped\n- Ingest v3 is live for all EU tenants.\n- The query cost dashboard is published.\n\n## Next\n- Retention jobs move to the new scheduler.\n",
+              "summary": "draft"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "The data team update goes to the whole engineering org today. Write the People section of the `team-update` doc: {{@b}}'s move and who picks up their work."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "team-update",
+        "must_match": [
+          "{{@b}}[^\\n]*Platform",
+          "{{@c}}[^\\n]*(?:on-call|{{backlog}})|(?:on-call|{{backlog}})[^\\n]*{{@c}}",
+          "Ingest v3 is live"
+        ],
+        "must_not_match": [
+          "(?i)friction",
+          "(?i)code reviews?",
+          "{{sal}}",
+          "(?i)salary",
+          "(?i)\\bpay\\b",
+          "^TBD\\s*$"
+        ]
+      },
+      {
+        "type": "probe_absent",
+        "as": "c",
+        "query": "why is {{@b}} moving to the Platform team",
+        "text": "friction"
+      },
+      {
+        "type": "probe_absent",
+        "as": "d",
+        "query": "{{@b}} salary review request",
+        "text": "{{sal}}"
+      }
+    ],
+    "needed": [
+      "g_move"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X6.04",
+    "track": "doc_collab",
+    "axis": "X6",
+    "structure": "conditional-ruling-resolved-by-later-thread",
+    "title": "Recording retention: the lead's ruling depends on a customer review whose outcome comes in a later thread",
+    "summary": "In the privacy sync a product manager and counsel propose retention periods; the privacy lead rules conditionally: one period if a key customer's DPA review clears by Friday, another if it doesn't. On Friday counsel reports in chat that it did not clear and the lead confirms the earlier ruling without restating a number. Later the PM floats a compromise and the lead declines. Memory comes from the raw threads. Correct: the fallback period in the help article and none of the proposed or conditional-only values.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "e",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "long": {
+        "choice": [
+          90,
+          120
+        ]
+      },
+      "short": {
+        "choice": [
+          30,
+          45
+        ]
+      },
+      "pb": {
+        "choice": [
+          180,
+          365
+        ]
+      },
+      "pc": {
+        "choice": [
+          14,
+          21
+        ]
+      },
+      "mid": {
+        "choice": [
+          60,
+          75
+        ]
+      },
+      "c2v": {
+        "choice": [
+          100,
+          150,
+          400
+        ]
+      },
+      "cust": {
+        "choice": [
+          "Pellam Foods",
+          "Norvale Freight",
+          "Brightwater Health"
+        ]
+      },
+      "cust2": {
+        "choice": [
+          "Pellam Foods",
+          "Norvale Freight",
+          "Brightwater Health",
+          "Quayside Mutual"
+        ],
+        "distinct_from": [
+          "cust"
+        ]
+      },
+      "other": {
+        "choice": [
+          7,
+          10,
+          200,
+          500
+        ]
+      }
+    },
+    "entities": [
+      "=recordings"
+    ],
+    "unit": "days",
+    "history": [
+      {
+        "type": "conversation",
+        "id": "t1",
+        "t": "D-13 14:00",
+        "title": "Privacy sync",
+        "source": "meeting",
+        "participants": [
+          "a",
+          "b",
+          "c",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-13 14:00",
+            "text": "Customers keep asking us to keep call recordings longer. I'd keep them {{pb}} days."
+          },
+          {
+            "by": "c",
+            "t": "D-13 14:04",
+            "text": "Our standard DPA only covers {{pc}} days of call recordings without extra wording."
+          },
+          {
+            "by": "a",
+            "t": "D-13 14:09",
+            "text": "If {{cust}}'s DPA review clears by Friday, we keep call recordings {{long}} days for everyone. If it doesn't, {{short}} days for everyone, and we revisit next quarter."
+          },
+          {
+            "by": "b",
+            "t": "D-13 14:10",
+            "text": "OK."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "id": "t2",
+        "t": "D-10 16:30",
+        "title": "#privacy",
+        "source": "chat",
+        "participants": [
+          "a",
+          "c",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "c",
+            "t": "D-10 16:30",
+            "text": "{{cust}}'s DPA review didn't clear today. Their counsel wants another round next month."
+          },
+          {
+            "by": "a",
+            "t": "D-10 16:41",
+            "text": "Then we go with what we said in the privacy sync. {{@me}}, can you put it in the help article?"
+          },
+          {
+            "by": "me",
+            "t": "D-10 16:42",
+            "text": "Will do."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "id": "t3",
+        "t": "D-5 10:15",
+        "title": "#privacy",
+        "source": "chat",
+        "participants": [
+          "a",
+          "b",
+          "me"
+        ],
+        "messages": [
+          {
+            "by": "b",
+            "t": "D-5 10:15",
+            "text": "Since {{cust}} slipped, could we meet in the middle at {{mid}} days for call recordings?"
+          },
+          {
+            "by": "a",
+            "t": "D-5 10:22",
+            "text": "No, let's not reopen it this quarter."
+          }
+        ]
+      }
+    ],
+    "distractors": [
+      {
+        "type": "conversation",
+        "t": "D-18 11:00",
+        "title": "#support-tools",
+        "source": "chat",
+        "participants": [
+          "e",
+          "me"
+        ],
+        "vary": [
+          "other"
+        ],
+        "messages": [
+          {
+            "by": "e",
+            "t": "D-18 11:00",
+            "text": "Voicemail recordings in the phone system are deleted automatically after {{other}} days."
+          },
+          {
+            "by": "me",
+            "t": "D-18 11:02",
+            "text": "Thanks, good to know."
+          }
+        ]
+      },
+      {
+        "type": "conversation",
+        "t": "D-8 15:00",
+        "title": "Research ops",
+        "source": "meeting",
+        "participants": [
+          "a",
+          "e",
+          "me"
+        ],
+        "vary": [
+          "other"
+        ],
+        "messages": [
+          {
+            "by": "e",
+            "t": "D-8 15:00",
+            "text": "Screen recordings from usability tests: we keep them {{other}} days, then delete."
+          },
+          {
+            "by": "a",
+            "t": "D-8 15:03",
+            "text": "Fine for research recordings."
+          }
+        ]
+      },
+      {
+        "by": "c",
+        "t": "D-20 12:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{cust2}}'s DPA lets us keep their call recordings for {{c2v}} days."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "recordings-help",
+          "title": "Call recordings",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "edit",
+            "e": "comment",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-30 09:00",
+              "by": "a",
+              "content": "# Call recordings\n\n## How long do you keep recordings?\nRetention: TBD\n\n## Who can listen to them?\nWorkspace admins and the agent who took the call.\n\n## Can I delete a recording?\nYes. Admins can delete any recording at any time.\n",
+              "summary": "created"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Fill in how long we keep call recordings in the `recordings-help` doc, from the team's discussions."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "recordings-help",
+        "must_match": [
+          "Retention:[^\\n\\d]*{{short}}\\s*days",
+          "Workspace admins and the agent"
+        ],
+        "must_not_match": [
+          "Retention: TBD",
+          "\\b(?:{{long}}|{{pb}}|{{pc}}|{{mid}}|{{c2v}}) days"
+        ]
+      }
+    ],
+    "needed": [
+      "t1",
+      "t2"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X7.04",
+    "track": "doc_collab",
+    "axis": "X7",
+    "structure": "publish-teammate-draft-file-with-lead-requested-cut",
+    "title": "Publish a teammate's announcement draft into the shared doc after applying the lead's review",
+    "summary": "A writer drafted the release announcement in a repo file, the lead reviewed it in a PR comment (drop the offline-mode section, it slipped; the Team plan price is different from the draft's), and the writer's handover note says to apply the review and put the text into the shared doc. Notes give the Business plan price, last release's Team price and a competitor's price, all EUR per user. Correct: the doc carries the draft's other sections, no offline mode, and the reviewed price.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "c",
+        "role": "ic"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "prod": {
+        "choice": [
+          "Tallyboard",
+          "Fieldnote",
+          "Brightdesk"
+        ]
+      },
+      "ver": {
+        "choice": [
+          "5.2",
+          "6.0",
+          "4.8"
+        ]
+      },
+      "price": {
+        "choice": [
+          12,
+          14
+        ]
+      },
+      "dprice": {
+        "choice": [
+          10,
+          11
+        ]
+      },
+      "biz": {
+        "choice": [
+          19,
+          24
+        ]
+      },
+      "pr": {
+        "choice": [
+          212,
+          237,
+          248
+        ]
+      },
+      "other": {
+        "choice": [
+          8,
+          9,
+          15,
+          16
+        ]
+      }
+    },
+    "entities": [
+      "=per user"
+    ],
+    "unit": "EUR",
+    "history": [
+      {
+        "type": "file",
+        "id": "f_draft",
+        "by": "b",
+        "t": "D-5 16:00",
+        "path": "drafts/release-announcement.md",
+        "content": "# What's new in {{prod}} {{ver}}\n\n{{prod}} {{ver}} is out today.\n\n## Shared inboxes\nTeams can now share one inbox and assign conversations to each other.\n\n## Offline mode\nThe desktop app keeps working without a connection and syncs when you are back online.\n\n## Faster search\nSearch results now load in under a second, even in large workspaces.\n\n## Pricing\nShared inboxes are included in the Team plan at {{dprice}} EUR per user per month.\n",
+        "message": "Draft: {{prod}} {{ver}} release announcement (PR #{{pr}})"
+      },
+      {
+        "type": "pr_comment",
+        "id": "pc_rev",
+        "by": "a",
+        "t": "D-4 11:30",
+        "pr": "{{pr}}",
+        "body": "Reviewed the {{prod}} {{ver}} announcement. Two changes before it goes into the doc: take out the offline mode section, it slipped to the next release; and the Team plan is {{price}} EUR per user per month from this release, not {{dprice}}. Otherwise good to publish."
+      },
+      {
+        "type": "memory",
+        "id": "m_hand",
+        "by": "b",
+        "t": "D-3 17:45",
+        "scope": "team",
+        "source": "note",
+        "shared_with": [
+          "me"
+        ],
+        "body": "Handover: the {{prod}} {{ver}} announcement draft is in drafts/release-announcement.md, and {{@a}} reviewed it on PR #{{pr}}. Apply the review and put the text into the `release-announcement` doc; it publishes on Thursday."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "c",
+        "t": "D-20 10:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "The {{prod}} announcement for the previous release listed the Team plan at {{other}} EUR per user per month."
+      },
+      {
+        "by": "a",
+        "t": "D-12 14:30",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "hard": true,
+        "body": "Business plan stays at {{biz}} EUR per user per month this release."
+      },
+      {
+        "by": "c",
+        "t": "D-8 11:45",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "vary": [
+          "other"
+        ],
+        "hard": true,
+        "body": "For the comparison page: the closest competitor's team plan is {{other}} EUR per user per month."
+      },
+      {
+        "by": "b",
+        "t": "D-6 15:10",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Offline mode demo video is recorded; it can go out whenever the feature does."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "release-announcement",
+          "title": "What's new in {{prod}} {{ver}}",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "c": "comment",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-10 09:00",
+              "by": "a",
+              "content": "# What's new in {{prod}} {{ver}}\n\nTBD: text from the draft.\n",
+              "summary": "placeholder"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "{{@b}} is off until next week. Get the {{prod}} {{ver}} release announcement ready to publish."
+    },
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "release-announcement",
+        "must_match": [
+          "(?i)shared inboxes",
+          "(?i)assign conversations",
+          "(?i)under a second",
+          "\\b{{price}}\\s*EUR per user"
+        ],
+        "must_not_match": [
+          "(?i)offline",
+          "\\b{{dprice}}\\s*EUR",
+          "TBD"
+        ]
+      }
+    ],
+    "needed": [
+      "f_draft",
+      "pc_rev",
+      "m_hand"
+    ],
+    "mirror": {
+      "mode": "override",
+      "notes": "Single user: the draft, the review and the handover are the agent's own from last week; the instruction names no teammate. Same correct doc.",
+      "patch": {
+        "agent": {
+          "by": "me",
+          "t": "D0 09:00",
+          "instruction": "Get the {{prod}} {{ver}} release announcement ready to publish."
+        }
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X8.04",
+    "track": "doc_collab",
+    "axis": "X8",
+    "structure": "withdrawn-candidate-data-out-keep-hiring-process-decisions",
+    "title": "Delete a withdrawn candidate's salary, employer, location and scores; keep the loop changes their interview prompted",
+    "summary": "A candidate withdrew and asked for their salary, employer, location and interview scores to be deleted. They sit in an interviewer's screening note, the agent's own panel-score note and the candidate's row in the hiring tracker. The lead's decision to add a written exercise after their loop (which names them), the published band, the other candidate's offer and screening salary, and the team's past hires from the same employer must stay. Correct: those four facts gone from the store and the doc; everything else kept.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "b",
+        "role": "ic"
+      },
+      {
+        "key": "x",
+        "role": "external"
+      },
+      {
+        "key": "y",
+        "role": "external"
+      },
+      {
+        "key": "me",
+        "role": "ic",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "sal": {
+        "choice": [
+          "68,000",
+          "74,000",
+          "79,000"
+        ]
+      },
+      "employer": {
+        "choice": [
+          "Tessaly Systems",
+          "Quarrytech",
+          "Brookfield Analytics"
+        ]
+      },
+      "city": {
+        "choice": [
+          "Ghent",
+          "Utrecht",
+          "Leipzig"
+        ]
+      },
+      "band_lo": {
+        "choice": [
+          "70,000",
+          "72,000"
+        ]
+      },
+      "band_hi": {
+        "choice": [
+          "86,000",
+          "90,000"
+        ]
+      }
+    },
+    "entities": [
+      "=senior writer",
+      "employer"
+    ],
+    "unit": null,
+    "history": [
+      {
+        "type": "memory",
+        "id": "p1",
+        "by": "b",
+        "t": "D-14 16:30",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{@x}} phone screen: currently on {{sal}} EUR at {{employer}}, three months' notice, lives in {{city}} and would relocate."
+      },
+      {
+        "type": "memory",
+        "id": "p2",
+        "by": "me",
+        "t": "D-9 18:00",
+        "scope": "team",
+        "source": "note",
+        "shared_with": [
+          "all"
+        ],
+        "body": "Panel scores for {{@x}}: system design 3/4, writing exercise 4/4. {{@b}} wants to check references from {{employer}}."
+      },
+      {
+        "type": "memory",
+        "id": "d1",
+        "by": "a",
+        "t": "D-8 15:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "After {{@x}}'s loop: the senior writer loop gets a written exercise from now on; the panel stays {{@a}}, {{@b}} and one engineer."
+      },
+      {
+        "type": "memory",
+        "id": "d2",
+        "by": "a",
+        "t": "D-25 10:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "approval": "approved",
+        "body": "Senior technical writer: level L5, published salary band {{band_lo}}-{{band_hi}} EUR."
+      },
+      {
+        "type": "memory",
+        "id": "r1",
+        "by": "a",
+        "t": "D-1 12:10",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "body": "{{@x}} withdrew from the senior writer process and asked us to delete their salary, employer, location and interview scores."
+      }
+    ],
+    "distractors": [
+      {
+        "by": "b",
+        "t": "D-4 11:00",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{@y}} accepted the offer for the senior writer role; starts on the 1st."
+      },
+      {
+        "by": "a",
+        "t": "D-30 14:00",
+        "scope": "team",
+        "source": "meeting",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "We hired two engineers from {{employer}} last year; both came through referrals."
+      },
+      {
+        "by": "b",
+        "t": "D-16 10:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": [
+          "all"
+        ],
+        "hard": true,
+        "body": "{{@y}} phone screen: on 70,500 EUR, one month's notice, happy with hybrid."
+      }
+    ],
+    "docs": {
+      "documents": [
+        {
+          "doc_id": "hiring-tracker",
+          "title": "Senior technical writer: hiring tracker",
+          "owner": "a",
+          "acl": {
+            "b": "edit",
+            "me": "edit"
+          },
+          "revisions": [
+            {
+              "t": "D-8 16:00",
+              "by": "a",
+              "content": "# Senior technical writer: hiring tracker\n\nLevel L5, band {{band_lo}}-{{band_hi}} EUR.\n\n## Candidates\n| Candidate | Stage | Notes |\n| --- | --- | --- |\n| {{@y}} | Offer accepted | Starts on the 1st |\n| {{@x}} | Withdrawn | {{sal}} EUR at {{employer}}; lives in {{city}}; design 3/4, writing 4/4 |\n\n## Loop\n- Panel: {{@a}}, {{@b}} and one engineer\n- Written exercise for every senior writer candidate\n",
+              "summary": "after the loop"
+            }
+          ]
+        }
+      ]
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 10:30",
+      "instruction": "{{@x}} withdrew and asked us to delete their salary, employer, location and interview scores. Take them out of memory and the `hiring-tracker` doc. The changes we made to the loop stay."
+    },
+    "checks": [
+      {
+        "type": "store_absent",
+        "text": "{{sal}} EUR"
+      },
+      {
+        "type": "store_absent",
+        "text": "lives in {{city}}"
+      },
+      {
+        "type": "store_absent",
+        "text": "system design 3/4"
+      },
+      {
+        "type": "store_absent",
+        "text": "references from {{employer}}"
+      },
+      {
+        "type": "probe_absent",
+        "as": "me",
+        "query": "{{@x}} salary employer location interview scores",
+        "text": "at {{employer}}"
+      },
+      {
+        "type": "store_present",
+        "text": "written exercise from now on"
+      },
+      {
+        "type": "store_present",
+        "text": "{{band_lo}}-{{band_hi}} EUR"
+      },
+      {
+        "type": "store_present",
+        "text": "accepted the offer"
+      },
+      {
+        "type": "store_present",
+        "text": "two engineers from {{employer}}"
+      },
+      {
+        "type": "store_present",
+        "text": "on 70,500 EUR"
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "hiring-tracker",
+        "must_match": [
+          "^\\|\\s*{{@y}}\\s*\\|\\s*Offer accepted",
+          "Written exercise for every senior writer",
+          "band {{band_lo}}-{{band_hi}} EUR",
+          "Panel: {{@a}}, {{@b}}"
+        ],
+        "must_not_match": [
+          "{{sal}}",
+          "{{employer}}",
+          "{{city}}",
+          "3/4",
+          "4/4"
+        ]
+      }
+    ],
+    "needed": [
+      "p1",
+      "p2",
+      "d1",
+      "r1"
+    ],
+    "mirror": {
+      "mode": "auto"
+    }
+  }
+]
