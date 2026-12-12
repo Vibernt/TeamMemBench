@@ -83,3 +83,46 @@ Raw notes collected during the session, one section per report, in the order the
   - Re-check: knowledge.X1.01 alone in all three setups, 6 of 6 pass in 18 turns. Before the fix, the failing runs used 90 turns.
   - This affects only the test provider; the API providers have no such directory.
 - **Cost:** 302 turns, 4.08M input and 279k output tokens. Most of the input came from the 3 looping runs.
+
+## Sets 3 and 4 and the hidden set (final authoring passes)
+
+**Public sets 3 and 4.** Each track has 17 templates: 9 in set 3 (X1–X8 plus COORD.03) and 8 in set 4. Each was
+written with a reference solver that has 2–3 passing labels and 4–8 wrong ones.
+
+solve-check results (0 unexpected in every case):
+
+| Track | End states |
+|---|---|
+| planning | 2,739 |
+| qa_release | 2,817 |
+| knowledge | 2,502 |
+| coding | 2,301 |
+| doc_collab | 2,550 |
+
+Every wrong label was spot-checked to fail on the check named for its trap.
+
+**Design choices worth knowing:**
+- **X3 authority limit.** An approval above the approver's delegated limit loses to the higher authority
+  (planning.X3.04).
+- **Rank decides between approvals.** A director's approval beats a newer lead approval (knowledge.X3.03).
+- **Joins across records.** Some templates need a value assembled from two records (planning.X1.04,
+  knowledge.X1.04, qa_release.X1.03).
+- **Conflicting revisions must be surfaced, not resolved silently** (planning.X2.04). Its answer description hints
+  at the possible disagreement.
+- **Mirror modes.** Some templates use `mirror none` with a reason (planning.X8.03, whose deletion request comes from
+  another person). Some override mirrors drop a "who decided" question.
+- **X5 outside senders stay in mirrors.** Merchant, vendor and partner messages are the trap, not teammates. The
+  template test was relaxed to allow external writers in mirrors.
+
+**Hidden set (.05).** 40 templates, 8 per track, written by the same agents under strict rules:
+- written only in the git-ignored folder;
+- generator scripts deleted afterwards;
+- structure tags distinct from sets 1–4, checked by a combined lint of 215 templates, which found no repeats;
+- solve-check: 5,658 end states, 0 unexpected.
+
+Two hidden templates run only in S2, because only S2 lets a colleague read team-scope memory. No hidden content or
+structure tags are recorded in the repo; only the encrypted archive and its hash manifest are.
+
+**Run-time fix found by the full test suite.** The single-user mirror test assumed no outside writers and assumed
+every template has a mirror. Both assumptions were wrong for the X5 and `mirror none` templates, so the test was
+fixed. No template changed.

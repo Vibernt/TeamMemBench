@@ -753,3 +753,30 @@ Also remember that later I will pull it on a local machine which will have 64 GB
 
 ### Answer 2026-12-12T13:25:23.736Z
 This is a long autonomous run, so I'll track it with a task list. First, three facts that shape the plan: whether the Claude CLI here can serve as a test agent, what the original v2 plan says S and L contain, and how much disk and CPU this container has.
+
+---
+
+**User:** It will be using my Claude CLI uses, right? Not APIs keys for the test run here. And I don't want you to run
+all 12 tools, right? Just pick one variety from S1, S2, S3, one each, and just one model pair. Run only once, not twice.
+
+**Answer:** Yes: the test runs use the Claude CLI login (OAuth, first party); no API key is set. A new
+`--cell-setups` flag picks one system per setup: harness_auto_md S1, chroma S2, flat_md_rg S3, with one model, one
+repeat and no baselines.
+
+Result: 27 runs in about 8 min, all sandboxed. Pass counts: flat_md_rg 9/9, harness_auto_md 6/9, chroma 5/9. The
+failures were real model errors.
+
+A CLI test-provider fault (a random temp working directory each turn) made 3 runs loop to the turn cap. It was fixed,
+and a re-check of that one template passed 6/6.
+
+**User:** Once this is complete, how much will the small and the large version take on my Mac with 64 GB memory etc.?
+
+**Answer:** Runs wait on the model API, so time ≈ runs × run time ÷ runs in flight; about 12 in flight is realistic on
+that Mac.
+
+| Size | Runs (1 repeat / 2 repeats) | Small model, 2 repeats | Large model, 2 repeats |
+|---|---|---|---|
+| S | 3,438 / 6,473 | about 4.5 h at 12 in flight (2.3 h at 24) | about 17 h at 12 (8.5 h at 24) |
+| L | 6,890 / 12,939 | about 9 h at 12 (4.5 h at 24) | about 33 h at 12 (17 h at 24) |
+
+Add 15–30% for memory-system ingestion. Run `sandbox-check` on the Mac first: the macOS profile is untested.
