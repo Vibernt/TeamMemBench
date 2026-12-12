@@ -50,6 +50,7 @@ def test_oracle_arm_solves_and_bundle_is_complete(tmp_path):
     recall = s["trajectory"][0]
     assert recall["tool"] == "memory_recall" and "g_new" in recall["result"]
     assert bundle["system"]["system"] == "oracle" and bundle["commits"]
+    assert bundle["harness_failure"] is False
 
 
 def test_memory_arm_with_test_store(tmp_path):
@@ -179,6 +180,12 @@ def test_retry_rules(monkeypatch):
     ft2 = FakeTransport([ProviderError("400", status=400, retryable=False)])
     with pytest.raises(ProviderError):
         AnthropicProvider("m", transport=ft2, sleep=lambda s: None).complete("s", CONV[:1], TOOLS)
+
+
+def test_provider_error_is_flagged_as_harness_failure(tmp_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    bundle = run_task(x2(), arm="oracle", workdir=tmp_path, providers=AnthropicProvider("m", transport=FakeTransport([])))
+    assert bundle["harness_failure"] is True
 
 
 def test_make_provider_and_missing_key(monkeypatch):

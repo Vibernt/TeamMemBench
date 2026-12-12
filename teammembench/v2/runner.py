@@ -300,6 +300,9 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
         "sessions": {p: asdict(s) for p, s in sessions.items()},
         "docs_state_hash": docs.state_hash() if docs is not None else None,
         "verdict": verdict,
+        # Provider errors that survived retries are harness failures: excluded from the primary analysis and counted
+        # per arm (preregistration §6); a sensitivity analysis counts them as fails.
+        "harness_failure": any(s.stop == "provider_error" for s in sessions.values()),
     }
     if backend is not None:
         backend.teardown()
