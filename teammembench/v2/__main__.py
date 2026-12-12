@@ -22,6 +22,16 @@ from teammembench.v2.contract import SETUPS
 from teammembench.v2.templates import COORD, instantiate, load_templates
 
 
+def _memory_factory(system: str):
+    if system == "test-store":
+        from teammembench.v2.arms import InMemoryTestStore
+
+        return InMemoryTestStore
+    from teammembench.v2.adapters import factory
+
+    return factory(system)
+
+
 def _tasks(ns: argparse.Namespace) -> int:
     templates = load_templates(ns.root)
     if ns.template:
@@ -45,7 +55,6 @@ def _tasks(ns: argparse.Namespace) -> int:
 
 
 def _run(ns: argparse.Namespace) -> int:
-    from teammembench.v2.arms import InMemoryTestStore
     from teammembench.v2.providers import make_provider
     from teammembench.v2.runner import run_task
 
@@ -57,7 +66,7 @@ def _run(ns: argparse.Namespace) -> int:
     provider = make_provider(ns.provider)
     out = Path(ns.out)
     bundle = run_task(task, arm=ns.arm, workdir=out / "work", providers=provider,
-                      backend_factory=InMemoryTestStore if ns.arm == "memory" else None,
+                      backend_factory=(_memory_factory(ns.system) if ns.arm == "memory" else None),
                       lock_control=ns.lock_control, max_turns=ns.max_turns, time_cap_s=ns.time_cap)
     (out / "bundle.json").write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"task_id": bundle["task_id"], "outcome": bundle["verdict"]["outcome"]}))
@@ -83,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--setup", choices=SETUPS, required=True)
     a.add_argument("--variant", default="structured", choices=["structured", "raw"])
     a.add_argument("--arm", default="oracle", choices=["memory", "oracle", "shared_artifacts_only", "no_memory"])
+    a.add_argument("--system", default="test-store", help="memory arm: chroma, or test-store (harness test double)")
     a.add_argument("--provider", required=True, help="vendor:model, e.g. anthropic:<model-id>")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--mirror", action="store_true")
