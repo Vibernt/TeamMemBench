@@ -60,3 +60,26 @@ Raw notes collected during the session, one section per report, in the order the
 - Limits: teammate probes only bite in S2 (in-memory store); X4.03 solvable by shared_artifacts_only by reading config (same "ease" as qa_release.X4).
 ## coding set-2 FIXES applied (agent)
 - X3.02/X4.02/X6.02/COORD.02 value regexes allow trailing comments; X2.02 -> tomllib command_exit; incident-value rule only on batch_rows lines. 2322 graded 0 unexpected (.01+.02).
+
+## Smoke run 3 (real model through the Claude CLI login, sandboxed)
+
+- **Auth:** the test provider `claude_cli:<alias>` uses the Claude Code login (OAuth, first party). No API key is set or needed. It is test-only and never scored.
+- **Scope, as the user asked:** one system per setup, one model, one repeat, no baselines.
+  - Systems: `harness_auto_md` in S1, `chroma` in S2, `flat_md_rg` in S3.
+  - Selected with the new flag `--cell-setups harness_auto_md=S1,chroma=S2,flat_md_rg=S3`.
+  - Templates: knowledge.X1.01, coding.X4.01, planning.COORD.01, doc_collab.X2.01.
+  - Result: 27 runs, 3 workers, about 8 min wall clock. All runs recorded `sandbox: bwrap`, all worker exit codes 0, no harness failures.
+- **Results:**
+  - flat_md_rg (S3): 9 of 9 pass.
+  - harness_auto_md (S1): 6 of 9 pass.
+  - chroma (S2): 5 of 9 pass.
+- **Real model failures** (the grader worked as intended):
+  - planning.COORD.01 in S1 and S2: two cities were silently dropped, meaning nobody booked them. The coord check caught it.
+  - coding.X4.01 mirror in S2: the new timeout value was never written.
+  - doc_collab.X2.01 raw mirror in S2: the policy table row was not updated.
+- **Test-harness fault, found and fixed:** 3 knowledge.X1.01 runs hit the 30-turn cap without answering.
+  - Cause: the CLI provider started every turn in a new random temp directory (`/tmp/tmb-cli-*`). The model saw that path in its environment, assumed the task files were there, and kept trying to `cd` into it from `run_command`. The sandbox correctly blocked this.
+  - Fix: one stable directory per provider, named `tmb-cli-not-the-task-workspace-*`, plus one prompt sentence saying the process directory is not the workspace.
+  - Re-check: knowledge.X1.01 alone in all three setups, 6 of 6 pass in 18 turns. Before the fix, the failing runs used 90 turns.
+  - This affects only the test provider; the API providers have no such directory.
+- **Cost:** 302 turns, 4.08M input and 279k output tokens. Most of the input came from the 3 looping runs.

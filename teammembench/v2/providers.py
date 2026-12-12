@@ -321,6 +321,9 @@ class ClaudeCliProvider(Provider):
         lines = ["You are the agent in a tool-using loop run by an external harness. You have no tools of your own in "
                  "this process: you call the harness's tools by listing them in the `tool_calls` field of your "
                  "structured output. The harness runs them and shows you the results on your next turn. "
+                 "The directory and environment of this process are NOT the task workspace and cannot be reached "
+                 "from the harness tools: ignore them. The task workspace is reachable only through the harness "
+                 "tools (run_command already runs inside it; list_files and read_file see it). "
                  "Harness tools (JSON schemas):"]
         for t in tools:
             lines.append(json.dumps({"name": t["name"], "description": t.get("description", ""),
@@ -350,12 +353,14 @@ class ClaudeCliProvider(Provider):
         cmd = [self.binary, "-p", "--output-format", "json", "--model", self.model, "--system-prompt", system,
                "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
                "--json-schema", json.dumps(self.SCHEMA)]
+        # one stable, empty directory per provider: a new random path every turn made the model chase it
+        if getattr(self, "_cwd", None) is None or not os.path.isdir(self._cwd):
+            self._cwd = tempfile.mkdtemp(prefix="tmb-cli-not-the-task-workspace-")
         attempt = 0
         while True:
             try:
-                with tempfile.TemporaryDirectory(prefix="tmb-cli-") as cwd:
-                    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd,
-                                          timeout=self.timeout)
+                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=self._cwd,
+                                      timeout=self.timeout)
                 if proc.returncode != 0:
                     raise ProviderError(f"claude cli exit {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
                                         retryable=True)
