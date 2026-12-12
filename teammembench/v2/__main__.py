@@ -2,6 +2,7 @@
 
     python -m teammembench.v2 lint [v2/templates]
     python -m teammembench.v2 calibrate [v2/templates] [--json out.json]
+    python -m teammembench.v2 solve-check [v2/templates] [--solvers v2/solvers] [--template ID] [--seeds 1,2,3]
     python -m teammembench.v2 tasks [v2/templates] [--template ID] [--seed 1] [--dump DIR]
     python -m teammembench.v2 run --template ID --setup S1 --variant structured --arm oracle \
         --provider anthropic:<model> [--seed 1] [--mirror] [--lock-control] [--max-turns 40] [--time-cap 120] --out DIR
@@ -113,6 +114,31 @@ def _matrix(ns: argparse.Namespace) -> int:
     return 1 if summary.get("blocked") else 0
 
 
+def _solve_check(ns: argparse.Namespace) -> int:
+    import os
+
+    from teammembench.v2.solved import solve_check
+
+    templates = load_templates(ns.root)
+    if ns.template:
+        pre = [x.strip() for x in ns.template.split(",") if x.strip()]
+        templates = [t for t in templates if any(t["template_id"] == x or t["template_id"].startswith(x) for x in pre)]
+    procs = ns.processes or max(1, (os.cpu_count() or 2) - 1)
+    r = solve_check(templates, ns.solvers, seeds=[int(x) for x in ns.seeds.split(",")], processes=procs)
+    for u in r["unexpected"]:
+        want = "pass" if u["expect_pass"] else "fail"
+        print(f"UNEXPECTED {u['task_id']} {u['label']}: expected {want}, got {u['outcome']}  {u['detail']}")
+    for f, err in r["load_errors"].items():
+        print(f"SOLVER FILE ERROR {f}: {err}")
+    if r["missing_solvers"]:
+        print(f"no solver for {len(r['missing_solvers'])} templates: {', '.join(r['missing_solvers'])}")
+    print(f"{r['templates_checked']} templates, {r['graded']} end states graded, {len(r['unexpected'])} unexpected")
+    if ns.json:
+        Path(ns.json).write_text(json.dumps(r, indent=2), encoding="utf-8")
+    bad = bool(r["unexpected"]) or bool(r["load_errors"]) or (ns.require_all and bool(r["missing_solvers"]))
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m teammembench.v2")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -126,6 +152,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--template")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--dump")
+    a = sub.add_parser("solve-check", help="reference solutions must pass, plausible wrong end states must fail")
+    a.add_argument("root", nargs="?", default="v2/templates")
+    a.add_argument("--solvers", default="v2/solvers")
+    a.add_argument("--template", default=None, help="comma-separated template ids or prefixes")
+    a.add_argument("--seeds", default="1,2,3")
+    a.add_argument("--processes", type=int, default=0, help="worker processes (default: the facility's CPU count)")
+    a.add_argument("--require-all", action="store_true", help="fail if any template has no solver")
+    a.add_argument("--json", default=None)
     a = sub.add_parser("run")
     a.add_argument("--root", default="v2/templates")
     a.add_argument("--template", required=True)
@@ -198,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"run outcomes: {agg['counts']}")
         print(f"wrote {Path(ns.out) / 'aggregate.json'} and {Path(ns.out) / 'report.md'}")
         return 0
+    if ns.cmd == "solve-check":
+        return _solve_check(ns)
     if ns.cmd == "lint":
         return lint.main([ns.root])
     if ns.cmd == "calibrate":
