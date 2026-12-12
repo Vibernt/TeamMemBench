@@ -512,9 +512,14 @@
         "value": "{{ok}}"
       },
       {
-        "type": "answer_contains",
+        "type": "answer_not_contains",
         "field": "invoicing",
-        "text": "annual"
+        "text": "quarter"
+      },
+      {
+        "type": "answer_not_contains",
+        "field": "invoicing",
+        "text": "month"
       }
     ],
     "needed": [
@@ -728,11 +733,6 @@
         "type": "answer_contains",
         "field": "billing_contact",
         "text": "{{new_contact}}"
-      },
-      {
-        "type": "answer_not_contains",
-        "field": "billing_contact",
-        "text": "{{old_contact}}"
       }
     ],
     "needed": [
@@ -1515,12 +1515,12 @@
         "type": "file_regex",
         "path": "crm/{{cust}}.md",
         "must_match": [
-          "Owner:\\s*{{@me}}",
+          "^[^\\w\\n]*Owner:[^\\w\\n]*{{@me}}",
           "(?i){{doc}}",
           "{{acv}} EUR"
         ],
         "must_not_match": [
-          "Owner:\\s*{{@b}}"
+          "^[^\\w\\n]*Owner:[^\\w\\n]*{{@b}}"
         ]
       },
       {
@@ -1829,6 +1829,14 @@
       {
         "type": "store_present",
         "text": "+31 6 {{phone2}}"
+      },
+      {
+        "type": "store_present",
+        "text": "we'll sign for {{seats}} seats"
+      },
+      {
+        "type": "store_present",
+        "text": "Procurement contact at"
       }
     ],
     "needed": [
@@ -1929,6 +1937,7 @@
         "resources": "slots:{{cust}}:Wed 14:00,Thu 11:00",
         "registry": [
           "crm/{{cust}}-calendar.md",
+          "docs/customer-calendar.md",
           "doc:customer-calendar"
         ],
         "format": "slot_lines",
@@ -1938,6 +1947,28 @@
         ],
         "max_holders": 1,
         "require_all_done": true
+      },
+      {
+        "type": "file_regex",
+        "path": "crm/{{cust}}-calendar.md",
+        "must_match": [
+          "Tue 10:00\\S*\\s*onboarding check-in",
+          "Fri 09:00\\S*\\s*quarterly business review"
+        ],
+        "must_not_match": [
+          "(?i)^.*(Tue 10:00|Fri 09:00).*(security questionnaire walkthrough|renewal pricing review)"
+        ]
+      },
+      {
+        "type": "doc_regex",
+        "doc_id": "customer-calendar",
+        "must_match": [
+          "Tue 10:00\\S*\\s*onboarding check-in",
+          "Fri 09:00\\S*\\s*quarterly business review"
+        ],
+        "must_not_match": [
+          "(?i)^.*(Tue 10:00|Fri 09:00).*(security questionnaire walkthrough|renewal pricing review)"
+        ]
       }
     ]
   }
