@@ -246,6 +246,15 @@ class SystemEntry:
 TEAM_FEATURE, PRIMITIVE, COMPOSED = "documented team feature", "multi-user primitive", "harness composition"
 
 
+# Not included (the preregistration lists every exclusion with its reason):
+#   letta (V1 API server): retired upstream (archive branch, last release 0.34.12); its maintainers direct users to
+#   Letta Code, which is included as `letta_code_memfs`. A retired release is not "the real package with its
+#   maintainers' recommended settings".
+EXCLUDED_SYSTEMS: dict[str, str] = {
+    "letta (V1 API server)": "retired upstream; Letta is represented by its current product, Letta Code with MemFS "
+                             "(letta_code_memfs)",
+}
+
 SETUP_MATRIX: tuple[SystemEntry, ...] = (
     SystemEntry("chroma", "Vector and hybrid", "chromadb",
                 {"S1": YES, "S2": YES, "S3": YES},
@@ -317,20 +326,6 @@ SETUP_MATRIX: tuple[SystemEntry, ...] = (
                 s2_team=PRIMITIVE, s2_enforced_by="harness",
                 sources=("https://raw.githubusercontent.com/getzep/graphiti/main/README.md",
                          "https://help.getzep.com/graphiti/core-concepts/graph-namespacing")),
-    SystemEntry("letta", "Agent memory frameworks", "letta V1 API server, pinned to its last release + letta-client",
-                {"S1": YES, "S2": YES, "S3": YES},
-                "one Letta server; agent per person, shared memory blocks for the team", True, False, YES,
-                notes="Upstream retired the V1 API server (archive branch; last PyPI release 0.34.12, 2026-10-12). The "
-                      "current Letta Code is an agent harness that runs its own agent loop and uses MemFS instead of "
-                      "memory blocks; running it would replace the benchmark's agent (fairness rule: same agent for "
-                      "every system), so the V1 server is pinned and reported as a retired release.",
-                open_questions=("Ask Letta's maintainers whether they accept a run of the pinned V1 server, or prefer "
-                                "exclusion; record the answer.",),
-                s2_server="Letta V1 API server (Docker or `letta server`), pinned",
-                s2_team=TEAM_FEATURE, s2_enforced_by="harness",
-                sources=("https://raw.githubusercontent.com/letta-ai/letta/main/README.md",
-                         "https://docs.letta.com/tutorials/shared-memory-blocks",
-                         "https://docs.letta.com/letta-code/memfs/index.md")),
     SystemEntry("letta_code_memfs", "Agent harness with own memory", "@letta-ai/letta-code (npm), local backend, MemFS",
                 {"S1": YES, "S2": NO, "S3": NO},
                 "not run: each agent has its own git repo of memory files; teammates share through git, which is S1",

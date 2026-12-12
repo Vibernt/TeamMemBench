@@ -75,14 +75,14 @@ oracle-arm task per provider and read the bundle: tool-call round trips, stop re
 
 ## 6. S2 and Letta (checked online 2026-12-12)
 
-- S2 now runs 8 systems: chroma, langmem, mem0, cognee, graphiti, letta, hindsight, openviking. graphrag and lightrag
+- S2 now runs 7 systems: chroma, langmem, mem0, cognee, graphiti, hindsight, openviking. graphrag and lightrag
   are out of S2. Evidence and sources: `ADAPTER_SPEC.md` §6.1 (generated from `contract.py`).
 - Only cognee and openviking enforce per-user access on their own server; for the rest the adapter does, so X5 in S2
   is reported in two groups.
 - graphiti: use graphiti-core against one shared Neo4j/FalkorDB; the repo's REST/MCP servers are reference code
   without auth.
-- **Letta:** the V1 API server is retired upstream (last PyPI `letta` 0.34.12). Pin it (pip or the matching Docker
-  tag) for the adapter. Letta Code replaces the agent and is not run. Ask the maintainers in Phase 3.
+- **Letta:** the V1 API server is retired upstream and is not in v2. Letta is represented only by Letta Code
+  with MemFS (below). The v1 adapter in `teammembench/adapters/letta.py` belongs to v1 and is left as is.
 - mem0's server authenticates callers but does not bind keys to `user_id`; Chroma 1.x has no built-in auth. Neither
   matters inside the harness (agents only reach their own scopes) but both are departures to log.
 - **Letta Code MemFS** is a separate S1 entry (`letta_code_memfs`, `runs_own_agent`). It needs an own-agent runner

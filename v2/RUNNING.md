@@ -76,4 +76,4 @@ reported from.
 | Raw X2 in one setup | `--no-raw-one-setup` | The raw-metadata X2 variant runs in each system's first setup |
 | Mirror repeats | `--mirror-repeats N` | Off unless set |
 
-On the current 45 templates, the 13 systems with a confirmed setup, 1 model and 2 repeats: 7,728 runs without the cuts, 3,844 with them.
+On the current 45 templates, the 12 systems with a confirmed setup, 1 model and 2 repeats: 7,190 runs without the cuts, 3,550 with them.

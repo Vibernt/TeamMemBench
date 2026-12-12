@@ -62,7 +62,7 @@ def test_agent_tools_by_arm_and_setup():
 def test_matrix_rules():
     systems = [e.system for e in c.SETUP_MATRIX]
     assert len(systems) == len(set(systems))
-    assert "graphiti" in systems and "letta" in systems and "hindsight" in systems and "openviking" in systems
+    assert "graphiti" in systems and "hindsight" in systems and "openviking" in systems
     for e in c.SETUP_MATRIX:
         assert set(e.setups) == set(c.SETUPS)
         assert set(e.setups.values()) <= {c.YES, c.NO, c.TBC}
@@ -95,6 +95,8 @@ def test_own_agent_entries_are_kept_out_of_the_main_matrix():
 
     e = c.system_entry("letta_code_memfs")
     assert e.runs_own_agent and c.runnable_setups("letta_code_memfs") == ["S1"]
-    assert "letta_code_memfs" not in c.benchmark_agent_systems() and "letta" in c.benchmark_agent_systems()
+    assert "letta_code_memfs" not in c.benchmark_agent_systems()
+    assert "letta" not in [x.system for x in c.SETUP_MATRIX]  # the retired V1 server is not in v2
+    assert any(k.startswith("letta") for k in c.EXCLUDED_SYSTEMS)
     with pytest.raises(ValueError, match="own agent"):
         plan([], PlanConfig(systems=["letta_code_memfs"], models=["x:a"]))

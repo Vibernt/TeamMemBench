@@ -21,7 +21,7 @@ marked as the authors' system.
 | D3 | Judge model | `[DECIDE]` a vendor different from the agent and extractor in every run | Prose fields only |
 | D4 | Agent turn limit and session time cap | `[DECIDE]` (v1: 40 turns, 120 s) | LLM-based systems are also scored with no cap |
 | D5 | Overall-score weights | Equal, 1/8 per axis | Secondary score only |
-| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 6,100 runs at full S size with 1 model, 2 repeats and the identity cuts |
+| D6 | Budget, and what is cut if it runs short | See "Budget and stopping rule" | About 5,700 runs at full S size with 1 model, 2 repeats and the identity cuts |
 | D7 | Registry | OSF | Independent timestamp |
 | D8 | Maintainer review deadline | 3 weeks from invitation | Fairness rule 5 |
 | D9 | Dates for freeze, frozen run and release | `[DECIDE]` | |
@@ -83,8 +83,9 @@ subset of L (2 per axis per track). The split files are committed before freeze.
 ## 4. Systems, baselines and controls
 
 Systems are listed in `v2/ADAPTER_SPEC.md` §6 with their setups. Every system is the real, pinned package with its
-maintainers' recommended settings. A system is excluded only if its real package cannot run in the harness; the
-reason is listed. No stand-in runs under a real system's name.
+maintainers' recommended settings. A system is excluded only if its real package cannot run in the harness or is
+retired upstream; the reason is listed. Excluded: Letta's V1 API server (retired; Letta is represented by Letta Code
+with MemFS, reported in the own-agent table). No stand-in runs under a real system's name.
 
 | Arm | Role |
 | --- | --- |
@@ -135,7 +136,7 @@ These run before freeze and may change tasks. Nothing in this section is reporte
 - Checks are deterministic (tests, file states, revision logs, audit logs, recall probes, store exports) except
   `judge` checks on prose fields, which are binary rubric questions answered by the cross-vendor judge.
 - Judge agreement with human labels is measured on a 50-item sample and reported.
-- Leaks (X5) are scored at recall time by harness probes, not only in the agent's output. In S2, six of the eight
+- Leaks (X5) are scored at recall time by harness probes, not only in the agent's output. In S2, five of the seven
   systems have no per-user access control on their open-source server, so the adapter keeps private records out of
   reach by choosing which scopes it queries (`v2/ADAPTER_SPEC.md` §6.1). For those systems X5 in S2 measures
   retrieval and use within the visible scopes, not access control.
@@ -164,15 +165,14 @@ Systems that run their own agent (Letta Code with MemFS, S1) are reported in a s
 the rest, because the agent differs (`v2/ADAPTER_SPEC.md` §6.2).
 
 X5 in S2 is reported in two groups, systems whose server enforces per-user access (cognee, openviking) and systems
-where the harness does, and is not ranked across the two. Letta runs its V1 API server, retired upstream, pinned to
-the last release and labelled as such.
+where the harness does, and is not ranked across the two.
 
 The paper includes a v1 corrections section, a deviations table, every adapter's departures block, and the maintainer
 review log.
 
 ## 10. Budget and stopping rule
 
-**Run count.** With 1 agent model and 2 repeats, the S matrix at full size is about 12,200 runs before cuts: 33
+**Run count.** With 1 agent model and 2 repeats, the S matrix at full size is about 11,600 runs before cuts: 31
 confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (80 scored, 10 extra X2 raw, 40 mirrors,
 15 coordination), × 2 repeats. Coordination tasks run two agents, so agent sessions are about 7% more than runs.
 
@@ -186,8 +186,8 @@ confirmed system-setup pairs plus 9 baseline arm-setups, × 145 task-variants (8
    no_memory sees no store, so its S2 result is its S1 result.
 4. The raw-metadata X2 variant runs in one setup per system (H2 compares variants, not setups).
 
-On the 45 current templates (13 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 7,728 runs to 3,844. At full S
-size that ratio gives about 6,100 runs. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
+On the 45 current templates (12 systems with a confirmed setup, 1 model, 2 repeats) these take the plan from 7,190 runs to 3,550. At full S
+size that ratio gives about 5,700 runs. The four remaining "to confirm" cells (claude-mem and graphify, S1 and S3)
 would add under 10%. v1's measured agent cost
 was $0.20–$1.76 per 60 sessions on one mid-size model; v2 adds memory-engine extraction, so its cost per session will
 be higher. `[DECIDE: budget]`.

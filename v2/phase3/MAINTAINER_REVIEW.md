@@ -51,7 +51,7 @@ Project locations must be confirmed against each project's own documentation bef
 | lightrag | HKUDS/LightRAG | | | | | |
 | cognee | topoteretes/cognee | | | | | |
 | graphiti | getzep/graphiti | | | | | |
-| letta | letta-ai/letta | | | | | |
+| letta_code_memfs | letta-ai/letta-code | | | | | |
 | hindsight | vectorize-io/hindsight (confirm) | | | | | |
 | openviking | volcengine/OpenViking (confirm) | | | | | |
 | graphify | to be identified (open question in ADAPTER_SPEC §10) | | | | | |

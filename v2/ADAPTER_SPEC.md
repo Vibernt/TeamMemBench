@@ -116,7 +116,6 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | lightrag | LLM extraction and graphs | lightrag-hku | yes | no | yes | not run: workspaces isolate server instances, but inside one every user sees everything (no private scope; issue #2220) |
 | cognee | LLM extraction and graphs | cognee | yes | yes | yes | cognee backend access control: user per person, dataset per scope with permissions |
 | graphiti | LLM extraction and graphs | graphiti-core | yes | yes | yes | one graph database; group_id per scope (private:<person>, team) |
-| letta | Agent memory frameworks | letta V1 API server, pinned to its last release + letta-client | yes | yes | yes | one Letta server; agent per person, shared memory blocks for the team |
 | letta_code_memfs (own agent) | Agent harness with own memory | @letta-ai/letta-code (npm), local backend, MemFS | yes | no | no | not run: each agent has its own git repo of memory files; teammates share through git, which is S1 |
 | hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
 | openviking | Agent memory frameworks | openviking server + client | yes | yes | yes | one OpenViking server; account per org, user per person (private memories), team knowledge in shared resources with ACL |
@@ -142,7 +141,6 @@ adapter only ever queries the agent's own and the team's scopes).
 | lightrag | no | — | — | — | [1](https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md) [2](https://github.com/HKUDS/LightRAG/issues/2220) |
 | cognee | yes | cognee API server with ENABLE_BACKEND_ACCESS_CONTROL=true | documented team feature | system | [1](https://docs.cognee.ai/core-concepts/multi-user-mode/permissions-system/overview) [2](https://raw.githubusercontent.com/topoteretes/cognee/main/cognee/api/v1/permissions/routers/get_permissions_router.py) |
 | graphiti | yes | graphiti-core against one shared graph database (Neo4j / FalkorDB) | multi-user primitive | harness | [1](https://raw.githubusercontent.com/getzep/graphiti/main/README.md) [2](https://help.getzep.com/graphiti/core-concepts/graph-namespacing) |
-| letta | yes | Letta V1 API server (Docker or `letta server`), pinned | documented team feature | harness | [1](https://raw.githubusercontent.com/letta-ai/letta/main/README.md) [2](https://docs.letta.com/tutorials/shared-memory-blocks) [3](https://docs.letta.com/letta-code/memfs/index.md) |
 | letta_code_memfs | no | — | — | — | [1](https://docs.letta.com/letta-code/memfs) [2](https://docs.letta.com/letta-code/local-mode) [3](https://raw.githubusercontent.com/letta-ai/letta-code/main/README.md) |
 | hindsight | yes | Hindsight API server (Docker, Postgres/pgvector) | harness composition | harness | [1](https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md) [2](https://hindsight.vectorize.io/developer/extensions) |
 | openviking | yes | openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys) | documented team feature | system | [1](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md) [2](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md) |
@@ -154,10 +152,8 @@ the system's access control. X5 results in S2 are therefore reported in two grou
 openviking) and harness-enforced (the rest), and never ranked as a single access-control comparison. Every
 harness-composed layout (mem0's shared team `user_id`, Hindsight's team bank) is logged as a departure.
 
-**Letta.** The V1 API server, the one with shared memory blocks, is retired upstream; the current Letta Code is an
-agent harness with its own agent loop and file-based memory (MemFS). Running it would replace the benchmark's agent,
-which the benchmark does not allow (every system is used by the same agent model through the same tools), so the last V1 release is pinned and reported as a retired release. Letta's maintainers
-are asked in Phase 3 whether they accept that or prefer exclusion.
+**Not included: Letta's V1 API server.** It is retired upstream (archive branch, last release 0.34.12), and Letta's
+maintainers direct users to Letta Code. Letta is represented by Letta Code with MemFS (§6.2).
 
 ### 6.2 Systems that run their own agent
 
@@ -210,5 +206,5 @@ The paper's appendix reprints every block.
 - **qmd** downloads local models from Hugging Face; the run needs that host or a pre-filled model cache.
 - **S2 settled on 2026-12-12 (§6.1):** openviking runs in S2 (accounts, users, ACL); graphrag (no server) and
   lightrag (no private scope inside a workspace) do not. Maintainers may still propose a team-scope-only variant.
-- **Letta:** pinned V1 server, retired upstream (§6.1); maintainers are asked whether they accept that or prefer exclusion.
+- **Letta:** represented only by Letta Code with MemFS (§6.2); the retired V1 server is not included.
 - **Agent turn limit and session time cap** values are set in the preregistration.
