@@ -30,6 +30,7 @@ from teammembench.v2.contract import RECALL_LIMIT_DEFAULT, agent_tools
 from teammembench.v2.grader import EndState, grade
 from teammembench.v2.materialise import build
 from teammembench.v2.providers import Provider, ProviderError
+from teammembench.v2 import sandbox as sbx
 
 OUTPUT_LIMIT = 8000
 COMMAND_TIMEOUT_S = 60
@@ -44,8 +45,11 @@ class ToolBox:
     """Executes one agent person's tool calls and logs every call."""
 
     def __init__(self, task: dict[str, Any], person: str, *, arm: str, repo: Path, backend: MemoryBackendV2 | None,
-                 docs: Any | None, docs_lock: threading.Lock, leases: LeaseRegistry | None, home: Path) -> None:
+                 docs: Any | None, docs_lock: threading.Lock, leases: LeaseRegistry | None, home: Path,
+                 sandbox: str = "none", shared_rw: list[Path] | None = None) -> None:
         self.task, self.person, self.arm, self.repo = task, person, arm, repo.resolve()
+        self.sandbox = sandbox
+        self.rw = [self.repo, Path(home), *(shared_rw or [])]  # what run_command may see: own clone, home, origin
         self.backend, self.docs, self.docs_lock, self.leases, self.home = backend, docs, docs_lock, leases, home
         tool_arm = "memory" if arm in ("memory", "oracle") else arm
         self.tools = agent_tools(task["setup"], arm=tool_arm, has_repo=True, lock_control=leases is not None)
@@ -98,10 +102,12 @@ class ToolBox:
             return {"ok": True}
         if name == "run_command":
             env = {k: os.environ[k] for k in SAFE_ENV_KEYS if k in os.environ}
+            tmp = self.home / "tmp"
+            tmp.mkdir(exist_ok=True)
             env.update({"HOME": str(self.home), "GIT_CONFIG_GLOBAL": str(self.home / ".gitconfig"),
-                        "GIT_CONFIG_SYSTEM": os.devnull})
-            proc = subprocess.run(a["command"], shell=True, cwd=self.repo, env=env, capture_output=True, text=True,
-                                  timeout=COMMAND_TIMEOUT_S)
+                        "GIT_CONFIG_SYSTEM": os.devnull, "TMPDIR": str(tmp)})
+            proc = sbx.run(a["command"], mode=self.sandbox, rw=self.rw, env=env, cwd=self.repo,
+                           timeout=COMMAND_TIMEOUT_S)
             return {"exit": proc.returncode, "stdout": proc.stdout[-OUTPUT_LIMIT:], "stderr": proc.stderr[-2000:]}
         if name in DOCS_TOOL_NAMES:
             with self.docs_lock:
@@ -221,8 +227,11 @@ def run_session(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox, p
 def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: dict[str, Provider] | Provider,
              backend_factory: Callable[[], MemoryBackendV2] | None = None, lock_control: bool = False,
              max_turns: int = 40, time_cap_s: float | None = None,
-             placer: Callable[[MemoryBackendV2, dict[str, Any]], Any] | None = None) -> dict[str, Any]:
+             placer: Callable[[MemoryBackendV2, dict[str, Any]], Any] | None = None,
+             sandbox: str | None = None) -> dict[str, Any]:
     """Run one task end to end and return its run bundle.
+
+    `sandbox` confines the agent's run_command (teammembench/v2/sandbox.py); None = detect (TMB_SANDBOX or auto).
 
     `placer` replaces `place_task` for the memory arm, e.g. to restore an ingestion snapshot (`teammembench.v2.matrix`).
     The backend is torn down whatever happens."""
@@ -230,7 +239,7 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
     try:
         return _run_task(task, arm=arm, workdir=workdir, providers=providers, backend_factory=backend_factory,
                          lock_control=lock_control, max_turns=max_turns, time_cap_s=time_cap_s, placer=placer,
-                         hold=held)
+                         hold=held, sandbox=sandbox or sbx.detect())
     finally:
         for b in held:
             b.teardown()
@@ -239,7 +248,7 @@ def run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: 
 def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers: dict[str, Provider] | Provider,
               backend_factory: Callable[[], MemoryBackendV2] | None, lock_control: bool, max_turns: int,
               time_cap_s: float | None, placer: Callable[[MemoryBackendV2, dict[str, Any]], Any] | None,
-              hold: list[MemoryBackendV2]) -> dict[str, Any]:
+              hold: list[MemoryBackendV2], sandbox: str = "none") -> dict[str, Any]:
     if arm not in ("memory", "oracle", "shared_artifacts_only", "no_memory"):
         raise ValueError(f"unknown arm {arm!r}")
     if arm == "memory" and backend_factory is None:
@@ -276,7 +285,7 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         home.mkdir()
         (home / ".gitconfig").write_text(f"[user]\n\tname = {me['name']}\n\temail = {pid}@team.example\n", encoding="utf-8")
         boxes[pid] = ToolBox(task, pid, arm=arm, repo=ws, backend=backend, docs=docs, docs_lock=docs_lock,
-                             leases=leases, home=home)
+                             leases=leases, home=home, sandbox=sandbox, shared_rw=[origin])
 
     crashes: list[BaseException] = []
 
@@ -331,6 +340,7 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         "providers": {p: f"{(providers[p] if isinstance(providers, dict) else providers).vendor}:"
                          f"{(providers[p] if isinstance(providers, dict) else providers).model}" for p in sessions},
         "limits": {"max_turns": max_turns, "time_cap_s": time_cap_s, "recall_limit": RECALL_LIMIT_DEFAULT},
+        "sandbox": sandbox,
         "timings": {"index_s": index_s, "total_s": round(time.monotonic() - t_start, 3)},
         "commits": mat.commits,
         "sessions": {p: asdict(s) for p, s in sessions.items()},

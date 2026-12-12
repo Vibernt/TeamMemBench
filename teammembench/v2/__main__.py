@@ -114,6 +114,15 @@ def _matrix(ns: argparse.Namespace) -> int:
         print("--out is required to run", file=sys.stderr)
         return 2
     from teammembench.v2 import facility as fac_mod
+    from teammembench.v2 import sandbox as sbx
+
+    sandbox_mode = sbx.detect() if ns.sandbox == "auto" else ns.sandbox
+    if sandbox_mode == "none" and not ns.allow_unsandboxed:
+        print("no sandbox for the agents' run_command on this machine (Linux: install bubblewrap; macOS: sandbox-exec "
+              "is built in). Without one, agents can read other runs' files and the benchmark's templates. Check with "
+              "`python -m teammembench.v2 sandbox-check`; pass --allow-unsandboxed only for dry or test runs.",
+              file=sys.stderr)
+        return 2
 
     fac = fac_mod.load(ns.facility, cpus=ns.cpus, memory_gb=ns.memory_gb, processes=ns.processes,
                        threads_per_run=ns.threads_per_run)
@@ -138,7 +147,7 @@ def _matrix(ns: argparse.Namespace) -> int:
                           keep_workdirs=ns.keep_workdirs, retry_failed=not ns.no_retry_failed,
                           rerun_system_errors=ns.rerun_system_errors,
                           gate=fac_mod.ResourceGate(cpu, mem), weight=fac.weight, cells=cells, shard=shard,
-                          write_plan=shard is None)
+                          write_plan=shard is None, sandbox=sandbox_mode)
 
     if ns.shard:  # a worker process started by the parent below
         i, n = (int(x) for x in ns.shard.split("/"))
@@ -253,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--template")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--dump")
+    a = sub.add_parser("sandbox-check", help="probe the run_command sandbox on this machine")
+    a.add_argument("--mode", default=None, choices=["bwrap", "sandbox-exec", "none"])
     a = sub.add_parser("hidden", help="encrypt, decrypt or verify the hidden test set (see teammembench/v2/hidden.py)")
     a.add_argument("action", choices=["encrypt", "decrypt", "verify"])
     a = sub.add_parser("facility", help="print the CPUs, memory, workers and weights a matrix run would use")
@@ -319,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--threads-per-run", type=int, default=None, help="library thread pool size per worker")
     a.add_argument("--progress-every", type=float, default=30.0, help="seconds between progress lines")
     a.add_argument("--shard", default=None, help=argparse.SUPPRESS)
+    a.add_argument("--sandbox", default="auto", choices=["auto", "bwrap", "sandbox-exec", "none"],
+                   help="confinement of the agents' run_command (see teammembench/v2/sandbox.py)")
+    a.add_argument("--allow-unsandboxed", action="store_true", help="run even when no sandbox is available")
     a.add_argument("--system-concurrency", type=int, default=None, help="parallel runs per memory system")
     a.add_argument("--smoke", type=int, default=5)
     a.add_argument("--retries", type=int, default=2)
@@ -359,6 +373,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"run outcomes: {agg['counts']}")
         print(f"wrote {Path(ns.out) / 'aggregate.json'} and {Path(ns.out) / 'report.md'}")
         return 0
+    if ns.cmd == "sandbox-check":
+        from teammembench.v2 import sandbox as sbx
+
+        r = sbx.check(ns.mode)
+        print(json.dumps(r, indent=2))
+        return 0 if r["ok"] else 1
     if ns.cmd == "hidden":
         from teammembench.v2 import hidden
 

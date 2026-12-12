@@ -291,7 +291,110 @@ class DryProvider(ScriptedProvider):
         self.model = f"dry-{model}"
 
 
-PROVIDERS = {"dry": DryProvider, "anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
+class ClaudeCliProvider(Provider):
+    """`claude_cli:<model alias>`: drives the local `claude` command line (print mode, structured output) as the model.
+
+    TEST ONLY. The preregistration forbids a CLI shim for scored runs: the CLI adds its own prompt layer and its tool
+    use is emulated here as structured output, so behaviour differs from the native APIs above. It exists to smoke-test
+    the whole loop (agent turns, tool calls, grading, judge, aggregate) with a real model before API keys are set up.
+    Every turn starts a fresh, stateless CLI process in an empty folder with no tools, no MCP servers, no settings and
+    no session persistence; the whole conversation is rendered into the prompt, so nothing carries between turns or
+    runs except what the harness sends.
+    """
+
+    vendor = "claude_cli"
+    SCHEMA = {"type": "object", "additionalProperties": False, "required": ["text", "tool_calls"],
+              "properties": {"text": {"type": "string"},
+                             "tool_calls": {"type": "array", "items": {
+                                 "type": "object", "required": ["name", "args"], "additionalProperties": False,
+                                 "properties": {"name": {"type": "string"}, "args": {"type": "object"}}}}}}
+
+    def __init__(self, model: str, *, binary: str | None = None, timeout: float = 300.0, **kw: Any) -> None:
+        super().__init__(model, timeout=timeout, cache=False, **{k: v for k, v in kw.items() if k != "cache"})
+        import shutil as _sh
+
+        self.binary = binary or os.environ.get("TMB_CLAUDE_BIN") or _sh.which("claude") or "claude"
+        self._n = 0
+
+    @staticmethod
+    def render(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> str:
+        lines = ["You are the agent in a tool-using loop run by an external harness. You have no tools of your own in "
+                 "this process: you call the harness's tools by listing them in the `tool_calls` field of your "
+                 "structured output. The harness runs them and shows you the results on your next turn. "
+                 "Harness tools (JSON schemas):"]
+        for t in tools:
+            lines.append(json.dumps({"name": t["name"], "description": t.get("description", ""),
+                                     "parameters": t.get("parameters", {})}, ensure_ascii=False))
+        lines += ["", "Conversation so far:"]
+        for m in messages:
+            if m["role"] == "user":
+                lines += ["[user]", m["text"]]
+            elif m["role"] == "assistant":
+                lines += ["[assistant]", m.get("text", "")]
+                for c in m.get("tool_calls", []):
+                    lines.append("[assistant tool call] " + json.dumps({"id": c["id"], "name": c["name"],
+                                                                        "args": c["args"]}, ensure_ascii=False))
+            elif m["role"] == "tool":
+                for r in m["results"]:
+                    lines += [f"[tool result {r['id']} {r['name']}]", str(r["content"])]
+        lines += ["", "Give your next assistant turn as the structured output: `text` is what you say; `tool_calls` "
+                  "lists the harness tools to call now with their arguments (empty only when you are finished). Do not "
+                  "try to call them any other way."]
+        return "\n".join(lines)
+
+    def complete(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Turn:
+        import subprocess
+        import tempfile
+
+        prompt = self.render(messages, tools)
+        cmd = [self.binary, "-p", "--output-format", "json", "--model", self.model, "--system-prompt", system,
+               "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+               "--json-schema", json.dumps(self.SCHEMA)]
+        attempt = 0
+        while True:
+            try:
+                with tempfile.TemporaryDirectory(prefix="tmb-cli-") as cwd:
+                    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd,
+                                          timeout=self.timeout)
+                if proc.returncode != 0:
+                    raise ProviderError(f"claude cli exit {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
+                                        retryable=True)
+                data = json.loads(proc.stdout)
+                if data.get("is_error"):
+                    raise ProviderError(f"claude cli error: {str(data.get('result'))[:400]}", retryable=True)
+                return self._parse(data)
+            except (subprocess.TimeoutExpired, ValueError) as e:
+                err = ProviderError(f"claude cli: {type(e).__name__}: {e}", retryable=True)
+                if attempt >= self.retries:
+                    raise err from e
+            except ProviderError:
+                if attempt >= self.retries:
+                    raise
+            self.sleep(min(30.0, 2.0 ** attempt * 2))
+            attempt += 1
+
+    def _parse(self, data: dict[str, Any]) -> Turn:
+        out = data.get("structured_output")
+        if not isinstance(out, dict):
+            try:
+                out = json.loads(data.get("result") or "{}")
+            except ValueError:
+                out = {"text": str(data.get("result") or ""), "tool_calls": []}
+        calls = []
+        for c in out.get("tool_calls") or []:
+            self._n += 1
+            calls.append(ToolCall(f"cli{self._n}", str(c.get("name", "")), c.get("args") or {}))
+        u = data.get("usage") or {}
+        read, write = int(u.get("cache_read_input_tokens", 0)), int(u.get("cache_creation_input_tokens", 0))
+        return Turn(text=str(out.get("text") or ""), tool_calls=calls,
+                    input_tokens=int(u.get("input_tokens", 0)) + read + write, output_tokens=int(u.get("output_tokens", 0)),
+                    cached_input_tokens=read, cache_write_tokens=write,
+                    raw={"total_cost_usd": data.get("total_cost_usd"), "test_only": True})
+
+
+TEST_ONLY_VENDORS = ("dry", "scripted", "claude_cli")
+
+PROVIDERS = {"claude_cli": ClaudeCliProvider, "dry": DryProvider, "anthropic": AnthropicProvider, "openai": OpenAIProvider, "openai_compatible": OpenAICompatibleProvider,
              "gemini": GeminiProvider}
 
 

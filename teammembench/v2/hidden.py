@@ -1,5 +1,8 @@
 """The hidden test set: kept out of the public repo in plain text, committed only encrypted.
 
+Layout of the plain folder: `v2/templates_hidden/<track>.hidden.json` (templates) and
+`v2/templates_hidden/solvers/<track>_hidden.py` (their reference solutions, which reveal answers too).
+
 The repository is public, so hidden templates (template number .05, about 20% of size L) live in plain text only in
 `v2/templates_hidden/` (git-ignored) and in the committed archive `v2/hidden/hidden_set.tar.gz.enc`
 (AES-256-CBC, PBKDF2 with 600,000 iterations, via the `openssl` command line, OpenSSL 3 or LibreSSL 3.1+).
@@ -51,7 +54,8 @@ def _openssl(args: list[str], data: bytes) -> bytes:
 def manifest_of(folder: Path) -> dict:
     from teammembench.v2.templates import load_templates, template_sha256
 
-    files = sorted(p for p in folder.rglob("*.json"))
+    files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix in (".json", ".py", ".md")
+                   and "__pycache__" not in p.parts)
     ts = load_templates(folder)
     return {"schema": "teammembench.hidden_manifest.v1",
             "files": {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
@@ -63,7 +67,8 @@ def manifest_hash(m: dict) -> str:
 
 
 def encrypt(plain: Path = PLAIN, archive: Path = ARCHIVE, manifest: Path = MANIFEST) -> dict:
-    files = sorted(p for p in plain.rglob("*.json"))
+    files = sorted(p for p in plain.rglob("*") if p.is_file() and p.suffix in (".json", ".py", ".md")
+                   and "__pycache__" not in p.parts)
     if not files:
         raise SystemExit(f"no templates in {plain}")
     buf = io.BytesIO()

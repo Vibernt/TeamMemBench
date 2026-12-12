@@ -277,6 +277,7 @@ class ExecConfig:
     cells: set[str] | None = None  # run only these cells (a worker process); None = all
     shard: str | None = None  # "i/n" when this process is worker i of n
     write_plan: bool = True  # the parent writes plan.json / plan.jsonl once; workers do not
+    sandbox: str | None = None  # confinement of run_command (teammembench/v2/sandbox.py); None = detect
 
 
 class SystemUnderTestError(RuntimeError):
@@ -448,7 +449,8 @@ class Executor:
                     providers = {a["person"]: self.provider_factory(spec.model) for a in task["agents"]}
                     bundle = run_task(task, arm=spec.arm, workdir=work / "run", providers=providers,
                                       backend_factory=factory, lock_control=spec.lock_control,
-                                      max_turns=spec.max_turns, time_cap_s=spec.time_cap_s, placer=placer)
+                                      max_turns=spec.max_turns, time_cap_s=spec.time_cap_s, placer=placer,
+                                      sandbox=self.ec.sandbox)
                 except SystemUnderTestError as e:
                     bundle = {"schema": RUN_SCHEMA, "task_id": task["task_id"], "arm": spec.arm,
                               "verdict": {"outcome": "fail", "reason": "system error"}, "harness_failure": False,
