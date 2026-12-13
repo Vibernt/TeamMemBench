@@ -1,0 +1,88 @@
+# TeamMemBench v2-Hard co-existence facility profile (Apple M2 Max / 64 GB RAM).
+# HARD PEAK RSS CAP <= 10 GB alongside Cupel Lite-60's 16 GB Colima VM:
+#   - 4 isolated workers: 3 main .venv + 1 dedicated .venv-graphrag (graphrag).
+#   - graphiti is given high packing weight so it gets its own dedicated worker (critical path).
+#   - per_worker_model_concurrency = 2 (max 8 concurrent runs across all 4 workers).
+#   - usable_memory_gb = 10.0 GB (2.5 GB/worker), RAM-heavy servers capped via ResourceGate.
+#   - D1 Agent: claude_cli:sonnet | D2 Extractor: cli_shim:haiku | D3 Judge: agy_cli:gemini-4-hydrogen-medium
+
+[machine]
+cpus = 12
+memory_gb = 64
+reserve_cpus = 2
+reserve_memory_gb = 54
+
+[parallel]
+processes = 4
+threads_per_run = 2
+model_concurrency = 8
+
+[models]
+"claude_cli:sonnet" = 8
+"claude_cli:haiku" = 8
+"agy_cli:gemini-4-hydrogen-medium" = 4
+
+# Critical-path system isolated onto its own dedicated main-.venv worker (allows 2 concurrent runs):
+[systems.graphiti]
+cpu = 1.25
+memory_gb = 0.85
+service_memory_gb = 0.8
+
+# Dedicated .venv-graphrag worker:
+[systems.graphrag]
+cpu = 0.70
+memory_gb = 0.9
+python = ".venv-graphrag/bin/python"
+
+# Remaining 7 main-.venv systems balanced across the other 2 main-.venv workers:
+[systems.cognee]
+cpu = 0.55
+memory_gb = 1.0
+service_memory_gb = 0.6
+
+[systems.hindsight]
+cpu = 0.55
+memory_gb = 1.0
+service_memory_gb = 0.6
+
+[systems.openviking]
+cpu = 0.55
+memory_gb = 1.0
+service_memory_gb = 0.6
+
+[systems.lightrag]
+cpu = 0.50
+memory_gb = 0.8
+
+[systems.mem0]
+cpu = 0.45
+memory_gb = 0.6
+
+[systems.langmem]
+cpu = 0.25
+memory_gb = 0.5
+
+[systems.flat_md_rg]
+cpu = 0.25
+memory_gb = 0.3
+
+# Already-completed calibration cells (skipped immediately on resume):
+[systems.chroma]
+cpu = 0.05
+memory_gb = 0.4
+
+[systems.harness_auto_md]
+cpu = 0.05
+memory_gb = 0.2
+
+[systems.shared_artifacts_only]
+cpu = 0.05
+memory_gb = 0.2
+
+[systems.oracle]
+cpu = 0.05
+memory_gb = 0.2
+
+[systems.lock_control]
+cpu = 0.05
+memory_gb = 0.2
