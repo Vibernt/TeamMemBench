@@ -261,6 +261,8 @@ class EngineShim:
         self.retries = retries
         self._cwd = tempfile.mkdtemp(prefix="tmb-engine-shim-")
         self._embed = None
+        self._embed_cache: dict[str, list[float]] = {}
+        self._embed_cache_max = 32_000
         self._embed_lock = threading.Lock()
         self.usage: dict[str, Any] = {**empty_usage(), "requests": 0, "cache_read_input_tokens": 0}
         self._scoped: dict[str, dict[str, Any]] = {}
@@ -448,17 +450,35 @@ class EngineShim:
                 "choices": [{"index": 0, "message": message, "finish_reason": finish}],
                 "usage": {"prompt_tokens": it, "completion_tokens": ot, "total_tokens": it + ot}}
 
+    def _ensure_embedder(self) -> Any:
+        if self._embed is None:
+            from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
+
+            emb = ONNXMiniLM_L6_V2()
+            emb(["warmup"])  # force ONNX session initialization before clients connect
+            self._embed = emb
+        return self._embed
+
     def embed(self, body: dict[str, Any], *, scope: str | None = None) -> dict[str, Any]:
         t0 = time.monotonic()
         inp = body.get("input")
         texts = [inp] if isinstance(inp, str) else list(inp or [])
         texts = [t if isinstance(t, str) else " ".join(map(str, t)) for t in texts]
         with self._embed_lock:
-            if self._embed is None:
-                from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
-
-                self._embed = ONNXMiniLM_L6_V2()
-            vecs = [[float(x) for x in v] for v in self._embed(texts)] if texts else []
+            emb = self._ensure_embedder()
+            missing_order: list[str] = []
+            missing_seen: set[str] = set()
+            for txt in texts:
+                if txt not in self._embed_cache and txt not in missing_seen:
+                    missing_seen.add(txt)
+                    missing_order.append(txt)
+            if missing_order:
+                fresh = [[float(x) for x in v] for v in emb(missing_order)]
+                if len(self._embed_cache) + len(fresh) > self._embed_cache_max:
+                    self._embed_cache.clear()
+                for txt, vec in zip(missing_order, fresh):
+                    self._embed_cache[txt] = vec
+            vecs = [list(self._embed_cache[txt]) for txt in texts] if texts else []
         dims = body.get("dimensions")
         if dims:
             vecs = [(v + [0.0] * dims)[:dims] for v in vecs]
@@ -528,6 +548,13 @@ class EngineShim:
                 except Exception as e:  # noqa: BLE001 - surface to the client as an API error
                     self._send(502, {"error": {"message": f"{type(e).__name__}: {e}"[:600]}})
 
+        # Warm-load local ONNX embedder once at server start so concurrent adapter startup probes (e.g. cognee 30s,
+        # lightrag 60s) never race on cold model initialization.
+        try:
+            with self._embed_lock:
+                self._ensure_embedder()
+        except Exception:  # noqa: BLE001 - chat-only unit tests without chromadb installed still start cleanly
+            pass
         self._server = ThreadingHTTPServer((host, 0), Handler)
         self._server.daemon_threads = True
         threading.Thread(target=self._server.serve_forever, daemon=True).start()

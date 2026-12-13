@@ -38,6 +38,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 import datetime as dt
+import gc
 import hashlib
 import json
 import os
@@ -424,6 +425,7 @@ class Executor:
                 finally:
                     b.teardown()
                     shutil.rmtree(build_root, ignore_errors=True)
+                    gc.collect()
             self._snap_ok[key] = d
             return d
 
@@ -512,6 +514,7 @@ class Executor:
                 self.ec.gate.release(*held)
             if sem:
                 sem.release()
+            gc.collect()
         write_json_atomic(self.result_path(spec), bundle)
         self._bump("ran")
         if bundle.get("harness_failure"):
