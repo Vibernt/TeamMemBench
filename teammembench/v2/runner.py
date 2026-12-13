@@ -138,6 +138,7 @@ def system_prompt(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox)
     lines = [
         f"You are {me['name']} ({me['role']}). Your teammates: {team}.",
         f"Today is {agent['at'][:10]}. Use the tools to do the task. When you are done, reply without calling a tool.",
+        "This is a non-interactive, autonomous session with no follow-up user replies; complete the task end to end using your tools rather than asking clarifying questions.",
     ]
     if len(task.get("agents") or []) > 1:
         lines.append(

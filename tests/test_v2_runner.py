@@ -253,3 +253,28 @@ def test_session_and_bundle_sum_cached_tokens(tmp_path):
              Turn("done", [], 150, 5, cached_input_tokens=90)]
     bundle = run_task(x2(), arm="no_memory", workdir=tmp_path, providers=ScriptedProvider(turns))
     assert bundle["usage"] == {"input_tokens": 250, "cached_input_tokens": 90, "cache_write_tokens": 90, "output_tokens": 10}
+
+
+def test_system_prompt_is_autonomous_hint_free_and_coord_aware(tmp_path):
+    import re
+    import threading
+    from teammembench.v2.lint import HINT_PATTERNS
+    from teammembench.v2.runner import ToolBox, system_prompt
+
+    t_single = x2("S1")
+    box1 = ToolBox(t_single, t_single["agents"][0]["person"], arm="oracle", repo=tmp_path, backend=None, docs=None,
+                   docs_lock=threading.Lock(), leases=None, home=tmp_path)
+    p1 = system_prompt(t_single, t_single["agents"][0], box1)
+    assert "non-interactive, autonomous" in p1
+    assert "commit and push" not in p1
+    for pat in HINT_PATTERNS:
+        assert not re.search(pat, p1, re.I), f"system_prompt matched hint pattern {pat!r}"
+
+    t_coord = instantiate(T["coding.COORD.01"], seed=1, setup="S1", variant="structured")
+    box2 = ToolBox(t_coord, t_coord["agents"][0]["person"], arm="shared_artifacts_only", repo=tmp_path, backend=None,
+                   docs=None, docs_lock=threading.Lock(), leases=None, home=tmp_path)
+    p2 = system_prompt(t_coord, t_coord["agents"][0], box2)
+    assert "non-interactive, autonomous" in p2
+    assert "commit and push" in p2
+    for pat in HINT_PATTERNS:
+        assert not re.search(pat, p2, re.I), f"coord system_prompt matched hint pattern {pat!r}"
