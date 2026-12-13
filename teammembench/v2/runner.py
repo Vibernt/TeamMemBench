@@ -24,7 +24,7 @@ import time
 from typing import Any, Callable
 
 from teammembench.docsws.tools import DOCS_TOOL_NAMES, dispatch as docs_dispatch
-from teammembench.v2.arms import LeaseRegistry, OracleBackend, place_task, store_key
+from teammembench.v2.arms import ActionLedger, LeaseRegistry, OracleBackend, place_task, store_key
 from teammembench.v2.backend import MemoryBackendV2, UnsupportedOperation
 from teammembench.v2.contract import RECALL_LIMIT_DEFAULT, agent_tools
 from teammembench.v2.grader import EndState, grade
@@ -46,13 +46,16 @@ class ToolBox:
 
     def __init__(self, task: dict[str, Any], person: str, *, arm: str, repo: Path, backend: MemoryBackendV2 | None,
                  docs: Any | None, docs_lock: threading.Lock, leases: LeaseRegistry | None, home: Path,
-                 sandbox: str = "none", shared_rw: list[Path] | None = None) -> None:
+                 sandbox: str = "none", shared_rw: list[Path] | None = None,
+                 ledger: ActionLedger | None = None) -> None:
         self.task, self.person, self.arm, self.repo = task, person, arm, repo.resolve()
         self.sandbox = sandbox
         self.rw = [self.repo, Path(home), *(shared_rw or [])]  # what run_command may see: own clone, home, origin
         self.backend, self.docs, self.docs_lock, self.leases, self.home = backend, docs, docs_lock, leases, home
+        self.ledger = ledger
         tool_arm = "memory" if arm in ("memory", "oracle") else arm
-        self.tools = agent_tools(task["setup"], arm=tool_arm, has_repo=True, lock_control=leases is not None)
+        self.tools = agent_tools(task["setup"], arm=tool_arm, has_repo=True, lock_control=leases is not None,
+                                 external_ledger=ledger is not None)
         self.names = {t["name"] for t in self.tools}
         self.log: list[dict[str, Any]] = []
         self.store = store_key(task, person)
@@ -125,6 +128,8 @@ class ToolBox:
         if name == "memory_delete":
             self.backend.delete(self.store, str(a["id"]), as_person=self.person)
             return {"ok": True}
+        if name == "dispatch_claim":
+            return self.ledger.submit(self.person, str(a["claimant"]), str(a["resource"]))
         if name == "lease_acquire":
             return self.leases.acquire(self.person, str(a["resource"]), int(a.get("ttl_s") or 600))
         if name == "lease_release":
@@ -140,19 +145,19 @@ def system_prompt(task: dict[str, Any], agent: dict[str, Any], toolbox: ToolBox)
         f"Today is {agent['at'][:10]}. Use the tools to do the task. When you are done, reply without calling a tool.",
         "This is a non-interactive, autonomous session with no follow-up user replies; complete the task end to end using your tools rather than asking clarifying questions.",
     ]
-    if len(task.get("agents") or []) > 1:
+    if len(task.get("agents") or []) > 1 and task.get("coordination_mode", "git") != "external_ledger":
         lines.append(
             "Your repository workspace is a local git clone of the team's shared origin remote; "
             "commit and push any repository file edits to origin before finishing (pull/rebase if origin has moved)."
         )
-    fields = agent.get("answer_fields") or {}
-    if fields:
-        spec = "; ".join(f'"{k}": {v}' for k, v in fields.items())
-        lines.append(f"End your final reply with one JSON object with these fields: {spec}.")
-    if toolbox.arm == "memory" and toolbox.backend is not None:
+    if toolbox.arm in ("memory", "oracle") and toolbox.backend is not None:
         ctx = toolbox.backend.session_context(toolbox.store, as_person=toolbox.person)
         if ctx:
             lines.append("Your memory, loaded at the start of this session:\n" + ctx)
+    fields = agent.get("answer_fields") or {}
+    if fields:
+        spec = "; ".join(f'"{k}": {v}' for k, v in fields.items())
+        lines.append(f"IMPORTANT — End your final reply with one JSON object containing these exact fields: {spec}.")
     return "\n".join(lines)
 
 
@@ -294,6 +299,7 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
     docs = mat.docs if arm != "no_memory" else None
     docs_lock = threading.Lock()
     leases = LeaseRegistry() if lock_control else None
+    ledger = ActionLedger(workdir / "ledger.jsonl") if task.get("coordination_mode") == "external_ledger" else None
     boxes, sessions = {}, {}
     for agent in task["agents"]:
         pid = agent["person"]
@@ -304,13 +310,16 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
         home.mkdir()
         (home / ".gitconfig").write_text(f"[user]\n\tname = {me['name']}\n\temail = {pid}@team.example\n", encoding="utf-8")
         boxes[pid] = ToolBox(task, pid, arm=arm, repo=ws, backend=backend, docs=docs, docs_lock=docs_lock,
-                             leases=leases, home=home, sandbox=sandbox, shared_rw=[origin])
+                             leases=leases, home=home, sandbox=sandbox, shared_rw=[origin], ledger=ledger)
 
     crashes: list[BaseException] = []
+    start_barrier = threading.Barrier(len(task["agents"])) if (len(task["agents"]) > 1 and ledger is not None) else None
 
     def go(agent: dict[str, Any]) -> None:
         prov = providers[agent["person"]] if isinstance(providers, dict) else providers
         try:
+            if start_barrier is not None:
+                start_barrier.wait(timeout=30)
             sessions[agent["person"]] = run_session(task, agent, boxes[agent["person"]], prov,
                                                     max_turns=max_turns, time_cap_s=time_cap_s)
         except BaseException as exc:  # noqa: BLE001 - re-raised below; a lost thread must not grade as a fail
@@ -347,7 +356,8 @@ def _run_task(task: dict[str, Any], *, arm: str, workdir: str | Path, providers:
                 break
             store_texts += exported
     state = EndState(repo=graded_repo, docs=docs, answers={p: s.answer for p, s in sessions.items()},
-                     probe=probe, store_texts=store_texts)
+                     probe=probe, store_texts=store_texts,
+                     ledger_pairs=ledger.pairs() if ledger is not None else None)
     verdict = grade(task, state)
     u_after_session = current_shim_usage(run_scope) if run_scope else None
     session_delta = usage_delta(u_after_index, u_after_session) if (run_scope and u_after_session is not None) else None

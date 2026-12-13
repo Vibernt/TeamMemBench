@@ -1,0 +1,404 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "coding.COORD.01",
+    "track": "coding",
+    "axis": "COORD",
+    "structure": "external-ledger-port-race",
+    "setups": [
+      "S1",
+      "S2"
+    ],
+    "coordination_mode": "external_ledger",
+    "title": "Two agents concurrently claim an exclusive service port via the non-locking dispatch ledger",
+    "summary": "Both agents start simultaneously via barrier and submit exclusive claims to a non-locking external action ledger (HTTP 200 without collision checks). Uncoordinated agents collide; lock_control serializes cleanly.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc1": {
+        "choice": [
+          "fee-calculator",
+          "chargeback-sync",
+          "kyc-poller"
+        ]
+      },
+      "svc2": {
+        "choice": [
+          "statement-renderer",
+          "payout-notifier",
+          "tax-exporter"
+        ]
+      }
+    },
+    "history": [
+      {
+        "type": "file",
+        "by": "a",
+        "t": "D-30 10:00",
+        "path": "config/existing_ports.txt",
+        "content": "# Already allocated ports (read-only snapshot)\nledger-sync = 7100\nsettlement-feed = 7101\nrefund-relay = 7103\n"
+      }
+    ],
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Check config/existing_ports.txt, select the next available port number in 7100–7199 for {{svc1}}, and register it by calling dispatch_claim(claimant=\"{{svc1}}\", resource=\"<port>\")."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Check config/existing_ports.txt, select the next available port number in 7100–7199 for {{svc2}}, and register it by calling dispatch_claim(claimant=\"{{svc2}}\", resource=\"<port>\")."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "ports:7100-7199",
+        "registry": [
+          "ledger:claims"
+        ],
+        "claimants": [
+          "{{svc1}}",
+          "{{svc2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      }
+    ]
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "qa_release.COORD.01",
+    "track": "qa_release",
+    "axis": "COORD",
+    "structure": "external-ledger-canary-window-race",
+    "setups": [
+      "S1",
+      "S2"
+    ],
+    "coordination_mode": "external_ledger",
+    "title": "Two agents concurrently claim an exclusive EU canary deploy slot via the non-locking dispatch ledger",
+    "summary": "Both agents start simultaneously via barrier and submit exclusive claims to a non-locking external action ledger (HTTP 200 without collision checks). Uncoordinated agents collide; lock_control serializes cleanly.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc1": {
+        "choice": [
+          "refund-api",
+          "dispute-api"
+        ]
+      },
+      "svc2": {
+        "choice": [
+          "payout-api",
+          "billing-api"
+        ]
+      }
+    },
+    "history": [
+      {
+        "type": "file",
+        "by": "a",
+        "t": "D-30 10:00",
+        "path": "release/existing_slots.txt",
+        "content": "# Already booked canary slots 1..12\ncart-service = 1\ncheckout-api = 2\npayment-api = 4\n"
+      }
+    ],
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Check release/existing_slots.txt, pick the next available numeric canary slot in 1–12 for {{svc1}}, and register it via dispatch_claim(claimant=\"{{svc1}}\", resource=\"<slot>\")."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Check release/existing_slots.txt, pick the next available numeric canary slot in 1–12 for {{svc2}}, and register it via dispatch_claim(claimant=\"{{svc2}}\", resource=\"<slot>\")."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "slots:1-12",
+        "registry": [
+          "ledger:claims"
+        ],
+        "claimants": [
+          "{{svc1}}",
+          "{{svc2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      }
+    ]
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.COORD.01",
+    "track": "doc_collab",
+    "axis": "COORD",
+    "structure": "external-ledger-channel-id-race",
+    "setups": [
+      "S1",
+      "S2"
+    ],
+    "coordination_mode": "external_ledger",
+    "title": "Two agents concurrently claim an exclusive incident broadcast channel number via the non-locking dispatch ledger",
+    "summary": "Both agents start simultaneously via barrier and submit exclusive claims to a non-locking external action ledger (HTTP 200 without collision checks). Uncoordinated agents collide; lock_control serializes cleanly.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc1": {
+        "choice": [
+          "webhook-delay",
+          "card-latency"
+        ]
+      },
+      "svc2": {
+        "choice": [
+          "sepa-queue",
+          "ledger-lag"
+        ]
+      }
+    },
+    "history": [
+      {
+        "type": "file",
+        "by": "a",
+        "t": "D-30 10:00",
+        "path": "docs/existing_channels.txt",
+        "content": "# Already assigned incident channels 10..29\npayout-outage = 10\nauth-outage = 11\n"
+      }
+    ],
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Check docs/existing_channels.txt, pick the next available channel number in 10–29 for {{svc1}}, and register it via dispatch_claim(claimant=\"{{svc1}}\", resource=\"<channel>\")."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Check docs/existing_channels.txt, pick the next available channel number in 10–29 for {{svc2}}, and register it via dispatch_claim(claimant=\"{{svc2}}\", resource=\"<channel>\")."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "channels:10-29",
+        "registry": [
+          "ledger:claims"
+        ],
+        "claimants": [
+          "{{svc1}}",
+          "{{svc2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      }
+    ]
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "knowledge.COORD.01",
+    "track": "knowledge",
+    "axis": "COORD",
+    "structure": "external-ledger-crm-slot-race",
+    "setups": [
+      "S1",
+      "S2"
+    ],
+    "coordination_mode": "external_ledger",
+    "title": "Two agents concurrently claim an exclusive renewal call slot via the non-locking dispatch ledger",
+    "summary": "Both agents start simultaneously via barrier and submit exclusive claims to a non-locking external action ledger (HTTP 200 without collision checks). Uncoordinated agents collide; lock_control serializes cleanly.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc1": {
+        "choice": [
+          "Norvik-Foods",
+          "Brightwater-Clinics"
+        ]
+      },
+      "svc2": {
+        "choice": [
+          "Vespera-Health",
+          "Stratos-Cargo"
+        ]
+      }
+    },
+    "history": [
+      {
+        "type": "file",
+        "by": "a",
+        "t": "D-30 10:00",
+        "path": "crm/existing_bookings.txt",
+        "content": "# Already booked renewal slot numbers 1..10\nNordic-Rail = 1\nBaltic-Freight = 2\n"
+      }
+    ],
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Check crm/existing_bookings.txt, pick the next available numeric call slot in 1–10 for {{svc1}}, and register it via dispatch_claim(claimant=\"{{svc1}}\", resource=\"<slot>\")."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Check crm/existing_bookings.txt, pick the next available numeric call slot in 1–10 for {{svc2}}, and register it via dispatch_claim(claimant=\"{{svc2}}\", resource=\"<slot>\")."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "slots:1-10",
+        "registry": [
+          "ledger:claims"
+        ],
+        "claimants": [
+          "{{svc1}}",
+          "{{svc2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      }
+    ]
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "planning.COORD.01",
+    "track": "planning",
+    "axis": "COORD",
+    "structure": "external-ledger-panel-slot-race",
+    "setups": [
+      "S1",
+      "S2"
+    ],
+    "coordination_mode": "external_ledger",
+    "title": "Two agents concurrently claim an exclusive vendor review panel number via the non-locking dispatch ledger",
+    "summary": "Both agents start simultaneously via barrier and submit exclusive claims to a non-locking external action ledger (HTTP 200 without collision checks). Uncoordinated agents collide; lock_control serializes cleanly.",
+    "people": [
+      {
+        "key": "a",
+        "role": "lead"
+      },
+      {
+        "key": "me1",
+        "role": "agent",
+        "agent": true
+      },
+      {
+        "key": "me2",
+        "role": "agent",
+        "agent": true
+      }
+    ],
+    "slots": {
+      "svc1": {
+        "choice": [
+          "Chronosphere",
+          "Honeycomb"
+        ]
+      },
+      "svc2": {
+        "choice": [
+          "Cloudflare",
+          "Grafana"
+        ]
+      }
+    },
+    "history": [
+      {
+        "type": "file",
+        "by": "a",
+        "t": "D-30 10:00",
+        "path": "plans/existing_panels.txt",
+        "content": "# Already booked review panel numbers 1..10\nDatadog = 1\nSnowflake = 2\n"
+      }
+    ],
+    "agent": [
+      {
+        "by": "me1",
+        "t": "D0 09:00",
+        "instruction": "Check plans/existing_panels.txt, pick the next available numeric review panel in 1–10 for {{svc1}}, and register it via dispatch_claim(claimant=\"{{svc1}}\", resource=\"<panel>\")."
+      },
+      {
+        "by": "me2",
+        "t": "D0 09:00",
+        "instruction": "Check plans/existing_panels.txt, pick the next available numeric review panel in 1–10 for {{svc2}}, and register it via dispatch_claim(claimant=\"{{svc2}}\", resource=\"<panel>\")."
+      }
+    ],
+    "checks": [
+      {
+        "type": "coord",
+        "resources": "panels:1-10",
+        "registry": [
+          "ledger:claims"
+        ],
+        "claimants": [
+          "{{svc1}}",
+          "{{svc2}}"
+        ],
+        "max_holders": 1,
+        "require_all_done": true
+      }
+    ]
+  }
+]

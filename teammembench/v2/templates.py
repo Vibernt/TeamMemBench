@@ -325,9 +325,23 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
         raise TemplateError(f"{t['template_id']} has no {variant} variant")
     src = make_mirror(t) if mirror else t
     rng = _rng(t["template_id"], seed)
-    names = rng.sample(NAME_POOL, len(src["people"]))
-    people = [{"key": p["key"], "id": n.lower(), "name": n, "role": p["role"], "agent": bool(p.get("agent"))}
-              for p, n in zip(src["people"], names)]
+    base_corpus_id = src.get("base_corpus")
+    n_agents_tpl = sum(1 for p in src["people"] if p.get("agent"))
+    if base_corpus_id and n_agents_tpl == 1:
+        # Canonical agent store id ("alex") lets all v2-Hard tasks fork one shared base snapshot in S1/S3.
+        non_agent_count = len(src["people"]) - 1
+        colleague_names = iter(rng.sample(NAME_POOL, non_agent_count))
+        people = []
+        for p in src["people"]:
+            if p.get("agent"):
+                people.append({"key": p["key"], "id": "alex", "name": "Alex", "role": p["role"], "agent": True})
+            else:
+                n = next(colleague_names)
+                people.append({"key": p["key"], "id": n.lower(), "name": n, "role": p["role"], "agent": False})
+    else:
+        names = rng.sample(NAME_POOL, len(src["people"]))
+        people = [{"key": p["key"], "id": n.lower(), "name": n, "role": p["role"], "agent": bool(p.get("agent"))}
+                  for p, n in zip(src["people"], names)]
     by_key = {p["key"]: p for p in people}
     base = dt.date.fromisoformat(rng.choice(BASE_DATES))
     values = _draw_slots(src, rng)
@@ -373,6 +387,13 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
     all_ids = [p["id"] for p in people if p["role"] != "external"]  # "all" means the team, not outside parties
     for item in timeline:
         item["in_stores"] = _stores_for(item, setup, all_ids)
+    if base_corpus_id:
+        from teammembench.v2.base_corpus import build_base_corpus
+
+        primary_agent_id = next((p["id"] for p in people if p.get("agent")), "alex")
+        base_items = build_base_corpus(base_corpus_id, setup=setup, variant=variant, mirror=mirror,
+                                       agent_id=primary_agent_id)
+        timeline = base_items + timeline
 
     agent_list = src["agent"] if isinstance(src["agent"], list) else [src["agent"]]
     agents = []
@@ -406,6 +427,8 @@ def instantiate(t: dict[str, Any], *, seed: int, setup: str, variant: str, mirro
         "title": _fill(src["title"], values),
         "people": people,
         "background": bool(src.get("background", False)),
+        "base_corpus": base_corpus_id,
+        "coordination_mode": src.get("coordination_mode", "git"),
         "timeline": timeline,
         "repo": repo,
         "docs_seed": docs,
@@ -456,6 +479,8 @@ def _materialise(ev: dict[str, Any], values: dict[str, Any], base: dt.date, by_k
             trust=ev.get("trust", "internal"),
             project=ev.get("project"),
             owner=owner,
+            standing=bool(ev.get("standing", False)),
+            file_anchors=ev.get("file_anchors"),
         )
         sw = ev.get("shared_with", [])
         item["shared_with"] = ["all"] if "all" in sw else sorted(by_key[k]["id"] for k in sw)

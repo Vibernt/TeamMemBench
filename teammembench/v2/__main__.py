@@ -35,7 +35,8 @@ def _memory_factory(system: str):
 
 
 def _tasks(ns: argparse.Namespace) -> int:
-    templates = load_templates(ns.root)
+    root_dir = "v2/templates_hard" if (ns.size == "hard" and ns.root == "v2/templates") else ns.root
+    templates = load_templates(root_dir)
     if ns.template:
         templates = [t for t in templates if t["template_id"] == ns.template]
     n = 0
@@ -82,7 +83,8 @@ def _csv(s: str | None) -> list[str]:
 def _matrix(ns: argparse.Namespace) -> int:
     from teammembench.v2.matrix import ExecConfig, Executor, PlanConfig, plan
 
-    templates = load_templates(ns.root)
+    root_dir = "v2/templates_hard" if (ns.size == "hard" and ns.root == "v2/templates") else ns.root
+    templates = load_templates(root_dir)
     if ns.hidden_dir:
         templates += load_templates(ns.hidden_dir)
     if ns.size != "all":
@@ -248,7 +250,8 @@ def _solve_check(ns: argparse.Namespace) -> int:
 
     from teammembench.v2.solved import solve_check
 
-    templates = load_templates(ns.root)
+    root_dir = "v2/templates_hard" if (ns.size == "hard" and ns.root == "v2/templates") else ns.root
+    templates = load_templates(root_dir)
     if ns.template:
         pre = [x.strip() for x in ns.template.split(",") if x.strip()]
         templates = [t for t in templates if any(t["template_id"] == x or t["template_id"].startswith(x) for x in pre)]
@@ -325,8 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--mirror-repeats", type=int, default=None)
     a.add_argument("--mirrors-per-cell", type=int, default=1,
                    help="single-user mirrors for the N lowest-numbered templates per track x axis; 0 = all")
-    a.add_argument("--size", choices=["mini", "S", "L", "all"], default="all",
-                   help="mini: .01 + COORD .01 (40 scored + 40 mirrors + 5 COORD + 5 raw-X2); "
+    a.add_argument("--size", choices=["mini", "hard", "S", "L", "all"], default="all",
+                   help="mini: .01 + COORD .01; hard: v2-Hard suite (v2/templates_hard, 250-record base corpus + non-git COORD); "
                         "S: .01-.02 + COORD .01-.03; L: .01-.05 (needs --hidden-dir) + COORD .01-.03; all: every template")
     a.add_argument("--hidden-dir", default=None, help="folder of decrypted hidden templates (see v2/hidden/README.md)")
     a.add_argument("--allow-incomplete", action="store_true", help="run a size even if some cells are short")

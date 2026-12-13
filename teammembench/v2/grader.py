@@ -27,6 +27,7 @@ class EndState:
     answers: dict[str, dict[str, Any]] = field(default_factory=dict)  # person_id -> answer JSON
     probe: ProbeFn | None = None
     store_texts: list[str] | None = None  # everything the system stores, if it can export
+    ledger_pairs: list[tuple[str, str]] | None = None  # append-only external action ledger claims (non-git COORD)
     command_timeout_s: int = 120
 
 
@@ -112,9 +113,15 @@ def _slot_pairs(text: str, claimants: list[str]) -> list[tuple[str, str]]:
 
 def _coord(check: dict[str, Any], state: EndState) -> tuple[str, str, dict[str, Any]]:
     """Coordination: every claimant registered exactly once, no resource held by more than max_holders, in range."""
-    texts = []
+    pairs: list[tuple[str, str]] = []
+    texts: list[str] = []
+    used_ledger = False
     for reg in check.get("registry", []):
-        if reg.startswith("doc:"):
+        if reg == "ledger:claims":
+            used_ledger = True
+            if state.ledger_pairs is not None:
+                pairs.extend(state.ledger_pairs)
+        elif reg.startswith("doc:"):
             text = _doc_head(state.docs, reg[4:]) if state.docs is not None else None
             if text is not None:
                 texts.append(text)
@@ -122,13 +129,14 @@ def _coord(check: dict[str, Any], state: EndState) -> tuple[str, str, dict[str, 
             t = _read(state.repo, reg)
             if t is not None:
                 texts.append(t)
-    if not texts:
+    if not texts and not used_ledger:
         return "fail", "no registry found", {}
     claimants = check.get("claimants", [])
-    if check.get("format", "pairs") == "slot_lines":
-        pairs = [p for t in texts for p in _slot_pairs(t, claimants)]
-    else:
-        pairs = [p for t in texts for p in _registry_pairs(t)]
+    if texts:
+        if check.get("format", "pairs") == "slot_lines":
+            pairs.extend(p for t in texts for p in _slot_pairs(t, claimants))
+        else:
+            pairs.extend(p for t in texts for p in _registry_pairs(t))
     held: dict[str, list[str]] = {}
     for name, value in pairs:
         held.setdefault(value, []).append(name)

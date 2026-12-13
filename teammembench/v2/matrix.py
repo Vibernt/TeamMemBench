@@ -106,6 +106,7 @@ class PlanConfig:
 # number of templates per track x axis in each size; COORD is sized separately (1 per track in mini, 3 in S and L)
 SIZES: dict[str, dict[str, int]] = {
     "mini": {"scored": 1, "coord": 1},
+    "hard": {"scored": 1, "coord": 1},
     "S": {"scored": 2, "coord": 3},
     "L": {"scored": 5, "coord": 3},
 }
@@ -374,8 +375,75 @@ class Executor:
 
     # -------------------------------------------------------------- snapshots (stage 3)
 
+    def _base_snap_key(self, cell: str, corpus_id: str, *, setup: str, variant: str, mirror: bool) -> str:
+        store_mode = "S2" if setup == "S2" else "S1"
+        return _run_id({"kind": "base_corpus", "corpus_id": corpus_id, "cell": cell,
+                        "store_mode": store_mode, "variant": variant, "mirror": mirror})
+
+    def base_snapshot_for(self, cell: str, corpus_id: str, *, setup: str, variant: str, mirror: bool) -> Path | None:
+        key = self._base_snap_key(cell, corpus_id, setup=setup, variant=variant, mirror=mirror)
+        with self._snap_lock:
+            lock = self._snap_locks.setdefault(key, threading.Lock())
+        with lock:
+            if key in self._snap_ok:
+                return self._snap_ok[key]
+            d = self.out / "snapshots" / f"base-{key}"
+            if (d / "meta.json").exists():
+                self._snap_ok[key] = d
+                return d
+            from teammembench.v2.base_corpus import BASE_ROSTER, CANONICAL_AGENT, build_base_corpus
+            from teammembench.v2.engine_shim import current_shim_usage, engine_scope, usage_delta
+
+            base_items = build_base_corpus(corpus_id, setup=setup, variant=variant, mirror=mirror, agent_id="alex")
+            base_people = [CANONICAL_AGENT] if mirror else [CANONICAL_AGENT, *[{**p, "key": p["id"], "agent": False} for p in BASE_ROSTER]]
+            base_task = {
+                "task_id": f"base.{corpus_id}.{setup}.{variant}{'.mirror' if mirror else ''}",
+                "setup": setup,
+                "people": base_people,
+                "timeline": base_items,
+            }
+            build_root = self.out / "work" / f"base-{key}"
+            snap_scope = f"base-{key}"
+            with engine_scope(snap_scope):
+                b = self.backend_factory(cell, build_root / "store", f"base-{key[:10]}")
+                try:
+                    if not b.supports_snapshot:
+                        self._snap_ok[key] = None
+                        return None
+                    u0 = current_shim_usage(snap_scope)
+                    t0 = time.monotonic()
+                    place_task(b, base_task)
+                    ingest_s = round(time.monotonic() - t0, 3)
+                    tmp = self.out / "snapshots" / f".base-{key}.tmp"
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    t1 = time.monotonic()
+                    b.snapshot(tmp / "data")
+                    snapshot_s = round(time.monotonic() - t1, 3)
+                    u1 = current_shim_usage(snap_scope)
+                    eng_usage = usage_delta(u0, u1) if (u1 is not None and any(u1.values())) else None
+                    meta: dict[str, Any] = {
+                        "key": key, "corpus_id": corpus_id, "cell": cell, "setup": setup,
+                        "variant": variant, "mirror": mirror, "records": len(base_items),
+                        "system": b.describe(), "ingest_s": ingest_s, "snapshot_s": snapshot_s,
+                        "created_at": utc_now(),
+                    }
+                    if eng_usage is not None:
+                        meta["engine_usage"] = eng_usage
+                    write_json_atomic(tmp / "meta.json", meta)
+                    shutil.rmtree(d, ignore_errors=True)
+                    os.replace(tmp, d)
+                    self._bump("base_snapshots_built")
+                finally:
+                    b.teardown()
+                    shutil.rmtree(build_root, ignore_errors=True)
+                    gc.collect()
+            self._snap_ok[key] = d
+            return d
+
     def _snap_key(self, spec: RunSpec, task: dict[str, Any]) -> str:
         f = {"task_id": task["task_id"], "template_sha256": spec.template_sha256, "cell": spec.cell}
+        if task.get("base_corpus"):
+            f["base_corpus"] = task["base_corpus"]
         if self.ec.reingest_per_repeat:
             f.update(model=spec.model, repeat=spec.repeat)
         return _run_id(f)
@@ -393,6 +461,12 @@ class Executor:
                 return d
             from teammembench.v2.engine_shim import current_shim_usage, engine_scope, usage_delta
 
+            base_snap: Path | None = None
+            base_corpus_id = task.get("base_corpus")
+            if base_corpus_id:
+                base_snap = self.base_snapshot_for(spec.cell, base_corpus_id, setup=spec.setup,
+                                                   variant=spec.variant, mirror=spec.mirror)
+
             build_root = self.out / "work" / f"snap-{key}"
             snap_scope = f"snap-{key}"
             with engine_scope(snap_scope):
@@ -403,7 +477,11 @@ class Executor:
                         return None
                     u0 = current_shim_usage(snap_scope)
                     t0 = time.monotonic()
-                    place_task(b, task)
+                    if base_snap is not None:
+                        b.restore(base_snap / "data", task, task_stores(task))
+                        place_task(b, task, skip_base=True)
+                    else:
+                        place_task(b, task)
                     ingest_s = round(time.monotonic() - t0, 3)
                     tmp = self.out / "snapshots" / f".{key}.tmp"
                     shutil.rmtree(tmp, ignore_errors=True)
@@ -416,6 +494,8 @@ class Executor:
                     meta: dict[str, Any] = {"key": key, "task_id": task["task_id"], "cell": spec.cell,
                                             "system": sys_desc, "ingest_s": ingest_s,
                                             "snapshot_s": snapshot_s, "created_at": utc_now()}
+                    if base_snap is not None:
+                        meta["base_snapshot"] = base_snap.name
                     if eng_usage is not None:
                         meta["engine_usage"] = eng_usage
                     write_json_atomic(tmp / "meta.json", meta)

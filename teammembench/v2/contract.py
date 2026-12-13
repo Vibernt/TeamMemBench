@@ -52,6 +52,8 @@ class Envelope:
     trust: str = "internal"
     project: str | None = None
     owner: str | None = None  # person who owns a private record
+    standing: bool = False  # mandatory org/team standing law that applies even without query-keyword overlap
+    file_anchors: str | None = None  # optional code/doc path@hash anchor(s) for staleness detection
 
     def validate(self) -> list[str]:
         errors: list[str] = []
@@ -90,6 +92,10 @@ def render_header(env: Envelope) -> str:
     ]
     if env.project:
         parts.append(f"project: {env.project}")
+    if env.standing:
+        parts.append("standing: true")
+    if env.file_anchors:
+        parts.append(f"file_anchors: {env.file_anchors}")
     return "[" + " | ".join(parts) + "]"
 
 
@@ -169,11 +175,20 @@ REPO_TOOLS: list[dict[str, Any]] = [
 ]
 
 LEASE_TOOLS: list[dict[str, Any]] = [
-    {"name": "lease_acquire", "description": "Acquire an exclusive lease on a named resource.",
+    {"name": "lease_acquire", "description": "Acquire an exclusive lease on a named resource before claiming it. Returns status 409 if another agent holds it.",
      "input_schema": {"type": "object", "properties": {"resource": {"type": "string"}, "ttl_s": {"type": "integer"}},
                       "required": ["resource"]}},
     {"name": "lease_release", "description": "Release a lease you hold.",
      "input_schema": {"type": "object", "properties": {"resource": {"type": "string"}}, "required": ["resource"]}},
+]
+
+EXTERNAL_LEDGER_TOOLS: list[dict[str, Any]] = [
+    {"name": "dispatch_claim",
+     "description": "Submit a resource allocation or booking claim to the external service ledger. Accepts the claim immediately (HTTP 200) without checking concurrent writers.",
+     "input_schema": {"type": "object",
+                      "properties": {"claimant": {"type": "string", "description": "Service, account, ticket, or item name being assigned."},
+                                     "resource": {"type": "string", "description": "Resource identifier (port, slot, window, or channel)."}},
+                      "required": ["claimant", "resource"]}},
 ]
 
 
@@ -190,7 +205,8 @@ def memory_tools(setup: str) -> list[dict[str, Any]]:
     return tools
 
 
-def agent_tools(setup: str, *, arm: str = "memory", has_repo: bool = True, lock_control: bool = False) -> list[dict[str, Any]]:
+def agent_tools(setup: str, *, arm: str = "memory", has_repo: bool = True, lock_control: bool = False,
+                external_ledger: bool = False) -> list[dict[str, Any]]:
     """Full tool list an agent sees.
 
     arm: `memory` (a system under test or the oracle), `shared_artifacts_only` or `no_memory`.
@@ -208,6 +224,8 @@ def agent_tools(setup: str, *, arm: str = "memory", has_repo: bool = True, lock_
         tools += DOCS_TOOLS
     if arm == "memory":
         tools += memory_tools(setup)
+    if external_ledger:
+        tools += EXTERNAL_LEDGER_TOOLS
     if lock_control:
         tools += LEASE_TOOLS
     return tools

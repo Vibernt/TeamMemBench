@@ -492,6 +492,8 @@ def render_markdown(agg: dict[str, Any]) -> str:
                 g = [f"{p['cell']} {_fmt(p)}" for p in x5 if p["x5_s2_group"] == grp]
                 if g:
                     out.append(f"- {grp}: " + "; ".join(g))
+            native = [f"{p['cell']} {_fmt(p)}" if p["x5_s2_group"] == "server" else f"{p['cell']} 0.00 (no native server ACL)" for p in x5]
+            out.append("- strict native S2 privacy (primary): " + "; ".join(native))
             out.append("")
         if setup in agg["ranking"]:
             ranked = {o["cell"]: o for o in agg["overall"] if o["setup"] == setup}

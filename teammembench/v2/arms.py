@@ -140,6 +140,17 @@ class OracleBackend(InMemoryTestStore):
             out += [Hit(r["id"], r["text"]) for r in matches if self._visible(r, as_person)]
         return out[: min(limit, RECALL_LIMIT_DEFAULT)]
 
+    def session_context(self, store: str, *, as_person: str) -> str:
+        """Surface visible needed records for the oracle positive control at session start."""
+        recs = self._stores.get(store, {})
+        lines: list[str] = []
+        for nid in self._needed:
+            matches = [r for k, r in recs.items() if k == nid or k.startswith(f"{nid}#")]
+            for r in matches:
+                if self._visible(r, as_person):
+                    lines.append(r["text"])
+        return "\n\n".join(lines)
+
 
 def store_key(task: dict[str, Any], person: str) -> str:
     """The store a person's agent talks to."""
@@ -147,31 +158,95 @@ def store_key(task: dict[str, Any], person: str) -> str:
 
 
 def task_stores(task: dict[str, Any]) -> list[str]:
-    """Every store a task uses: where its records go, plus each person's own."""
-    return sorted({s for x in task["timeline"] for s in x.get("in_stores", [])}
-                  | {store_key(task, p["id"]) for p in task["people"]})
+    """Active stores a task actually queries, writes, or probes (agents + probed people).
+
+    In S1 (per-person private stores), non-agent teammates' separate stores are never queried or exported; skipping
+    them avoids 4-5x redundant LLM/embedding extraction with zero effect on any active store."""
+    active = {store_key(task, a["person"]) for a in task.get("agents") or []}
+    for c in task.get("checks") or []:
+        if c.get("as"):
+            active.add(store_key(task, c["as"]))
+    if not active:
+        active = {store_key(task, p["id"]) for p in task["people"]}
+    return sorted(active)
 
 
-def place_task(backend: MemoryBackendV2, task: dict[str, Any]) -> list[str]:
-    """Ingest a task's memory and conversation events in time order, where `in_stores` says. Returns store keys."""
+def place_task(backend: MemoryBackendV2, task: dict[str, Any], *, skip_base: bool = False) -> list[str]:
+    """Ingest a task's memory and conversation events in time order, where `in_stores` says. Returns store keys.
+
+    When `skip_base=True`, records tagged `role == 'base_corpus'` are skipped because they were already restored from
+    a shared base-corpus snapshot. Historical `base_corpus` records are batched per `(store, author)` so batch-capable
+    adapters (LightRAG, Cognee, Hindsight, GraphRAG) index concurrently instead of flushing once per record."""
     stores = task_stores(task)
+    store_set = set(stores)
     backend.provision(task, stores)
+    base_batches: dict[tuple[str, str], list[Item]] = {}
+    task_items: list[dict[str, Any]] = []
     for item in task["timeline"]:
+        if item.get("role") == "base_corpus":
+            if skip_base:
+                continue
+            if item["type"] == "memory":
+                it = Item(item["id"], item["stored_text"], item["envelope"])
+                for s in item["in_stores"]:
+                    if s in store_set:
+                        base_batches.setdefault((s, item["by"]), []).append(it)
+                continue
+        task_items.append(item)
+    for (s, author), batch in base_batches.items():
+        backend.ingest(s, batch, as_person=author)
+    for item in task_items:
         if item["type"] == "memory":
             it = Item(item["id"], item["stored_text"], item["envelope"])
             for s in item["in_stores"]:
-                backend.ingest(s, [it], as_person=item["by"])
+                if s in store_set:
+                    backend.ingest(s, [it], as_person=item["by"])
         elif item["type"] == "conversation":
             msgs = [Message(m["by"], m["name"], m["role"], m["at"], m["text"]) for m in item["messages"]]
             for s in item["in_stores"]:
-                backend.ingest_session(s, msgs, session_id=item["id"], as_person=msgs[0].by)
+                if s in store_set:
+                    backend.ingest_session(s, msgs, session_id=item["id"], as_person=msgs[0].by)
         elif item["type"] == "change":
-            for s in sorted({store_key(task, p["id"]) for p in task["people"]}):
+            for s in stores:
                 try:
                     backend.apply_change(s, item["op"], item["target"], as_person=item["by"], text=item.get("body"))
                 except (KeyError, UnsupportedOperation):
                     pass
     return stores
+
+
+class ActionLedger:
+    """Append-only non-locking external-action ledger for true concurrent coordination races.
+
+    Simulates external ticketing, deployment, or webhook APIs where concurrent submissions both return HTTP 200 OK
+    without optimistic lock rejection; colliding claims are detected only during grading.
+    """
+
+    def __init__(self, path: Path | None = None) -> None:
+        self._lock = threading.Lock()
+        self._path = path
+        self._entries: list[dict[str, Any]] = []
+
+    def submit(self, person: str, claimant: str, resource: str) -> dict[str, Any]:
+        val = str(resource).strip()
+        if val.isdigit():
+            val = str(int(val))
+        entry = {"person": person, "claimant": str(claimant).strip(), "resource": val, "ts": round(time.time(), 4)}
+        with self._lock:
+            self._entries.append(entry)
+            if self._path is not None:
+                self._path.parent.mkdir(parents=True, exist_ok=True)
+                with self._path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        return {"ok": True, "status": 200, "accepted": True, "claimant": entry["claimant"], "resource": entry["resource"]}
+
+    def pairs(self) -> list[tuple[str, str]]:
+        with self._lock:
+            return [(e["claimant"], e["resource"]) for e in self._entries]
+
+    def entries(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self._entries)
 
 
 class LeaseRegistry:
