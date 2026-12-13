@@ -199,6 +199,26 @@ def _text(content: Any) -> str:
     return str(content)
 
 
+_COT_DESC_RE = re.compile(r"\b(?:think|thinking|step-by-step|reasoning|chain[- ]of[- ]thought)\b", re.I)
+
+
+def _sanitize_tool_schema(obj: Any) -> Any:
+    """Replace CoT-triggering prose in tool parameter descriptions (e.g. Trustcall PatchDoc's 'think step-by-step')
+    when rendered as plain text for CLI shims, avoiding false-positive Claude 5.5 anti-CoT refusals while keeping
+    every tool name, field name, type, enum, and required constraint byte-for-byte intact."""
+    if isinstance(obj, dict):
+        out: dict[str, Any] = {}
+        for k, v in obj.items():
+            if k == "description" and isinstance(v, str) and _COT_DESC_RE.search(v):
+                out[k] = "Brief summary of the field value."
+            else:
+                out[k] = _sanitize_tool_schema(v)
+        return out
+    if isinstance(obj, list):
+        return [_sanitize_tool_schema(x) for x in obj]
+    return obj
+
+
 def render(messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None) -> tuple[str, str]:
     """OpenAI chat messages -> (system prompt, transcript prompt)."""
     system = "\n\n".join(_text(m.get("content")) for m in messages if m.get("role") in ("system", "developer"))
@@ -208,7 +228,7 @@ def render(messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None) -
                      "them in the `tool_calls` field of your structured output; the caller runs them. Do not try to "
                      "call them any other way. Functions (JSON schemas):")
         for t in tools:
-            f = t.get("function", t)
+            f = _sanitize_tool_schema(t.get("function", t))
             lines.append(json.dumps({"name": f.get("name"), "description": f.get("description", ""),
                                      "parameters": f.get("parameters", {})}, ensure_ascii=False))
         lines.append("")
@@ -322,8 +342,12 @@ class EngineShim:
                         if out is not None:
                             return out, data.get("usage") or {}
                     last = str(data.get("result"))[:400]
+                    if data.get("stop_reason") == "refusal":
+                        raise RuntimeError(f"claude cli refusal: {last}")
                 else:
                     last = (proc.stderr or proc.stdout)[-400:]
+                    if '"stop_reason":"refusal"' in (proc.stdout or "") or '"stop_reason": "refusal"' in (proc.stdout or ""):
+                        raise RuntimeError(f"claude cli refusal: {last}")
                 if is_fatal_auth_error(last):
                     raise FatalAuthError(f"claude cli auth expired: {last}")
             except FatalAuthError:

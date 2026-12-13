@@ -101,3 +101,19 @@ def test_shim_scoped_usage_isolates_concurrent_runs():
         assert uc["chat_requests"] == 0 and uc["input_tokens"] == 0  # zero bleed into non-LLM runs
     finally:
         shim.stop()
+
+
+def test_shim_render_sanitizes_cot_tool_descriptions():
+    _, prompt = render(
+        [{"role": "user", "content": "update memory"}],
+        [{"type": "function", "function": {
+            "name": "PatchDoc",
+            "description": "Apply JSONPatch.",
+            "parameters": {"type": "object", "properties": {
+                "json_doc_id": {"type": "string", "description": "Document id"},
+                "planned_edits": {"type": "string", "description": "Second, think step-by-step, reasoning over updates."},
+            }},
+        }}],
+    )
+    assert "PatchDoc" in prompt and "json_doc_id" in prompt and "planned_edits" in prompt
+    assert "think step-by-step" not in prompt and "reasoning" not in prompt
