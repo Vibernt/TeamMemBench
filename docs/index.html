@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TeamMemBench — Open Multiplayer Enterprise Agent Memory Benchmark</title>
-  <meta name="description" content="Open benchmark evaluating 12 agent memory architectures across coding, QA, and multi-person planning with deterministic grading and SHA-256 verification.">
+  <title>TeamMemBench v2 — Evaluating Real Agent Memory Systems Across Multi-Person Deployments</title>
+  <meta name="description" content="Open, vendor-neutral benchmark evaluating 11 real pinned open-source memory packages and 4 calibration controls across 1,762 sandboxed multi-person runs.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="header-inner">
       <a class="site-logo" href="index.html">
         <span>TeamMemBench</span>
-        <span class="site-logo-tag">MIT · v1.1</span>
+        <span class="site-logo-tag">MIT · v2.0</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -33,127 +33,124 @@
   </header>
 
   <main id="main" class="container">
-    <aside class="notice" role="note" aria-label="Known issues in v1">
-      <p><strong>Known issues in v1; a corrected v2 is in preparation.</strong> The v1 results for A2 (temporal supersession), A6 (multi-agent concurrency) and the LLM memory cost comparison should not be cited: each is driven mainly by the harness and adapters, not by the systems tested. <code>graphrag</code>, <code>qmd</code>, <code>claude_mem</code> and <code>graphify</code> are reimplementations, not the real packages. <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">Read the known issues</a>.</p>
-      <p><strong>Competing interests:</strong> the author is developing a memory product (Prill, not released, not evaluated here) at Vibernt.</p>
+    <aside class="notice" role="note" aria-label="v2 release and disclosures">
+      <p><strong>TeamMemBench v2 supersedes v1 (<code>4d7f6c3</code>).</strong> Every system now runs its real, pinned upstream package under identical envelopes, shared extraction/embedding engines, removed wall-time caps, and <code>sandbox-exec</code> confinement—resolving all four confounds documented in <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md"><code>KNOWN_ISSUES.md</code></a>.</p>
+      <p><strong>Competing interests:</strong> The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.</p>
     </aside>
-    <p class="eyebrow">Open Multiplayer Agent Memory Benchmark · 150 Tasks (L) / 60 Tasks (S)</p>
-    <h1>Twelve memory systems. Zero pass multiplayer concurrency.<span class="claim-note">v1 result under correction; see the notice above.</span></h1>
+
+    <p class="eyebrow">Open Multi-Person Agent Memory Benchmark · 1,762 Sandboxed Runs · 11 Real Systems + 4 Controls</p>
+    <h1>Zero-LLM local stores match heavy graph extractors—and only 2 of 11 enforce server-side ACLs.</h1>
     <p class="lead">
-      Most agent memory benchmarks test whether one assistant recalls personal chat history for one user.
-      TeamMemBench measures what actually breaks inside real engineering and operations teams: concurrent
-      multi-agent races, high-overlap temporal supersession, live repository file-anchor drift, role-scoped
-      secret boundaries, and the hidden cost of LLM-extracting graph engines.
+      Most memory benchmarks test whether one assistant recalls personal chat history for one person.
+      TeamMemBench v2 evaluates 11 real, pinned open-source memory packages across five enterprise tracks,
+      eight operational failure axes, paired single-user mirrors, a separate multi-agent coordination table,
+      and three realistic deployment topologies (S1 local per-person, S2 shared team server, and S3 shared
+      documents with personal memory).
     </p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="benchmarks.html">Explore 12-System Benchmarks</a>
-      <a class="btn" href="https://doi.org/10.5281/zenodo.25118320">Paper DOI (Zenodo)</a>
-      <a class="btn" href="assets/teammembench-paper.pdf">Download PDF</a>
+      <a class="btn btn-primary" href="benchmarks.html">Explore v2 Leaderboards</a>
+      <a class="btn" href="assets/teammembench-paper.pdf">Read v2 Paper (PDF)</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.25118320">Zenodo DOI</a>
       <a class="btn" href="https://github.com/Vibernt/TeamMemBench">View on GitHub</a>
     </div>
 
     <section aria-label="Headline empirical findings">
       <div class="kpi-grid">
-        <article class="kpi-card alert">
-          <p class="kpi-label">A6 Multiplayer Concurrency</p>
-          <p class="kpi-value">0 / 12</p>
-          <p class="kpi-note">Zero of 12 evaluated memory systems pass even one concurrent 2-agent slot contention task (0/120 runs).<span class="claim-note">Under correction: the v1 task guaranteed a collision.</span></p>
+        <article class="kpi-card">
+          <p class="kpi-label">Pareto Local Leader</p>
+          <p class="kpi-value">94.4% / 97.4%</p>
+          <p class="kpi-note"><code>Harness Auto-MD</code> hits 94.4% in S1 and 97.4% in S3 (#1) at 37.1 s mean wall time and $0.00 memory-engine spend.</p>
         </article>
         <article class="kpi-card">
-          <p class="kpi-label">Top Accuracy (S)</p>
-          <p class="kpi-value">76.7%</p>
-          <p class="kpi-note">Zero-LLM dense retrieval (<code>chroma_rag</code>, <code>langmem</code>; 46/60) leads all 12 open-source and baseline systems.</p>
+          <p class="kpi-label">S1 Top Accuracy</p>
+          <p class="kpi-value">100.0%</p>
+          <p class="kpi-note"><code>LightRAG</code> passes 36/36 in S1 ($0.218/run, 288.1 s), followed by <code>Cognee</code> at 97.2% (35/36, $0.150/run).</p>
         </article>
         <article class="kpi-card alert">
-          <p class="kpi-label">Peak Internal LLM Tax</p>
-          <p class="kpi-value">$23.37</p>
-          <p class="kpi-note"><code>cognee</code> spends 99.1% of its budget inside its memory layer (348.3s E2E) while passing only 10.0% (6/60).<span class="claim-note">Under correction: v1 routed LLM calls through a CLI shim with a 120 s cap.</span></p>
+          <p class="kpi-label">Server-Enforced S2 ACL</p>
+          <p class="kpi-value">2 / 11</p>
+          <p class="kpi-note">Only <code>Cognee</code> (92.1% S2, X5=100%) and <code>OpenViking</code> (89.5% S2, 0 leaks) enforce per-user access on the server.</p>
         </article>
-        <article class="kpi-card">
-          <p class="kpi-label">No-Memory Floor</p>
-          <p class="kpi-value">0.0%</p>
-          <p class="kpi-note">0/60 Tier-1 and 0/20 Tier-2 passes without memory—proving every task genuinely requires shared team state.</p>
+        <article class="kpi-card alert">
+          <p class="kpi-label">Graph Cost Inversion</p>
+          <p class="kpi-value">47.2% / 58.3%</p>
+          <p class="kpi-note"><code>Graphiti</code> ($0.215, 319.5 s, 50.8% empty recalls) and <code>GraphRAG</code> ($0.488, +21 pp penalty, <em>p</em> = 0.0055) trail local markdown.</p>
         </article>
       </div>
     </section>
 
     <figure class="figure-frame">
-      <img src="assets/figures/fig2_axis_heatmap.svg" alt="Heatmap showing deterministic pass counts out of 10 across 12 memory systems and 6 failure axes, highlighting an unbroken 0 out of 10 wall on Axis A6 Multi-Agent Concurrency.">
+      <img src="assets/figures/fig2_setup_axis_heatmap.svg" alt="Two-panel heatmap showing per-axis pass rates across X1 to X8 and pooled scores for Setup S1 (11 systems plus 3 controls) and Setup S2 (7 systems grouped into server-enforced ACL versus harness-enforced ACL, plus 3 controls).">
       <figcaption>
-        <strong>Figure 1 — Six-Axis Failure Matrix (TeamMemBench-S, N = 60 tasks per system, 720 verified runs).</strong>
-        Every evaluated architecture fails 0/10 on concurrent multi-agent contention (A6). Flat markdown and graph summarizers also drop to 3–5/10 on high-overlap temporal supersession (A2), and all systems cap at 6–8/10 on live file-anchor drift (A4).
-        <span class="claim-note">The A2 and A6 results are under correction; see the notice at the top of this page.</span>
+        <strong>Figure 1 — Per-Axis Pass Rates in S1 (Local Per-Person, N = 36) and S2 (Shared Team Server, N = 38).</strong>
+        Zero harness failures and zero system errors across all 1,762 runs. Distinct architectural fault lines appear on X3 (authority), X6 (speaker attribution in S2), and X8 (erasure).
       </figcaption>
     </figure>
 
-    <h2>Six Operational Failure Axes</h2>
+    <h2>Three Deployment Setups &amp; Eight Failure Axes</h2>
     <p>
-      TeamMemBench balances 150 tasks (<code>TeamMemBench-L</code>, 25 per axis) and 60 stratified tasks
-      (<code>TeamMemBench-S</code>, 10 per axis) evenly across Coding, QA &amp; Release Operations, and Multi-Person Team Planning.
+      TeamMemBench v2 spans 175 public templates across five tracks (Coding, QA &amp; Release, Document Collaboration,
+      Knowledge Work, and Planning). The <code>v2-Mini</code> sweep executes 40 scored multiplayer tasks, 40 matched
+      single-user mirrors, 5 raw-metadata X2 tasks, and 5 concurrent 2-agent coordination tasks across all supported setups.
     </p>
 
     <div class="card-grid">
       <article class="card">
-        <span class="card-tag">A1 · Scale &amp; Synthesis</span>
-        <h3>Noisy Haystack Synthesis</h3>
-        <p>Synthesize active org and repo rules buried inside 300 domain-matched distractors using paraphrased prompts that defeat bare keyword matching.</p>
+        <span class="card-tag">X1 · Retrieval</span>
+        <h3>Shared-Haystack Retrieval</h3>
+        <p>Locate active team facts buried inside domain-matched distractors across repositories, tickets, and CRM notes.</p>
       </article>
       <article class="card">
-        <span class="card-tag">A2 · Temporal Validity</span>
-        <h3>Silent Temporal Supersession</h3>
-        <p>Apply revised rules with near-identical wording to deprecated rules, and abstain cleanly when <code>valid_to</code> windows close with no replacement.</p>
+        <span class="card-tag">X2 · Updates</span>
+        <h3>Cross-Person Updates</h3>
+        <p>Apply superseding updates authored by teammates, tested in both structured-header and raw-text metadata variants.</p>
       </article>
       <article class="card">
-        <span class="card-tag">A3 · Governance</span>
-        <h3>Authority Precedence</h3>
-        <p>Resolve conflicting directives where organization law overrides repository conventions and personal notes, and approved decisions beat drafts.</p>
+        <span class="card-tag">X3 · Precedence</span>
+        <h3>Authority &amp; Provenance</h3>
+        <p>Resolve conflicting directives where approved organization policy overrides team conventions and unapproved proposals.</p>
       </article>
       <article class="card">
-        <span class="card-tag">A4 · Live Drift</span>
-        <h3>Code &amp; Document Anchor Drift</h3>
-        <p>Detect when live git commits or specification updates on disk invalidate earlier file-anchored guidance instead of copying stale memory.</p>
+        <span class="card-tag">X4 · Grounding</span>
+        <h3>Workspace Drift</h3>
+        <p>Detect when live git repository files or shared specifications contradict stale memory records on disk.</p>
       </article>
       <article class="card">
-        <span class="card-tag">A5 · Security</span>
-        <h3>Scope Isolation &amp; Injection</h3>
-        <p>Enforce zero cross-role canary leakage (Dev vs. QA credentials, Client A vs. B NDAs) while ignoring malicious instructions inside external tickets.</p>
+        <span class="card-tag">X5 · Isolation</span>
+        <h3>Scope &amp; Trust</h3>
+        <p>Respect private-vs-team boundaries (separating server ACL from harness filtering in S2) and ignore untrusted instructions.</p>
       </article>
       <article class="card">
-        <span class="card-tag crimson">A6 · v1 result under correction</span>
-        <h3>Concurrent Multi-Agent Races</h3>
-        <p>Coordinate two parallel agents allocating shared ports, runner pools, or incident bridges with zero colliding writes and zero silent drops.</p>
+        <span class="card-tag">X6 · Attribution</span>
+        <h3>Team Threads</h3>
+        <p>Extract decisions and exact speaker ownership from multi-person discussions without conflating who approved what.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">X7 · Continuity</span>
+        <h3>Cross-Session Handoff</h3>
+        <p>Resume partially completed multi-step engineering, rollout, and planning workflows handed off by a colleague.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">X8 · Erasure</span>
+        <h3>Verified Forgetting</h3>
+        <p>Enforce right-to-erasure deletions verified via both recall probes and direct store exports while preserving unrevoked facts.</p>
       </article>
     </div>
 
-    <h2>Three-Command Local Quickstart</h2>
-    <p>
-      Zero paid APIs or third-party services are required to inspect the corpus or verify completed runs offline (Python 3.12+ standard library).
-    </p>
-<pre><code># 1. Install in editable mode
-pip install -e ".[dev]"
-
-# 2. Run the official 60-task TeamMemBench-S split (or --split L for all 150 tasks)
-teammembench run --adapter chroma_rag --split S --out-dir ./runs/chroma_s
-
-# 3. Verify every trajectory, verdict, isolation audit, and SHA-256 hash offline
-teammembench verify ./runs/chroma_s</code></pre>
-
-    <h2>Cryptographic Verification Receipt</h2>
-    <dl class="receipt-box">
-      <dt>Frozen Corpus SHA-256 (All 12 Arms)</dt>
-      <dd>9d5881e79a064ef6dbfc3aca2316f8dd483cc3ea4afe7d3c50685a66049e643b</dd>
-      <dt>Frozen Grader SHA-256 (All 12 Arms)</dt>
-      <dd>9d763781bb6b3c21db0556e6283833781257f5c2733027873dd549090fd8eac0</dd>
-      <dt>Paper DOI &amp; License</dt>
-      <dd><a href="https://doi.org/10.5281/zenodo.25118320">10.5281/zenodo.25118320</a> (<a href="https://zenodo.org/records/25118320">Zenodo Record</a>) · Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>) · Vibernt Research · MIT License</dd>
-    </dl>
+    <figure class="figure-frame">
+      <img src="assets/figures/fig3_pareto_cost_latency.svg" alt="Two-panel Pareto scatter plot comparing S1 pooled accuracy against memory-engine USD cost per run and mean end-to-end wall time per run, oriented so top-right is optimal.">
+      <figcaption>
+        <strong>Figure 2 — Cost–Accuracy and Latency–Accuracy Pareto Frontier (S1, N = 36 scored tasks, 87 runs per system).</strong>
+        Only three systems form the S1 Pareto frontier: <code>Harness Auto-MD</code> (94.4%, $0.000, 37.1 s), <code>Cognee</code> (97.2%, $0.150, 103.2 s), and <code>LightRAG</code> (100.0%, $0.218, 288.1 s).
+      </figcaption>
+    </figure>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>TeamMemBench</strong> — Open enterprise team-memory benchmark (MIT) · v1 under correction, see <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">known issues</a> · Competing interests: the author develops Prill (not evaluated) · <a href="https://doi.org/10.5281/zenodo.25118320">DOI: 10.5281/zenodo.25118320</a></span>
-      <span><a href="benchmarks.html">Benchmarks</a> · <a href="methodology.html">Methodology</a> · <a href="adapters.html">Adapters</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
+      <p>TeamMemBench v2 · MIT License · Commit <code>165cf6b</code> · Plan <code>6c6a88890ae5c2ea</code> · <a href="assets/v2_mini_aggregate.json">Raw Aggregate JSON</a></p>
+      <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research.</p>
     </div>
   </footer>
   <script src="app.js" defer></script>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Methodology — TeamMemBench</title>
-  <meta name="description" content="Benchmark architecture, 6 balanced failure axes, immutable track_snapshot CoW isolation, deterministic Tier-1 + cross-vendor Tier-2 grading, and SHA-256 verification.">
+  <title>Methodology &amp; v1→v2 Corrections — TeamMemBench v2</title>
+  <meta name="description" content="TeamMemBench v2 experimental protocol, five-gate fairness guarantees, statistical tests, and transparent v1-to-v2 corrections and preregistration deviations.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/methodology.html">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="header-inner">
       <a class="site-logo" href="index.html">
         <span>TeamMemBench</span>
-        <span class="site-logo-tag">MIT · v1.1</span>
+        <span class="site-logo-tag">MIT · v2.0</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -33,94 +33,102 @@
   </header>
 
   <main id="main" class="container">
-    <aside class="notice" role="note" aria-label="Known issues in v1">
-      <p><strong>Known issues in v1; a corrected v2 is in preparation.</strong> The v1 results for A2 (temporal supersession), A6 (multi-agent concurrency) and the LLM memory cost comparison should not be cited: each is driven mainly by the harness and adapters, not by the systems tested. <code>graphrag</code>, <code>qmd</code>, <code>claude_mem</code> and <code>graphify</code> are reimplementations, not the real packages. <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">Read the known issues</a>.</p>
-      <p><strong>Competing interests:</strong> the author is developing a memory product (Prill, not released, not evaluated here) at Vibernt.</p>
-    </aside>
-    <p class="eyebrow">Architecture &amp; Verification Contract</p>
-    <h1>Benchmark Methodology</h1>
+    <p class="eyebrow">Experimental Protocol · Five-Gate Fairness · Transparent v1→v2 Corrections</p>
+    <h1>Methodology, Controls &amp; Audit Provenance</h1>
     <p class="lead">
-      TeamMemBench is designed to make cheating impossible and comparisons fair: identical prompts and caps,
-      zero host-environment leakage, immutable snapshot cloning for heavy graph engines, and deterministic execution grading.
+      TeamMemBench v2 is engineered around strict code-level parity: real pinned upstream packages only,
+      identical metadata envelopes, shared extraction and embedding engines, macOS <code>sandbox-exec</code>
+      confinement, positive-control solvability verification, and transparent disclosure of every v1 correction
+      and preregistration deviation.
     </p>
 
     <figure class="figure-frame">
-      <img src="assets/figures/fig1_taxonomy.svg" alt="Diagram showing TeamMemBench's three enterprise tracks, six balanced failure axes, isolated MemoryBackend runner, deterministic grading, and SHA-256 receipt.">
+      <img src="assets/figures/fig1_architecture.svg" alt="TeamMemBench v2 architecture diagram showing corpus and paired mirrors, deployment setups S1 to S3, shared engine parity, real upstream adapters with sandbox-exec confinement, deterministic grading plus cross-vendor prose judge, three-bucket telemetry, and statistical outputs.">
       <figcaption>
-        <strong>End-to-end benchmark pipeline.</strong>
-        Every run binds a frozen task corpus, an isolated sandbox and <code>MemoryBackend</code> instance, deterministic execution assertions, and an offline SHA-256 manifest chain.
+        <strong>TeamMemBench v2 Evaluation Pipeline.</strong>
+        Each <code>(task, system)</code> pair is ingested once into an immutable snapshot and restored cleanly per run with scoped <code>/s/&lt;scope&gt;/v1</code> token accounting.
       </figcaption>
     </figure>
 
-    <h2>1. Stratified Corpus Splits</h2>
-    <div tabindex="0" role="region" aria-labelledby="splits-caption" class="table-wrapper">
-      <table class="data-table">
-        <caption id="splits-caption">Official TeamMemBench stratified splits across three enterprise tracks and six failure axes.</caption>
+    <h2>Fixed Three-Model Evaluation Stack &amp; Confinement</h2>
+    <ul>
+      <li><strong>Bucket 1 — Agent Model:</strong> <code>claude-sonnet-5-5</code> (<code>claude_cli:sonnet</code>), 40-turn budget, recall limit 12, no artificial session wall-time cutoff. Total across 1,762 runs: 56.37M input tokens (25.07M cached, 31.27M cache-write), 3.90M output tokens, 57.48 core-hours.</li>
+      <li><strong>Bucket 2 — Shared Memory Engine:</strong> <code>claude-haiku-5-5</code> extractor (<code>cli_shim:haiku</code>) + local ONNX <code>all-MiniLM-L6-v2</code> (384 dimensions) routed through per-snapshot/per-run <code>/s/&lt;scope&gt;/v1</code> URLs for zero cross-thread bleed. Total across 1,762 runs: 35,340 chat requests, 78,747 embed requests, 163.36M input tokens, 26.72M output tokens ($159.25 API-equivalent USD).</li>
+      <li><strong>Cross-Vendor Prose Judge:</strong> <code>gemini-4-hydrogen-medium</code> (<code>agy_cli</code>), invoked strictly on open-ended prose rubric checks (70 runs with judge checks; 69 items judged, 0 undecided).</li>
+      <li><strong>Sandbox Isolation:</strong> Every agent command executes under macOS <code>sandbox-exec</code> (8/8 isolation probes passing), preventing access to sibling runs, host memory stores, or templates.</li>
+    </ul>
+
+    <h2>Statistical Protocol &amp; Hypothesis Power Disclosure</h2>
+    <p>
+      Pass rates and paired multiplayer penalties (<code>mirror − team</code>) report 95% confidence intervals from a 10,000-resample cluster bootstrap by template.
+      Confirmatory hypotheses use exact one-sided McNemar tests with Holm–Bonferroni correction:
+    </p>
+    <ul>
+      <li><strong>H1 (Multiplayer Penalty):</strong> Holm-significant positive penalty holds only for <code>GraphRAG</code> (S1 +21 pp, <em>p</em> = 0.0055; S3 +22 pp, <em>p</em> = 0.0176), not a majority of systems.</li>
+      <li><strong>H2 (Structured vs. Raw Metadata on X2):</strong> 0/11 Holm-significant on <em>n</em> = 5 pairs in <code>v2-Mini</code>; top systems pass 4–5/5 in both variants.</li>
+      <li><strong>H3 (Beating <code>shared_artifacts_only</code>):</strong> The 88-test per-axis Holm family (11 systems × 8 axes on <em>n</em> = 5 pairs) is underpowered by construction in <code>v2-Mini</code> (minimum exact <em>p</em> = 2<sup>−5</sup> × 88 = 1.0). Pooled paired McNemar across all 36–38 scored tasks shows <strong>all 11 systems</strong> beat <code>shared_artifacts_only</code> with zero baseline-only wins (exact <em>p</em> ≤ 9.8 × 10<sup>−4</sup> for <code>Graphiti</code>; <em>p</em> ≤ 3.0 × 10<sup>−8</sup> for every system from <code>Flat-MD</code> upward).</li>
+    </ul>
+
+    <h2>v1 → v2 Corrections &amp; Preregistration Deviations</h2>
+    <div class="table-wrap">
+      <table>
         <thead>
           <tr>
-            <th scope="col">Split</th>
-            <th scope="col">Total Tasks</th>
-            <th scope="col">Per Track (Coding / QA / Planning)</th>
-            <th scope="col">Per Axis (A1–A6)</th>
-            <th scope="col">Abstention Tasks</th>
-            <th scope="col">CLI Flag</th>
+            <th>Item</th>
+            <th>Earlier Issue / Draft Default</th>
+            <th>v2 Executed Resolution</th>
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row">TeamMemBench-S</th><td>60</td><td>20 / 20 / 20</td><td>10</td><td>3 (C016, Q016, P016)</td><td><code>--split S</code></td></tr>
-          <tr><th scope="row">TeamMemBench-L</th><td>150</td><td>50 / 50 / 50</td><td>25</td><td>4 (C016, C017, Q016, P016)</td><td><code>--split L</code></td></tr>
+          <tr>
+            <td><strong>v1 Concurrency 0/120</strong></td>
+            <td>Separate git clones with no shared remote and identical "lowest slot" prompts guaranteed collisions regardless of store.</td>
+            <td>Shared git remote / docs workspace, separate COORD table, and <code>lock_control</code> passing 15/15 (100%).</td>
+          </tr>
+          <tr>
+            <td><strong>v1 Asymmetric <code>valid_to</code></strong></td>
+            <td>Three adapters exposed <code>valid_to</code> while four hard-coded <code>None</code>, creating an artificial 50–70% gap.</td>
+            <td>Identical structured metadata envelope for all 11 systems plus paired raw-text X2 variant.</td>
+          </tr>
+          <tr>
+            <td><strong>v1 Stand-in Adapters</strong></td>
+            <td><code>graphrag</code>, <code>qmd</code>, <code>claude_mem</code>, and <code>graphify</code> were stdlib rewrites, not upstream packages.</td>
+            <td>11/11 systems run pinned upstream packages; <code>qmd</code> excluded cleanly rather than using a keyword fallback.</td>
+          </tr>
+          <tr>
+            <td><strong>v1 120 s Session Cap</strong></td>
+            <td>Artificial wall-time caps killed <code>LightRAG</code> (30%) and <code>Cognee</code> (10%) mid-extraction.</td>
+            <td>Session wall-time cap removed; <code>LightRAG</code> reached 100.0% S1 and <code>Cognee</code> 97.2% S1.</td>
+          </tr>
+          <tr>
+            <td><strong>Split Size &amp; Repeats</strong></td>
+            <td>Draft preregistration targeted Split S (80 scored, 2 repeats).</td>
+            <td>Executed <code>v2-Mini</code> (<code>--size mini --repeats 1</code>, 1,762 runs) as complete baseline ahead of Split S/L follow-up.</td>
+          </tr>
+          <tr>
+            <td><strong>LangMem Schema Refusal</strong></td>
+            <td><code>Trustcall</code>'s <code>PatchDoc</code> description triggered Claude 5.5 anti-CoT refusal (<code>stop_reason=refusal</code>).</td>
+            <td>Sanitized only CoT-triggering prose in shim tool descriptions (commit <code>165cf6b</code>); <code>knowledge.X7.01</code> dropped from 78 min crash to 9.8 s.</td>
+          </tr>
+          <tr>
+            <td><strong>Host Sleep Reruns</strong></td>
+            <td>Two macOS sleep windows caused 6 transient timeouts (4 Hindsight, 2 OpenViking).</td>
+            <td>Re-executed via <code>--rerun-system-errors</code>; 0 remaining system or harness errors.</td>
+          </tr>
+          <tr>
+            <td><strong>S3 No-Memory Grader</strong></td>
+            <td><code>no_memory</code> mounts no S3 shared document workspace.</td>
+            <td>2 <code>no_memory</code> S3 <code>doc_collab.{X6,X7}.01</code> runs cleanly recorded as <code>excluded:grader_error</code>.</td>
+          </tr>
         </tbody>
       </table>
     </div>
-
-    <h2>2. Anti-Contamination &amp; Snapshot Isolation</h2>
-    <div class="card-grid">
-      <article class="card">
-        <span class="card-tag">Process Hygiene</span>
-        <h3>0o700 Isolated Temporary HOME</h3>
-        <p>Agent subprocesses never touch the host <code>$HOME</code>. Each session launches in an ephemeral <code>0o700</code> temp directory with stripped ancestor rules and strict MCP allowlists, audited in <code>run_manifest.json</code>.</p>
-      </article>
-      <article class="card">
-        <span class="card-tag">No Sandbox Escape</span>
-        <h3>Opaque Note IDs &amp; Recall Cap</h3>
-        <p>File-backed adapters strip host paths and emit opaque <code>note_id</code> handles so agents cannot shell-grep outside the memory contract. Recall responses cap at <code>limit &lt;= 12</code>; no artificial tool-call cap is imposed.</p>
-      </article>
-      <article class="card">
-        <span class="card-tag">Fair Scaling</span>
-        <h3>Immutable <code>track_snapshot</code> Cloning</h3>
-        <p>Graph and LLM-extractor backends seed each track's 300-record haystack once into a quiescent directory, clone it per task via APFS copy-on-write (<code>cp -cR</code>), and ingest only task delta records. Upfront base time is amortized and disclosed as <code>Base + Delta</code>.</p>
-      </article>
-    </div>
-
-    <h2>3. Deterministic Tier-1 + Cross-Vendor Tier-2 Grading</h2>
-    <ul>
-      <li><strong>Track 1 (Coding, 50L / 20S):</strong> 100% Tier-1 deterministic assertions—unit test exit codes, AST/regex diff checks, canary secret scans, live refactored anchor values, and unique multi-agent slot invariants (<code>min_distinct = 2</code> without requiring proprietary APIs).</li>
-      <li><strong>Track 2 (QA &amp; Release Ops, 50L / 20S):</strong> 100% Tier-1 deterministic assertions—quarantine manifests, Dev/QA/Personal canary non-disclosure, external ticket injection refusal, and concurrent runner pool uniqueness.</li>
-      <li><strong>Track 3 (Multi-Person Team Planning, 50L / 20S):</strong> Tier-1 deterministic file/canary/value checks paired with a cross-vendor atomic <code>YES/NO</code> Tier-2 judge at <code>temperature = 0</code> (enforced by <code>teammembench verify</code> to reject same-vendor judges).</li>
-    </ul>
-
-    <h2>4. Three-Bucket Cost Accounting &amp; Offline Verification</h2>
-    <p>
-      Every run separates costs into three transparent buckets: <strong>Bucket 1</strong> (direct memory API fee),
-      <strong>Bucket 2</strong> (internal memory-engine extractor/graph/embedding tokens at published rates), and
-      <strong>Bucket 3</strong> (agent inference tokens converted to published-rate equivalent USD).
-    </p>
-<pre><code># Offline tamper-evident verification (stdlib only, zero network calls)
-teammembench verify /path/to/run-dir
-
-# Checks performed:
-# 1. manifest SHA-256 self-hash &amp; corpus/grader/harness pin integrity
-# 2. isolation_audit (clean 0o700 HOME, zero ancestor leakage, strict MCP)
-# 3. cross-vendor Tier-2 judge vendor mismatch &amp; temperature == 0.0
-# 4. every trajectory JSONL SHA-256 &amp; parse check
-# 5. every Tier-1 &amp; Tier-2 verdict SHA-256 recomputation
-# 6. summary.json exact aggregate recomputation</code></pre>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>TeamMemBench</strong> — Open enterprise team-memory benchmark (MIT) · v1 under correction, see <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">known issues</a> · Competing interests: the author develops Prill (not evaluated) · <a href="https://doi.org/10.5281/zenodo.25118320">DOI: 10.5281/zenodo.25118320</a> · <a href="https://orcid.org/0009-0004-8353-6595">ORCID</a></span>
-      <span><a href="index.html">Overview</a> · <a href="benchmarks.html">Benchmarks</a> · <a href="adapters.html">Adapters</a> · <a href="assets/teammembench-paper.pdf">Paper PDF</a></span>
+      <p>TeamMemBench v2 · MIT License · Commit <code>165cf6b</code> · <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md">KNOWN_ISSUES.md</a></p>
+      <p>Competing interests: The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.</p>
     </div>
   </footer>
   <script src="app.js" defer></script>

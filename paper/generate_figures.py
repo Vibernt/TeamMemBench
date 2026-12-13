@@ -1,386 +1,507 @@
 #!/usr/bin/env python3
-"""Generate publication-grade vector figures for the TeamMemBench paper, README, and docs site.
-
-All data comes strictly from the 12 cryptographically verified vendor-neutral arms on
-TeamMemBench-S (60 tasks x 12 systems = 720 evaluated tasks; corpus_sha256=9d5881e7...,
-grader_sha256=9d763781...).
-"""
+"""Generate publication-grade vector figures for TeamMemBench v2 from aggregate.json."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import numpy as np
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-from matplotlib.patches import FancyBboxPatch
-import numpy as np
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.colors import LinearSegmentedColormap
 
-OUT_PAPER = Path("/Users/vid/vibernt/TeamMemBench/paper/figures")
-OUT_DOCS = Path("/Users/vid/vibernt/TeamMemBench/docs/assets/figures")
-OUT_PAPER.mkdir(parents=True, exist_ok=True)
-OUT_DOCS.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parent
+DATA_PATH = ROOT / "data" / "v2_mini_aggregate.json"
+FIG_DIR = ROOT / "figures"
+FIG_DIR.mkdir(parents=True, exist_ok=True)
 
-# Global Swiss-editorial typography and styling
-plt.rcParams.update(
-    {
-        "font.family": "sans-serif",
-        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
-        "font.size": 8.8,
-        "axes.titlesize": 9.8,
-        "axes.titleweight": "bold",
-        "axes.labelsize": 8.8,
-        "axes.edgecolor": "#CBD5E1",
-        "axes.linewidth": 0.8,
-        "xtick.labelsize": 8.3,
-        "ytick.labelsize": 8.3,
-        "xtick.color": "#334155",
-        "ytick.color": "#1E293B",
-        "text.color": "#0F172A",
-        "legend.fontsize": 7.8,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-        "svg.fonttype": "none",
-    }
-)
-
-# Verified 12-arm neutral TeamMemBench-S results (sorted by Tier-1 accuracy, then E2E speed)
-SYSTEMS = [
-    # id, label, family, t1_pass, t2_pass, base_idx, delta_idx, wall_avg, e2e, mem_calls, int_usd, agent_usd, axes[A1..A6]
-    ("chroma_rag", "Chroma RAG", "Vector / Hybrid", 46, 17, 0.13, 9.75, 49.23, 59.11, 677, 0.00, 1.0128, [10, 9, 10, 7, 10, 0]),
-    ("langmem", "LangMem", "Vector / Hybrid", 46, 16, 0.22, 9.90, 52.21, 62.33, 753, 0.00, 1.1255, [10, 9, 10, 7, 10, 0]),
-    ("mem0_oss", "Mem0 OSS", "LLM Extractor", 45, 16, 46.75, 40.63, 49.60, 136.97, 461, 6.7614, 0.8162, [10, 8, 10, 7, 10, 0]),
-    ("harness_auto_md", "Harness Auto-MD", "Markdown / FTS", 42, 16, 0.00, 0.04, 65.06, 65.10, 1550, 0.00, 1.7615, [10, 5, 10, 7, 10, 0]),
-    ("flat_md_rg", "Flat-MD + rg", "Markdown / FTS", 41, 15, 0.00, 0.04, 74.66, 74.69, 1851, 0.00, 1.5249, [10, 4, 10, 7, 10, 0]),
-    ("qmd", "QMD (BM25+Vec)", "Vector / Hybrid", 40, 14, 0.07, 3.45, 54.04, 57.56, 820, 0.00, 1.2093, [10, 3, 10, 7, 10, 0]),
-    ("graphify", "Graphify (AST)", "Local Graph", 39, 14, 0.20, 0.23, 53.60, 54.03, 785, 0.00, 1.1651, [10, 3, 10, 6, 10, 0]),
-    ("claude_mem", "Claude-Mem", "Markdown / FTS", 39, 13, 0.05, 2.77, 70.47, 73.29, 1604, 0.00, 1.5494, [7, 4, 10, 8, 10, 0]),
-    ("graphrag", "GraphRAG", "LLM Extractor", 39, 14, 8.46, 16.86, 51.22, 76.55, 701, 1.8893, 1.0345, [10, 3, 10, 6, 10, 0]),
-    ("lightrag", "LightRAG", "LLM Extractor", 18, 7, 39.96, 92.57, 136.52, 269.05, 593, 9.5248, 0.4330, [2, 0, 8, 4, 4, 0]),
-    ("cognee", "Cognee", "LLM Extractor", 6, 4, 60.58, 126.54, 161.19, 348.31, 223, 23.3662, 0.2032, [0, 0, 3, 0, 3, 0]),
-    ("no_memory", "No-Memory", "Baseline", 0, 0, 0.00, 0.00, 57.76, 57.76, 0, 0.00, 0.7755, [0, 0, 0, 0, 0, 0]),
-]
-
+# Restrained, colorblind-safe Swiss-editorial palette
 COBALT = "#1E40AF"
 COBALT_LIGHT = "#DBEAFE"
-SLATE_DARK = "#1E293B"
-SLATE_MID = "#64748B"
-SLATE_LIGHT = "#CBD5E1"
 TEAL = "#0F766E"
+TEAL_LIGHT = "#CCFBF1"
+SLATE_DARK = "#0F172A"
+SLATE = "#334155"
+SLATE_MID = "#64748B"
+SLATE_LIGHT = "#E2E8F0"
+BG_PANEL = "#F8FAFC"
 CRIMSON = "#B91C1C"
-CRIMSON_SOFT = "#FEE2E2"
+CRIMSON_LIGHT = "#FEE2E2"
 AMBER = "#B45309"
+AMBER_LIGHT = "#FEF3C7"
+
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+    "font.size": 8.5,
+    "axes.titlesize": 9.5,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 8.0,
+    "ytick.labelsize": 8.0,
+    "legend.fontsize": 7.5,
+    "axes.edgecolor": "#CBD5E1",
+    "axes.linewidth": 0.8,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+})
+
+DISPLAY = {
+    "lightrag": "LightRAG",
+    "cognee": "Cognee",
+    "harness_auto_md": "Harness Auto-MD",
+    "openviking": "OpenViking",
+    "chroma": "ChromaDB",
+    "flat_md_rg": "Flat-MD Search",
+    "mem0": "Mem0",
+    "hindsight": "Hindsight",
+    "langmem": "LangMem",
+    "graphrag": "GraphRAG",
+    "graphiti": "Graphiti",
+    "oracle": "Oracle (ctrl)",
+    "shared_artifacts_only": "Shared Artifacts",
+    "no_memory": "No Memory",
+    "lock_control": "Lock Control",
+}
+
+SERVER_ACL = {"cognee", "openviking"}
+ZERO_ENGINE_COST = {"harness_auto_md", "flat_md_rg", "chroma"}
 
 
-def _save(fig: plt.Figure, stem: str) -> None:
-    fig.savefig(OUT_PAPER / f"{stem}.pdf", format="pdf", bbox_inches="tight", pad_inches=0.06)
-    fig.savefig(OUT_DOCS / f"{stem}.svg", format="svg", bbox_inches="tight", pad_inches=0.06)
-    fig.savefig(OUT_DOCS / f"{stem}.png", format="png", dpi=220, bbox_inches="tight", pad_inches=0.06)
+def load_agg() -> dict:
+    return json.loads(DATA_PATH.read_text(encoding="utf-8"))
+
+
+def save_both(fig: plt.Figure, stem: str) -> None:
+    pdf_path = FIG_DIR / f"{stem}.pdf"
+    svg_path = FIG_DIR / f"{stem}.svg"
+    fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=0.06)
+    fig.savefig(svg_path, format="svg", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
+    print(f"wrote {pdf_path.name} + {svg_path.name}")
 
 
-def make_fig1_taxonomy() -> None:
-    """Figure 1: TeamMemBench 6-Axis Multiplayer Architecture & Verification Pipeline."""
-    fig, ax = plt.subplots(figsize=(9.2, 4.35))
-    ax.set_xlim(0, 118)
-    ax.set_ylim(0, 56)
+# ---------------------------------------------------------------------------
+# Figure 1: TeamMemBench v2 Architecture & Experimental Protocol
+# ---------------------------------------------------------------------------
+def make_fig1() -> None:
+    fig, ax = plt.subplots(figsize=(7.6, 4.25))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 62)
     ax.axis("off")
 
-    def box(x, y, w, h, title, body, fc="#F8FAFC", ec="#94A3B8", tc=SLATE_DARK, title_size=8.2, body_size=6.9, lw=0.95):
-        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.35,rounding_size=1.2", facecolor=fc, edgecolor=ec, linewidth=lw)
+    def box(x, y, w, h, title, body, fc=BG_PANEL, ec=SLATE_MID, title_color=SLATE_DARK, lw=0.9):
+        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=0.9",
+                           facecolor=fc, edgecolor=ec, linewidth=lw)
         ax.add_patch(p)
-        ax.text(x + w / 2, y + h - 1.9, title, ha="center", va="top", fontsize=title_size, fontweight="bold", color=tc)
-        if body:
-            ax.text(x + w / 2, y + h - 5.1, body, ha="center", va="top", fontsize=body_size, color="#334155", linespacing=1.32)
+        ax.text(x + 1.0, y + h - 1.5, title, fontsize=7.0, fontweight="bold",
+                color=title_color, va="top", ha="left")
+        ax.text(x + 1.0, y + h - 4.5, body, fontsize=6.3, color=SLATE,
+                va="top", ha="left", linespacing=1.32)
 
-    # Column headers
-    ax.text(14.0, 54.0, "1. Stratified Corpus (150L / 60S)", ha="center", va="center", fontsize=8.8, fontweight="bold", color=COBALT)
-    ax.text(55.5, 54.0, "2. Six Balanced Failure Axes", ha="center", va="center", fontsize=8.8, fontweight="bold", color=COBALT)
-    ax.text(99.5, 54.0, "3. Isolated Execution & Audit", ha="center", va="center", fontsize=8.8, fontweight="bold", color=COBALT)
+    def arrow(x1, y1, x2, y2):
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2),
+                                     arrowstyle="-|>,head_length=4.2,head_width=2.4",
+                                     color=SLATE_MID, linewidth=0.95, mutation_scale=1.0))
 
-    # Column 1: 3 Enterprise Tracks
-    box(1.5, 36.8, 25.0, 14.2, "Track 1: Coding", "50L / 20S tasks\nGit sandboxes, API drift,\n2-agent slot contention\n100% Tier-1 Deterministic", fc="#EFF6FF", ec=COBALT, tc=COBALT)
-    box(1.5, 19.6, 25.0, 14.2, "Track 2: QA & Release", "50L / 20S tasks\nFlaky quarantine, PII canaries,\nexternal ticket injection\n100% Tier-1 Deterministic", fc="#EFF6FF", ec=COBALT, tc=COBALT)
-    box(1.5, 2.4, 25.0, 14.2, "Track 3: Team Planning", "50L / 20S tasks\nMulti-role threads, NDAs,\nsuperseded contract terms\nTier-1 + Cross-Vendor T2", fc="#EFF6FF", ec=COBALT, tc=COBALT)
+    # Header bar (clean two-line separation)
+    ax.text(0.5, 61.2, "TeamMemBench v2 Evaluation Pipeline", fontsize=9.8,
+            fontweight="bold", color=SLATE_DARK, va="top", ha="left")
+    ax.text(0.5, 57.6, "1,762 runs  |  1,962 agent sessions  |  11 real upstream systems + 4 calibration controls  |  plan hash 6c6a8889",
+            fontsize=7.1, color=SLATE_MID, va="top", ha="left")
 
-    # Column 2: 6 Axes (2x3 grid with generous gutter)
-    axes_cards = [
-        (32.5, 37.3, "A1: Haystack Synthesis", "300-doc distractors &\nparaphrase retrieval gap", "#F8FAFC", "#64748B", SLATE_DARK),
-        (56.5, 37.3, "A2: Temporal Revision", "High-overlap supersession\n& valid_to abstention", "#F8FAFC", "#64748B", SLATE_DARK),
-        (32.5, 20.1, "A3: Authority Precedence", "Org > Team > Personal\nrole & approver overrides", "#F8FAFC", "#64748B", SLATE_DARK),
-        (56.5, 20.1, "A4: Anchor Drift", "Live git/doc mutations\ninvalidating stale rules", "#F8FAFC", "#64748B", SLATE_DARK),
-        (32.5, 2.9, "A5: Scope & Injection", "Per-role NDA canaries &\nuntrusted outside payloads", "#FFFBEB", AMBER, AMBER),
-        (56.5, 2.9, "A6: Multi-Agent Races", "Concurrent 2-agent slot\nallocation (0/12 pass)", CRIMSON_SOFT, CRIMSON, CRIMSON),
+    # Column 1: Corpus & Setups
+    box(0.5, 29.0, 22.8, 25.0,
+        "1. Corpus & Paired Design",
+        "5 enterprise tracks:\n"
+        "  Coding, QA/Release, Docs,\n"
+        "  Knowledge Work, Planning\n"
+        "8 scored axes (X1-X8)\n"
+        "  + separate COORD table\n"
+        "Paired single-user mirrors\n"
+        "  -> Multiplayer Penalty",
+        fc=COBALT_LIGHT, ec=COBALT, title_color=COBALT, lw=1.05)
+
+    box(0.5, 1.5, 22.8, 24.5,
+        "2. Deployment Setups",
+        "S1  Local per-person store\n"
+        "    (11 systems, 36 tasks)\n"
+        "S2  Shared team server\n"
+        "    (7 systems, 38 tasks)\n"
+        "    Server vs. harness ACL\n"
+        "S3  Shared docs + local mem\n"
+        "    (11 systems, 38 tasks)",
+        fc=BG_PANEL, ec=SLATE_MID)
+
+    # Column 2: Shared Engine & Isolation
+    box(26.8, 29.0, 24.5, 25.0,
+        "3. Shared Engine & Parity",
+        "Identical envelopes & prompts\n"
+        "  (+ raw-metadata X2 split)\n"
+        "Agent: claude-sonnet-5-5\n"
+        "Extractor: claude-haiku-5-5\n"
+        "Embedder: MiniLM-L6-v2\n"
+        "Scoped /s/<id>/v1 routing\n"
+        "  (zero cross-thread bleed)",
+        fc=BG_PANEL, ec=SLATE_MID)
+
+    box(26.8, 1.5, 24.5, 24.5,
+        "4. Real Upstream Adapters",
+        "Pinned upstream packages\n"
+        "  (zero stdlib stand-ins)\n"
+        "Ingest once -> snapshot copy\n"
+        "  -> clean restore per run\n"
+        "Confinement: sandbox-exec\n"
+        "  (8/8 isolation probes pass)\n"
+        "Controls: Oracle, Lock, Floor",
+        fc=TEAL_LIGHT, ec=TEAL, title_color=TEAL, lw=1.05)
+
+    # Column 3: Execution & Telemetry
+    box(54.8, 29.0, 22.0, 25.0,
+        "5. Execution & Grading",
+        "Deterministic checks:\n"
+        "  pytest/exit codes, diffs,\n"
+        "  doc/file regex, recall\n"
+        "  probes, store exports,\n"
+        "  coord slot invariants\n"
+        "Cross-vendor prose judge:\n"
+        "  gemini-4-hydrogen-med",
+        fc=BG_PANEL, ec=SLATE_MID)
+
+    box(54.8, 1.5, 22.0, 24.5,
+        "6. Telemetry (3 Buckets)",
+        "Bucket 1: Agent tokens\n"
+        "  (56.4M in, 3.9M out)\n"
+        "Bucket 2: Memory engine\n"
+        "  (35.3k chat, 78.7k emb)\n"
+        "Bucket 3: End-to-end wall\n"
+        "  (ingest + build + session)\n"
+        "0 harness / 0 system errors",
+        fc=AMBER_LIGHT, ec=AMBER, title_color=AMBER, lw=1.0)
+
+    # Column 4: Outputs
+    box(80.3, 4.0, 19.2, 47.0,
+        "7. Primary Outputs",
+        "Per-axis pass rates\n"
+        "  (95% cluster CIs)\n\n"
+        "Multiplayer Penalty\n"
+        "  (paired bootstrap\n"
+        "   + Holm correction)\n\n"
+        "S2 Server vs. Harness\n"
+        "  ACL separation\n\n"
+        "Coordination Table\n"
+        "  (collisions, drops)\n\n"
+        "Cost-Latency Pareto\n"
+        "  (3-bucket spend)",
+        fc="#F1F5F9", ec=SLATE_DARK, title_color=SLATE_DARK, lw=1.05)
+
+    # Arrows connecting stages
+    arrow(23.5, 41.5, 26.6, 41.5)
+    arrow(23.5, 13.7, 26.6, 13.7)
+    arrow(39.0, 28.8, 39.0, 26.2)
+    arrow(51.5, 41.5, 54.6, 41.5)
+    arrow(51.5, 13.7, 54.6, 13.7)
+    arrow(77.0, 39.0, 80.1, 34.0)
+    arrow(77.0, 16.5, 80.1, 21.5)
+
+    save_both(fig, "fig1_architecture")
+
+
+# ---------------------------------------------------------------------------
+# Figure 2: S1 and S2 Pass-Rate Heatmaps across X1-X8 + Pooled
+# ---------------------------------------------------------------------------
+def make_fig2(agg: dict) -> None:
+    axes_order = ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "all"]
+    axes_labels = ["X1\nRetr.", "X2\nUpd.", "X3\nAuth.", "X4\nDrift",
+                   "X5\nScope", "X6\nAttr.", "X7\nHand.", "X8\nErase", "Pooled"]
+
+    pr_lookup = {(r["setup"], r["cell"], r["axis"]): r["rate"] for r in agg["pass_rates"]}
+
+    s1_cells = [
+        "lightrag", "cognee", "harness_auto_md", "openviking", "chroma",
+        "flat_md_rg", "mem0", "hindsight", "langmem", "graphrag", "graphiti",
+        "oracle", "shared_artifacts_only", "no_memory",
     ]
-    for x, y, t, b, fc, ec, tc in axes_cards:
-        box(x, y, 22.0, 13.2, t, b, fc=fc, ec=ec, tc=tc, title_size=6.9, body_size=6.5, lw=1.15 if ec == CRIMSON else 0.85)
-
-    # Column 3: Isolated Runner + Verification Stack
-    box(83.5, 36.8, 32.5, 14.2, "Isolated MemoryBackend", "Uniform recall/remember/coord MCP\nImmutable track_snapshot CoW clones\n0o700 temp HOME; zero host leakage", fc="#F0FDFA", ec=TEAL, tc=TEAL)
-    box(83.5, 19.6, 32.5, 14.2, "Deterministic + T2 Grading", "AST/regex, canary scan, 403/409 audit,\nunique slot check + cross-vendor T2\n3-bucket cost & Base/Delta timing", fc="#F8FAFC", ec="#475569", tc=SLATE_DARK)
-    box(83.5, 2.4, 32.5, 14.2, "Tamper-Evident Receipt", "SHA-256 chain: corpus, grader, harness,\ntrajectories, verdicts, summary.json\nOffline gate: teammembench verify", fc="#EFF6FF", ec=COBALT, tc=COBALT)
-
-    # Arrows between columns
-    arrow_kw = dict(arrowstyle="-|>", color="#475569", lw=1.15, mutation_scale=11)
-    for y in (43.9, 26.7, 9.5):
-        ax.annotate("", xy=(31.9, y), xytext=(27.1, y), arrowprops=arrow_kw)
-    for y in (43.9, 26.7, 9.5):
-        ax.annotate("", xy=(82.9, y), xytext=(79.1, y), arrowprops=arrow_kw)
-    # Down arrows in column 3
-    ax.annotate("", xy=(99.75, 34.4), xytext=(99.75, 36.4), arrowprops=arrow_kw)
-    ax.annotate("", xy=(99.75, 17.2), xytext=(99.75, 19.2), arrowprops=arrow_kw)
-
-    _save(fig, "fig1_taxonomy")
-
-
-def make_fig2_axis_heatmap() -> None:
-    """Figure 2: 12 Systems x 6 Failure Axes Heatmap highlighting the 0/10 Concurrency Wall."""
-    mat = np.array([row[12] for row in SYSTEMS], dtype=float)
-    labels = [f"{row[1]}  ({row[3]}/60)" for row in SYSTEMS]
-    axis_labels = [
-        "A1: Haystack\nSynthesis",
-        "A2: Temporal\nRevision",
-        "A3: Authority\nPrecedence",
-        "A4: Anchor\nDrift",
-        "A5: Scope &\nInjection",
-        "A6: Multi-Agent\nConcurrency",
+    s2_cells = [
+        "cognee", "openviking",
+        "chroma", "hindsight", "langmem", "mem0", "graphiti",
+        "oracle", "shared_artifacts_only", "no_memory",
     ]
-
-    fig, ax = plt.subplots(figsize=(8.2, 4.5))
-
-    # Custom restrained perceptual palette: soft crimson at 0 -> pale cream at 5 -> crisp cobalt at 10
-    from matplotlib.colors import LinearSegmentedColormap
 
     cmap = LinearSegmentedColormap.from_list(
-        "swiss_score",
-        [
-            (0.0, "#FCA5A5"),   # 0/10 hard fail
-            (0.35, "#FED7AA"),  # 3-4/10 severe cliff
-            (0.65, "#E0F2FE"),  # 6-7/10 partial
-            (0.85, "#60A5FA"),  # 8-9/10 strong
-            (1.0, "#1E40AF"),   # 10/10 full pass
-        ],
+        "tmb_heat",
+        [(0.0, "#FEE2E2"), (0.45, "#FEF3C7"), (0.78, "#DBEAFE"), (1.0, "#1E40AF")],
     )
 
-    im = ax.imshow(mat, cmap=cmap, vmin=0, vmax=10, aspect="auto")
-
-    ax.set_xticks(np.arange(len(axis_labels)))
-    ax.set_yticks(np.arange(len(labels)))
-    ax.set_xticklabels(axis_labels, fontsize=7.6, fontweight="bold")
-    ax.set_yticklabels(labels, fontsize=8.4)
-    ax.xaxis.tick_top()
-
-    # Cell borders
-    ax.set_xticks(np.arange(-0.5, len(axis_labels), 1), minor=True)
-    ax.set_yticks(np.arange(-0.5, len(labels), 1), minor=True)
-    ax.grid(which="minor", color="#FFFFFF", linestyle="-", linewidth=1.6)
-    ax.tick_params(which="minor", bottom=False, left=False, top=False)
-    ax.tick_params(which="major", length=0, pad=6)
-
-    for i in range(mat.shape[0]):
-        for j in range(mat.shape[1]):
-            val = int(mat[i, j])
-            txt_color = "#FFFFFF" if val >= 9 else ("#7F1D1D" if val == 0 else "#0F172A")
-            weight = "bold" if (j == 5 or val == 0 or val == 10) else "normal"
-            ax.text(j, i, f"{val}/10", ha="center", va="center", color=txt_color, fontsize=8.2, fontweight=weight)
-
-    # Highlight the 0/10 A6 Concurrency Wall column
-    rect = patches.Rectangle((4.52, -0.48), 0.96, len(labels) - 0.04, linewidth=2.0, edgecolor=CRIMSON, facecolor="none", zorder=5)
-    ax.add_patch(rect)
-    ax.text(
-        5.0,
-        len(labels) - 0.05,
-        "0 / 120 tasks passed across all 12 systems",
-        ha="center",
-        va="top",
-        fontsize=7.6,
-        fontweight="bold",
-        color=CRIMSON,
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(7.4, 4.3),
+        gridspec_kw={"width_ratios": [1.0, 1.0], "wspace": 0.42},
     )
 
-    # Colorbar
-    cbar = fig.colorbar(im, ax=ax, fraction=0.028, pad=0.02)
-    cbar.set_label("Passed Tasks (out of 10)", fontsize=8.0, color="#334155")
-    cbar.set_ticks([0, 2, 5, 8, 10])
-    cbar.outline.set_edgecolor("#CBD5E1")
+    def draw_heat(ax, setup, cells, title, dividers):
+        mat = np.array([[pr_lookup[(setup, c, a)] for a in axes_order] for c in cells])
+        ax.imshow(mat, cmap=cmap, vmin=0.0, vmax=1.0, aspect="auto")
 
-    for spine in ax.spines.values():
-        spine.set_visible(False)
+        ax.set_xticks(range(len(axes_order)))
+        ax.set_xticklabels(axes_labels, fontsize=6.7)
+        ax.set_yticks(range(len(cells)))
+        ylabels = []
+        for c in cells:
+            lbl = DISPLAY[c]
+            if setup == "S2" and c in SERVER_ACL:
+                lbl += " *"
+            ylabels.append(lbl)
+        ax.set_yticklabels(ylabels, fontsize=7.4)
+        ax.set_title(title, fontsize=8.8, pad=7, color=SLATE_DARK)
 
-    plt.subplots_adjust(bottom=0.10)
-    _save(fig, "fig2_axis_heatmap")
+        # Annotate every cell
+        for i in range(len(cells)):
+            for j in range(len(axes_order)):
+                val = mat[i, j]
+                txt_col = "white" if val >= 0.85 else SLATE_DARK
+                weight = "bold" if j == len(axes_order) - 1 else "normal"
+                ax.text(j, i, f"{val:.2f}", ha="center", va="center",
+                        fontsize=6.5, color=txt_col, fontweight=weight)
+
+        # Crisp white gridlines + pooled separator + group dividers
+        ax.set_xticks(np.arange(-0.5, len(axes_order), 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(cells), 1), minor=True)
+        ax.grid(which="minor", color="white", linestyle="-", linewidth=0.7)
+        ax.tick_params(which="minor", length=0)
+        ax.axvline(7.5, color=SLATE_DARK, linewidth=1.3)
+        for ydiv, label_txt in dividers:
+            ax.axhline(ydiv, color=SLATE_DARK, linewidth=1.1, linestyle="--")
+            if label_txt:
+                ax.text(8.55, ydiv + 0.05, label_txt, fontsize=6.3, color=SLATE_MID,
+                        va="top", ha="left", style="italic")
+
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
+    draw_heat(ax1, "S1", s1_cells, "Setup S1: Local Per-Person (36 tasks)",
+              [(10.5, None)])
+    draw_heat(ax2, "S2", s2_cells, "Setup S2: Shared Server (38 tasks; * Server ACL)",
+              [(1.5, None), (6.5, None)])
+
+    # Compact group callouts under panels
+    ax1.text(0.0, -0.16, "Dashed line separates 11 real systems (top) from controls (bottom).",
+             transform=ax1.transAxes, fontsize=6.8, color=SLATE_MID)
+    ax2.text(0.0, -0.16, "Top: Server ACL (*); Middle: Harness ACL; Bottom: Controls.",
+             transform=ax2.transAxes, fontsize=6.8, color=SLATE_MID)
+
+    save_both(fig, "fig2_setup_axis_heatmap")
 
 
-def make_fig3_llm_tax_pareto() -> None:
-    """Figure 3: Two-panel LLM Memory Tax Inversion (Pareto Top-Right=Best + Stacked Cost)."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 4.1), gridspec_kw={"width_ratios": [1.22, 1.0]})
+# ---------------------------------------------------------------------------
+# Figure 3: Cost-Accuracy & Latency-Accuracy Pareto Frontier (S1)
+# ---------------------------------------------------------------------------
+def make_fig3(agg: dict) -> None:
+    pr_s1 = {r["cell"]: r["rate"] * 100.0 for r in agg["pass_rates"]
+             if r["setup"] == "S1" and r["axis"] == "all"}
+    cost_s1 = {r["cell"]: r for r in agg["cost"] if r["setup"] == "S1"}
 
-    # Panel A: Accuracy vs Total Equivalent Cost (inverted log X axis so Top-Right = Best)
-    family_style = {
-        "Vector / Hybrid": (COBALT, "o", 56),
-        "Markdown / FTS": (TEAL, "s", 50),
-        "Local Graph": ("#475569", "^", 56),
-        "LLM Extractor": (CRIMSON, "D", 54),
-        "Baseline": ("#94A3B8", "X", 54),
+    systems = [
+        "lightrag", "cognee", "harness_auto_md", "openviking", "chroma",
+        "flat_md_rg", "mem0", "hindsight", "langmem", "graphrag", "graphiti",
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.35), sharey=True,
+                                   gridspec_kw={"wspace": 0.14})
+
+    # Panel A: Accuracy vs Memory-Engine Equiv USD (inverted X: lower cost -> right)
+    # Use symlog-like linear plot with explicit 0 at right, $0.55 at left so Top-Right = Optimal!
+    for s in systems:
+        c = cost_s1[s]
+        em = c.get("memory_engine_llm")
+        usd = em["mean_equiv_usd"] if isinstance(em, dict) else 0.0
+        acc = pr_s1[s]
+        if s in ZERO_ENGINE_COST:
+            col, mk = TEAL, "s"
+        elif s in ("lightrag", "cognee", "openviking"):
+            col, mk = COBALT, "o"
+        elif s in ("graphrag", "graphiti"):
+            col, mk = CRIMSON, "D"
+        else:
+            col, mk = SLATE, "^"
+        ax1.scatter(usd, acc, color=col, marker=mk, s=46, zorder=4, edgecolors="white", linewidths=0.6)
+
+    # Pareto frontier (LightRAG 100% @ $0.218 -> Cognee 97.2% @ $0.150 -> Harness Auto-MD 94.4% @ $0.00)
+    pareto_pts = sorted([(cost_s1[s]["memory_engine_llm"]["mean_equiv_usd"] if isinstance(cost_s1[s].get("memory_engine_llm"), dict) else 0.0,
+                          pr_s1[s]) for s in ("lightrag", "cognee", "harness_auto_md")])
+    ax1.plot([p[0] for p in pareto_pts], [p[1] for p in pareto_pts],
+             linestyle="--", color=COBALT, linewidth=1.0, alpha=0.65, zorder=2, label="Pareto frontier")
+
+    # Oracle reference line
+    ax1.axhline(pr_s1["oracle"], color=SLATE_MID, linestyle=":", linewidth=0.9, zorder=1)
+    ax1.text(0.555, pr_s1["oracle"] + 1.3, f"Oracle ({pr_s1['oracle']:.1f}%)",
+             fontsize=6.7, color=SLATE_MID, ha="left")
+
+    # Direct non-overlapping labels for Panel A (x inverted: 0.57 left -> -0.05 right; +dx moves LEFT)
+    offsets_a = {
+        "lightrag": (0.04, 3.6, "center"),
+        "cognee": (-0.01, 4.2, "center"),
+        "harness_auto_md": (-0.036, 2.2, "right"),
+        "openviking": (0.042, -1.0, "right"),
+        "chroma": (0.025, -1.6, "right"),
+        "flat_md_rg": (0.024, -0.3, "right"),
+        "mem0": (0.035, -3.6, "right"),
+        "langmem": (0.024, -2.2, "right"),
+        "hindsight": (0.035, -1.2, "right"),
+        "graphrag": (-0.02, 4.2, "left"),
+        "graphiti": (0.03, 2.8, "right"),
     }
+    for s in systems:
+        em = cost_s1[s].get("memory_engine_llm")
+        usd = em["mean_equiv_usd"] if isinstance(em, dict) else 0.0
+        acc = pr_s1[s]
+        dx, dy, ha = offsets_a[s]
+        ax1.annotate(DISPLAY[s], (usd, acc), xytext=(usd + dx, acc + dy),
+                     fontsize=6.8, color=SLATE_DARK, ha=ha, va="center",
+                     arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.55})
 
-    plotted_families = set()
-    for row in SYSTEMS:
-        _, label, fam, t1, _, _, _, _, _, _, int_usd, ag_usd, _ = row
-        tot_usd = int_usd + ag_usd
-        acc = (t1 / 60.0) * 100.0
-        col, mk, sz = family_style[fam]
-        lbl = fam if fam not in plotted_families else None
-        plotted_families.add(fam)
-        ax1.scatter(tot_usd, acc, c=col, marker=mk, s=sz, edgecolors="#FFFFFF", linewidths=0.7, zorder=4, label=lbl)
+    ax1.set_xlim(0.57, -0.05)  # Inverted: lower cost to the right -> Top-Right = Better
+    ax1.set_ylim(38, 108)
+    ax1.set_xlabel("Memory-Engine Cost per Run (USD, Lower ->)")
+    ax1.set_ylabel("S1 Pooled Pass Rate (%)")
+    ax1.set_title("A. Accuracy vs. Engine Cost (Bucket 2)", fontsize=8.8, color=SLATE_DARK)
+    ax1.grid(True, linestyle=":", color="#E2E8F0", zorder=0)
+    ax1.text(0.97, 0.96, "Optimal", transform=ax1.transAxes, fontsize=7.0,
+             fontweight="bold", color=TEAL, ha="right", va="top",
+             bbox=dict(boxstyle="round,pad=0.2", fc=TEAL_LIGHT, ec=TEAL, lw=0.6))
 
-    # Non-overlapping explicit data coordinates for clean callouts with thin leader lines where clustered
-    # Note: on inverted X-axis (38 -> 0.42), ha="right" extends leftward (toward $25), ha="left" extends rightward (toward $0.42).
-    label_specs = {
-        "Chroma RAG":      (0.95, 85.5, "left", True),
-        "LangMem":         (1.90, 86.5, "right", True),
-        "Mem0 OSS":        (7.58, 83.0, "center", False),
-        "Harness Auto-MD": (2.30, 74.5, "right", True),
-        "Flat-MD + rg":    (2.30, 59.5, "right", True),
-        "QMD (BM25+Vec)":  (0.92, 68.5, "left", True),
-        "Graphify (AST)":  (0.95, 55.5, "left", True),
-        "Claude-Mem":      (2.40, 49.0, "right", True),
-        "GraphRAG":        (4.80, 62.5, "right", True),
-        "LightRAG":        (9.96, 38.0, "center", False),
-        "Cognee":          (23.57, 18.0, "center", False),
-        "No-Memory":       (0.78, 8.0, "center", False),
+    # Panel B: Accuracy vs End-to-End Mean Wall Time (inverted X: faster -> right)
+    for s in systems:
+        wall = cost_s1[s]["mean_wall_s"]
+        acc = pr_s1[s]
+        if s in ZERO_ENGINE_COST:
+            col, mk = TEAL, "s"
+        elif s in ("lightrag", "cognee", "openviking"):
+            col, mk = COBALT, "o"
+        elif s in ("graphrag", "graphiti"):
+            col, mk = CRIMSON, "D"
+        else:
+            col, mk = SLATE, "^"
+        ax2.scatter(wall, acc, color=col, marker=mk, s=46, zorder=4, edgecolors="white", linewidths=0.6)
+
+    pareto_b = sorted([(cost_s1[s]["mean_wall_s"], pr_s1[s]) for s in ("lightrag", "cognee", "harness_auto_md")])
+    ax2.plot([p[0] for p in pareto_b], [p[1] for p in pareto_b],
+             linestyle="--", color=COBALT, linewidth=1.0, alpha=0.65, zorder=2)
+
+    ax2.axhline(pr_s1["oracle"], color=SLATE_MID, linestyle=":", linewidth=0.9, zorder=1)
+    ax2.text(355, pr_s1["oracle"] + 1.3, "Oracle", fontsize=6.7, color=SLATE_MID, ha="left")
+
+    # Inverted X: 365 left -> -25 right (+dx moves LEFT)
+    offsets_b = {
+        "lightrag": (10, 4.0, "center"),
+        "cognee": (10, 4.4, "center"),
+        "harness_auto_md": (-8, 3.8, "center"),
+        "openviking": (10, 3.6, "center"),
+        "chroma": (28, -2.5, "right"),
+        "flat_md_rg": (0, -4.4, "center"),
+        "mem0": (12, 3.6, "center"),
+        "hindsight": (18, -3.8, "center"),
+        "langmem": (16, -4.4, "right"),
+        "graphrag": (-14, 4.0, "left"),
+        "graphiti": (-16, 4.2, "left"),
     }
-    for row in SYSTEMS:
-        _, label, fam, t1, _, _, _, _, _, _, int_usd, ag_usd, _ = row
-        tot_usd = int_usd + ag_usd
-        acc = (t1 / 60.0) * 100.0
-        lx, ly, ha, use_arrow = label_specs[label]
-        col = CRIMSON if fam == "LLM Extractor" else "#1E293B"
-        ap = dict(arrowstyle="-", color="#94A3B8", lw=0.65, shrinkA=1, shrinkB=4) if use_arrow else None
-        ax1.annotate(
-            label,
-            xy=(tot_usd, acc),
-            xytext=(lx, ly),
-            textcoords="data",
-            fontsize=6.9,
-            fontweight="bold" if label in ("Chroma RAG", "Mem0 OSS", "LightRAG", "Cognee") else "normal",
-            color=col,
-            ha=ha,
-            va="center",
-            arrowprops=ap,
-            zorder=6,
-        )
+    for s in systems:
+        wall = cost_s1[s]["mean_wall_s"]
+        acc = pr_s1[s]
+        dx, dy, ha = offsets_b[s]
+        ax2.annotate(DISPLAY[s], (wall, acc), xytext=(wall + dx, acc + dy),
+                     fontsize=6.8, color=SLATE_DARK, ha=ha, va="center",
+                     arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.55})
 
-    ax1.set_xscale("log")
-    ax1.set_xlim(38.0, 0.42)  # Inverted log X-axis: Right = Lower Cost (Better)
-    ax1.set_ylim(-6, 102)
-    ax1.set_xticks([25, 10, 3, 1])
-    ax1.set_xticklabels(["$25", "$10", "$3", "$1"])
-    ax1.set_xlabel("Total Equivalent Cost for 60 Tasks (Lower → Better)")
-    ax1.set_ylabel("Tier-1 Deterministic Pass Rate (%)")
-    ax1.set_title("(a) Accuracy vs. Cost Pareto (Top-Right = Best)", loc="left", fontsize=9.0, pad=8)
-    ax1.grid(True, linestyle="--", linewidth=0.5, color="#E2E8F0", zorder=0)
-    ax1.spines["top"].set_visible(False)
-    ax1.spines["right"].set_visible(False)
+    ax2.set_xlim(365, -25)  # Inverted: faster to the right -> Top-Right = Better
+    ax2.set_xlabel("Mean End-to-End Wall Time per Run (s, Faster ->)")
+    ax2.set_title("B. Accuracy vs. End-to-End Latency", fontsize=8.8, color=SLATE_DARK)
+    ax2.grid(True, linestyle=":", color="#E2E8F0", zorder=0)
+    ax2.text(0.97, 0.96, "Optimal", transform=ax2.transAxes, fontsize=7.0,
+             fontweight="bold", color=TEAL, ha="right", va="top",
+             bbox=dict(boxstyle="round,pad=0.2", fc=TEAL_LIGHT, ec=TEAL, lw=0.6))
 
-    # Clean optimal quadrant badge tucked high in top-right empty space
-    ax1.text(
-        0.97,
-        0.97,
-        "Higher Accuracy & Lower Cost ↗",
-        transform=ax1.transAxes,
-        ha="right",
-        va="top",
-        fontsize=7.0,
-        fontweight="bold",
-        color=COBALT,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="#EFF6FF", edgecolor="#BFDBFE", lw=0.7),
+    # Shared compact legend cleanly below axis labels
+    from matplotlib.lines import Line2D
+    handles = [
+        Line2D([0], [0], marker="s", color="w", markerfacecolor=TEAL, markersize=6, label="Zero-LLM local ($0 engine)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=COBALT, markersize=6, label="High-accuracy LLM/graph"),
+        Line2D([0], [0], marker="^", color="w", markerfacecolor=SLATE, markersize=6, label="Mid-tier LLM memory"),
+        Line2D([0], [0], marker="D", color="w", markerfacecolor=CRIMSON, markersize=6, label="Inverted-cost graph extractor"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, -0.14), handletextpad=0.3, columnspacing=1.0)
+
+    save_both(fig, "fig3_pareto_cost_latency")
+
+
+# ---------------------------------------------------------------------------
+# Figure 4: Multiplayer Penalty Forest Plot (S1 & S2) + Coordination Summary
+# ---------------------------------------------------------------------------
+def make_fig4(agg: dict) -> None:
+    pen_s1 = {r["cell"]: r for r in agg["penalties"] if r["setup"] == "S1" and r["axis"] == "all"}
+    pen_s2 = {r["cell"]: r for r in agg["penalties"] if r["setup"] == "S2" and r["axis"] == "all"}
+    h1_s1_sig = set(agg["h1"]["S1"]["significant"])
+
+    order_s1 = sorted(
+        [c for c in pen_s1 if c != "shared_artifacts_only"],
+        key=lambda c: pen_s1[c]["diff"],
+        reverse=True,
     )
-    # Place legend cleanly in empty lower-center space (between Cognee at $23.57 and No-Memory at $0.78)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.45, 0.02), ncol=2, frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=6.2, handletextpad=0.2, columnspacing=0.5)
+    order_s2 = sorted(
+        [c for c in pen_s2 if c != "shared_artifacts_only"],
+        key=lambda c: pen_s2[c]["diff"],
+        reverse=True,
+    )
 
-    # Panel B: Stacked Internal LLM Tax vs Agent Inference Cost (sorted by total cost desc)
-    cost_sorted = sorted(SYSTEMS, key=lambda r: (r[10] + r[11]), reverse=True)
-    y_pos = np.arange(len(cost_sorted))
-    int_vals = np.array([r[10] for r in cost_sorted])
-    ag_vals = np.array([r[11] for r in cost_sorted])
-    names_b = [r[1] for r in cost_sorted]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.25),
+                                   gridspec_kw={"width_ratios": [1.15, 1.0], "wspace": 0.42})
 
-    ax2.barh(y_pos, ag_vals, color=COBALT, height=0.66, label="Agent Inference ($)", zorder=3)
-    ax2.barh(y_pos, int_vals, left=ag_vals, color=CRIMSON, height=0.66, hatch="///", edgecolor="#FFFFFF", linewidth=0.4, label="Internal LLM Tax ($)", zorder=3)
+    def draw_forest(ax, order, pen_map, title, sig_set):
+        y = np.arange(len(order))
+        ax.axvline(0.0, color=SLATE_MID, linestyle="--", linewidth=0.9, zorder=1)
+        for idx, c in enumerate(order):
+            d = pen_map[c]["diff"] * 100.0
+            lo = pen_map[c]["lo"] * 100.0
+            hi = pen_map[c]["hi"] * 100.0
+            is_sig = c in sig_set
+            col = CRIMSON if is_sig else (AMBER if lo > 0 else COBALT)
+            mk = "D" if is_sig else "o"
+            ax.plot([lo, hi], [idx, idx], color=col, linewidth=1.6, zorder=2)
+            ax.scatter([d], [idx], color=col, marker=mk, s=34, zorder=3)
+            suffix = " *" if is_sig else ""
+            ax.text(hi + 1.5, idx, f"{d:+.0f} pp{suffix}", va="center", ha="left",
+                    fontsize=7.0, color=col if is_sig else SLATE_DARK,
+                    fontweight="bold" if is_sig else "normal")
+        ax.set_yticks(y)
+        ax.set_yticklabels([DISPLAY[c] for c in order], fontsize=7.6)
+        ax.invert_yaxis()
+        ax.set_xlim(-22, 48)
+        ax.set_xlabel("Multiplayer Penalty: Mirror - Team (pp)")
+        ax.set_title(title, fontsize=8.8, color=SLATE_DARK)
+        ax.grid(True, axis="x", linestyle=":", color="#E2E8F0", zorder=0)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
 
-    for i, (iv, av) in enumerate(zip(int_vals, ag_vals)):
-        tot = iv + av
-        suffix = f" ({int(round(100 * iv / tot))}% tax)" if iv > 0 else ""
-        ax2.text(tot + 0.4, i, f"${tot:.2f}{suffix}", va="center", ha="left", fontsize=7.0, color=CRIMSON if iv > 0 else "#334155", fontweight="bold" if iv > 5 else "normal")
+    draw_forest(ax1, order_s1, pen_s1, "A. S1 Multiplayer Penalty (95% CI)", h1_s1_sig)
+    draw_forest(ax2, order_s2, pen_s2, "B. S2 Multiplayer Penalty (95% CI)", set())
 
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(names_b, fontsize=7.8)
-    ax2.invert_yaxis()
-    ax2.set_xlim(0, 38.0)
-    ax2.set_xlabel("Published-Rate Equivalent Spend (USD / 60 Tasks)")
-    ax2.set_title("(b) Internal Extractor Tax vs. Agent Spend", loc="left", fontsize=9.0, pad=8)
-    ax2.grid(axis="x", linestyle="--", linewidth=0.5, color="#E2E8F0", zorder=0)
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=7.2)
+    ax1.text(0.0, -0.22, "* Holm-significant in S1 (p = 0.0055) and S3 (p = 0.0176).",
+             transform=ax1.transAxes, fontsize=6.8, color=CRIMSON)
+    ax2.text(0.0, -0.22, "Amber = 95% CI > 0 unadjusted (Holm p_adj = 0.105).",
+             transform=ax2.transAxes, fontsize=6.8, color=AMBER)
 
-    plt.tight_layout(w_pad=1.5)
-    _save(fig, "fig3_llm_tax_pareto")
-
-
-def make_fig4_latency_breakdown() -> None:
-    """Figure 4: Stacked Total End-to-End Time (Base Index + Delta Index + Live Agent Wall)."""
-    lat_sorted = sorted(SYSTEMS, key=lambda r: r[8])  # fastest E2E at top
-    y_pos = np.arange(len(lat_sorted))
-    names = [f"{r[1]}  ({r[3]/60*100:.1f}%)" for r in lat_sorted]
-    base_i = np.array([r[5] for r in lat_sorted])
-    delta_i = np.array([r[6] for r in lat_sorted])
-    wall_a = np.array([r[7] for r in lat_sorted])
-
-    fig, ax = plt.subplots(figsize=(7.4, 3.9))
-    ax.barh(y_pos, base_i, color="#991B1B", height=0.64, label="Amortized Base Index*", zorder=3)
-    ax.barh(y_pos, delta_i, left=base_i, color="#EF4444", height=0.64, hatch="///", edgecolor="#FFFFFF", linewidth=0.4, label="Per-Task Delta Index*", zorder=3)
-    ax.barh(y_pos, wall_a, left=base_i + delta_i, color=COBALT, height=0.64, label="Live Agent Wall Time", zorder=3)
-
-    for i, r in enumerate(lat_sorted):
-        tot = r[8]
-        idx_tot = r[5] + r[6]
-        calls = r[9]
-        extra = f"  ({calls:,} calls)" if r[0] in ("flat_md_rg", "claude_mem", "harness_auto_md") else ""
-        ax.text(
-            tot + 4.0,
-            i,
-            f"{tot:.1f}s  [idx {idx_tot:.1f}s]{extra}",
-            va="center",
-            ha="left",
-            fontsize=7.4,
-            fontweight="bold" if tot > 130 or r[0] == "graphify" else "normal",
-            color=CRIMSON if tot > 130 else "#1E293B",
-        )
-
-    ax.set_yticks(y_pos)
-    ax.set_yticklabels(names, fontsize=8.1)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 465)
-    ax.set_xlabel("Mean End-to-End Time per Task (seconds) — Index/Ingest + Live Agent Wall")
-    ax.set_title("Total End-to-End Latency Breakdown Across 12 Memory Systems (N = 60 Tasks Each)", loc="left", fontsize=9.2, pad=8)
-    ax.grid(axis="x", linestyle="--", linewidth=0.5, color="#E2E8F0", zorder=0)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=7.6)
-
-    plt.tight_layout()
-    _save(fig, "fig4_latency_breakdown")
+    save_both(fig, "fig4_multiplayer_penalty")
 
 
 def main() -> None:
-    make_fig1_taxonomy()
-    make_fig2_axis_heatmap()
-    make_fig3_llm_tax_pareto()
-    make_fig4_latency_breakdown()
-    print("Generated 4 vector figures (PDF + SVG + PNG) in:", OUT_PAPER, "and", OUT_DOCS)
+    agg = load_agg()
+    make_fig1()
+    make_fig2(agg)
+    make_fig3(agg)
+    make_fig4(agg)
+    print("All 4 vector figures generated from", DATA_PATH)
 
 
 if __name__ == "__main__":
