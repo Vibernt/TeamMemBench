@@ -400,6 +400,7 @@ class Executor:
                 "task_id": f"base.{corpus_id}.{setup}.{variant}{'.mirror' if mirror else ''}",
                 "setup": setup,
                 "people": base_people,
+                "agents": [{"person": "alex"}],
                 "timeline": base_items,
             }
             build_root = self.out / "work" / f"base-{key}"
