@@ -1,10 +1,9 @@
 # TeamMemBench v2-Hard co-existence facility profile (Apple M2 Max / 64 GB RAM).
-# HARD PEAK RSS CAP <= 10 GB alongside Cupel Lite-60's 16 GB Colima VM:
-#   - 4 isolated workers: 3 main .venv + 1 dedicated .venv-graphrag (graphrag).
-#   - graphiti is given high packing weight so it gets its own dedicated worker (critical path).
-#   - per_worker_model_concurrency = 2 (max 8 concurrent runs across all 4 workers).
-#   - usable_memory_gb = 10.0 GB (2.5 GB/worker), RAM-heavy servers capped via ResourceGate.
-#   - D1 Agent: claude_cli:sonnet | D2 Extractor: cli_shim:haiku | D3 Judge: agy_cli:gemini-4-hydrogen-medium
+# HARD PEAK RSS CAP <= 10 GB alongside Cupel's 16 GB Colima VM.
+# Gate-4 fix: hindsight embedded pg0 binds port 5432, so hindsight is isolated onto its own
+# dedicated worker with cpu=2.50 > worker_budget(2.00) -> strictly 1 concurrent hindsight run
+# (zero pg0 port-5432 collisions!). mem0 and lightrag each run on dedicated workers (2 concurrent).
+# D1 Agent: claude_cli:sonnet | D2 Extractor: cli_shim:haiku | D3 Judge: agy_cli:gemini-4-hydrogen-medium
 
 [machine]
 cpus = 12
@@ -13,63 +12,64 @@ reserve_cpus = 2
 reserve_memory_gb = 54
 
 [parallel]
-processes = 4
+processes = 5
 threads_per_run = 2
-model_concurrency = 8
+model_concurrency = 10
 
 [models]
-"claude_cli:sonnet" = 8
-"claude_cli:haiku" = 8
+"claude_cli:sonnet" = 10
+"claude_cli:haiku" = 10
 "agy_cli:gemini-4-hydrogen-medium" = 4
 
-# Critical-path system isolated onto its own dedicated main-.venv worker (allows 2 concurrent runs):
-[systems.graphiti]
-cpu = 1.25
-memory_gb = 0.85
-service_memory_gb = 0.8
-
-# Dedicated .venv-graphrag worker:
-[systems.graphrag]
-cpu = 0.70
-memory_gb = 0.9
-python = ".venv-graphrag/bin/python"
-
-# Remaining 7 main-.venv systems balanced across the other 2 main-.venv workers:
-[systems.cognee]
-cpu = 0.55
-memory_gb = 1.0
-service_memory_gb = 0.6
-
+# Hindsight isolated alone on Worker 0 with strictly 1 concurrent run (embedded pg0 uses port 5432):
 [systems.hindsight]
-cpu = 0.55
-memory_gb = 1.0
+cpu = 2.50
+memory_gb = 2.0
 service_memory_gb = 0.6
 
-[systems.openviking]
-cpu = 0.55
-memory_gb = 1.0
-service_memory_gb = 0.6
-
-[systems.lightrag]
-cpu = 0.50
-memory_gb = 0.8
-
+# mem0 on dedicated Worker 1 (2 concurrent):
 [systems.mem0]
-cpu = 0.45
-memory_gb = 0.6
+cpu = 0.90
+memory_gb = 0.7
 
-[systems.langmem]
-cpu = 0.25
+# lightrag on dedicated Worker 2 (2 concurrent):
+[systems.lightrag]
+cpu = 0.90
 memory_gb = 0.5
 
-[systems.flat_md_rg]
-cpu = 0.25
+# cognee + graphiti on Worker 3:
+[systems.cognee]
+cpu = 0.45
+memory_gb = 0.8
+service_memory_gb = 0.4
+
+[systems.graphiti]
+cpu = 0.45
+memory_gb = 0.8
+service_memory_gb = 0.4
+
+# Dedicated .venv-graphrag Worker 4 (already 95/95 complete):
+[systems.graphrag]
+cpu = 0.05
+memory_gb = 0.5
+python = ".venv-graphrag/bin/python"
+
+# Already-completed cells (skipped instantaneously on resume):
+[systems.openviking]
+cpu = 0.05
 memory_gb = 0.3
 
-# Already-completed calibration cells (skipped immediately on resume):
+[systems.langmem]
+cpu = 0.05
+memory_gb = 0.3
+
+[systems.flat_md_rg]
+cpu = 0.05
+memory_gb = 0.2
+
 [systems.chroma]
 cpu = 0.05
-memory_gb = 0.4
+memory_gb = 0.3
 
 [systems.harness_auto_md]
 cpu = 0.05
