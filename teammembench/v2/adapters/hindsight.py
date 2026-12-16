@@ -397,6 +397,12 @@ class HindsightBackend(MemoryBackendV2):
                                           "creates one database per run there)")
             self._pg0_name = f"tmb-{self._ns}"[:60]
             self._db_url = f"pg0://{self._pg0_name}"
+            pg0_home = self._base / "pg0"
+            pg0_home.mkdir(parents=True, exist_ok=True)
+            pg0_cache = Path(os.environ.get("TMB_PG0_CACHE", str(Path.home() / ".cache" / "tmb_pg0" / "installation")))
+            inst_link = pg0_home / "installation"
+            if pg0_cache.is_dir() and not inst_link.exists():
+                inst_link.symlink_to(pg0_cache)
 
     def _drop_database(self) -> None:
         try:
@@ -803,6 +809,9 @@ class HindsightBackend(MemoryBackendV2):
             self._stop_server()
             self._drop_database()
             self._banks.clear()
+            inst_link = self._base / "pg0" / "installation"
+            if inst_link.is_symlink():
+                inst_link.unlink(missing_ok=True)
             shutil.rmtree(self._base, ignore_errors=True)
             if self._own_root:
                 shutil.rmtree(self._root, ignore_errors=True)
