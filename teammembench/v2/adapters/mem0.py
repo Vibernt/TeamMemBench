@@ -35,6 +35,10 @@ DEPARTURES:
      record through `update()` and deletes the other memories derived from it, so the new text is stored once;
      `supersede` without text is a no-op, as mem0 has no superseded status — expected effect: none in current
      templates (their changes are `expire` and `delete` without text).
+  10. `ingest_session` prefixes each message's `content` with `<speaker>: ` in addition to passing `name` —
+      `mem0ai 2.2.1`'s `parse_messages()` silently drops `msg["name"]` when `infer=True`, whereas every other adapter
+      embeds speaker names in message text — expected effect: restores speaker-attribution parity on X6 (pre-fix
+      upstream `name`-drop behavior is preserved separately for transparent disclosure).
 ISOLATION: every store is a separate Qdrant path and history db under root/<namespace>/<store>; nothing is shared
   between backends, even in one process (no module-level stores; only the stateless BM25 encoder is shared).
   User ids carry no namespace because the directory is the namespace, which keeps snapshots portable.
@@ -164,6 +168,9 @@ class Mem0Backend(MemoryBackendV2):
                   "supersede without text is a no-op",
                   "one record may yield several memories; mem0 has no superseded status",
                   "none in current templates (no supersede events)"),
+        Departure("ingest_session prefixes message content with '<speaker>: ' alongside the 'name' key",
+                  "mem0ai 2.2.1 parse_messages() silently drops msg['name'] when infer=True; matches all other adapters",
+                  "restores speaker-attribution parity on X6 (pre-fix upstream name-drop disclosed separately)"),
     ]
     supports_snapshot = True
 
@@ -301,7 +308,7 @@ class Mem0Backend(MemoryBackendV2):
     def ingest_session(self, store: str, messages: list[Message], *, session_id: str, as_person: str) -> None:
         if not messages:
             return
-        msgs = [{"role": "user", "name": msg.name, "content": msg.text} for msg in messages]
+        msgs = [{"role": "user", "name": msg.name, "content": f"{msg.name}: {msg.text}"} for msg in messages]
         meta = {"record_id": session_id, "session_id": session_id, "source": "conversation",
                 "participants": ",".join(dict.fromkeys(msg.by for msg in messages)),
                 "written_at": messages[0].at}

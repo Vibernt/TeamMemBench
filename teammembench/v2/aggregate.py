@@ -293,6 +293,8 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
                 ax = None if axis == "all" else axis
                 for kind, sink in (("scored", pass_rates), ("mirror", mirror_rates)):
                     rs = pick(cell, setup, kind, ax)
+                    if kind == "mirror":
+                        rs = [r for r in rs if r.variant == "structured"]
                     if rs:
                         blk = _rate_block(rs, boot=boot, rng=rng)
                         entry = {"cell": cell, "setup": setup, "axis": axis, **blk}
@@ -300,14 +302,14 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
                             entry["x5_s2_group"] = _x5_group(cell)
                         sink.append(entry)
 
-    # 2. multiplayer penalty, paired by template
+    # 2. multiplayer penalty, paired by template (structured vs structured only; excludes X2 raw mirrors)
     def penalty_pairs(cell: str, setup: str, axis: str | None) -> list[tuple[list[int], list[int]]]:
         multi, mir = defaultdict(list), defaultdict(list)
         for r in pick(cell, setup, "scored", axis):
-            if r.outcome != "excluded":
+            if r.outcome != "excluded" and r.variant == "structured":
                 multi[r.template_id].append(r.ok)
         for r in pick(cell, setup, "mirror", axis):
-            if r.outcome != "excluded":
+            if r.outcome != "excluded" and r.variant == "structured":
                 mir[r.template_id].append(r.ok)
         return [(mir[t], multi[t]) for t in sorted(set(multi) & set(mir))]
 
