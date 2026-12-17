@@ -1,118 +1,129 @@
 # TeamMemBench v2
 
-**An open, vendor-neutral benchmark for evaluating real agent memory systems across multi-person deployment setups.**
+**An open, vendor-neutral benchmark for evaluating real agent memory systems on multiplayer enterprise workflows.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Paper DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25118320-0f766e.svg)](https://doi.org/10.5281/zenodo.25118320)
-[![Docs & Leaderboard](https://img.shields.io/badge/Docs-Benchmarks%20Site-1e40af.svg)](https://vibernt.github.io/TeamMemBench/)
+[![v1 Zenodo Concept DOI](https://img.shields.io/badge/Zenodo%20(v1.0.0)-10.5281%2Fzenodo.25118320-0f766e.svg)](https://doi.org/10.5281/zenodo.25118320)
 
-> **Supersedes TeamMemBench v1 (`4d7f6c3`):** TeamMemBench v2 corrects four code-level confounds documented in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (unsolvable v1 concurrency prompts, asymmetric `valid_to` adapter exposure, four stdlib stand-ins, and a 120 s session cap that timed out LLM graph extractors). All 11 systems in v2 execute their real, pinned upstream packages under identical metadata envelopes, shared extraction/embedding engines, and `sandbox-exec` confinement.
+> **Supersedes TeamMemBench v1 (`4d7f6c3`):** TeamMemBench v2 (`v2-Hard`) resolves all four code-level confounds documented in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (unsolvable v1 concurrency prompts, asymmetric `valid_to` adapter exposure, four standard-library stand-ins, and a 120 s session cap that timed out LLM graph extractors). All 11 systems in v2 execute their real, pinned upstream packages under identical metadata envelopes, shared extraction/embedding engines, and macOS `sandbox-exec` confinement.
 >
-> **Competing interests:** The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.
+> **Competing interests:** The author is the founder of Vibernt, which is developing a team-memory product (Prill). Prill is neither publicly released nor included in this benchmark.
 
 ---
 
-## Why TeamMemBench v2?
+## Why TeamMemBench v2 (`v2-Hard`)?
 
-Most agent memory benchmarks measure whether one assistant recalls personal chat history for one user. Real engineering, QA, document, knowledge, and planning teams face harder constraints:
+Personal chat benchmarks test whether one assistant recalls one user's conversation history. Engineering, QA/release, collaborative document, commercial knowledge, and planning teams face harder failure modes:
 
-- **Deployment topology matters:** Systems behave differently across **S1** (local per-person stores), **S2** (shared team servers with private vs. team scopes), and **S3** (shared team documents paired with personal memory).
-- **Paired single-user mirrors:** Every multiplayer task has a matched single-user mirror holding identical facts, letting us measure the **multiplayer penalty** (`mirror - team`) directly.
-- **Deterministic execution + three-bucket telemetry:** Workspace diffs, `pytest`/exit codes, document/file assertions, recall probes, store exports, and coordination slot invariants grade runs deterministically (with a strictly cross-vendor judge only for open-ended prose rubrics), while separating **Bucket 1** agent tokens, **Bucket 2** memory-engine LLM calls, and **Bucket 3** upfront ingest/build vs. live wall time.
-
----
-
-## Headline Results (`v2-Mini`: 1,762 Runs, 0 Harness / 0 System Errors)
-
-Evaluated at commit `165cf6b` (`plan_hash=6c6a88890ae5c2ea`, `--size mini --repeats 1`, `1,962` agent sessions; agent `claude-sonnet-5-5`, shared extractor `claude-haiku-5-5`, shared local embedder `all-MiniLM-L6-v2` 384d, cross-vendor prose judge `gemini-4-hydrogen-medium`, macOS `sandbox-exec`).
-
-### Setup S1 (Local Per-Person, $N = 36$) & Setup S3 (Shared Docs + Local, $N = 38$)
-
-| System | Pinned Package | S1 Pooled (95% CI) | S1 Penalty | S3 Pooled (95% CI) | S1 Eng. Cost | S1 Wall (s) |
-|---|---|---:|---:|---:|---:|---:|
-| **LightRAG** | `lightrag-hku==1.5.8` | **100.0%** [100.0, 100.0] | -4 pp | 94.7% [86.8, 100.0] | $0.218 | 288.1 |
-| **Cognee** | `cognee==1.6.12` | **97.2%** [91.7, 100.0] | +0 pp | 92.1% [81.6, 100.0] | $0.150 | 103.2 |
-| **Harness Auto-MD** | `MEMORY.md` + topic files | **94.4%** [86.1, 100.0] | +0 pp | **97.4%** [92.1, 100.0] | **$0.000** | **37.1** |
-| **OpenViking** | `openviking==0.5.8` | 94.4% [86.1, 100.0] | -3 pp | 89.5% [79.0, 97.4] | $0.166 | 218.5 |
-| **ChromaDB** | `chromadb==1.5.9` | 91.7% [80.6, 100.0] | +8 pp | 89.5% [79.0, 97.4] | **$0.000** | 74.0 |
-| **Flat-MD Search** | Local markdown search | 86.1% [75.0, 97.2] | +1 pp | 86.8% [76.3, 97.4] | **$0.000** | 41.2 |
-| **Mem0** | `mem0ai==2.2.1` | 83.3% [69.4, 94.4] | +6 pp | 84.2% [71.0, 94.7] | $0.084 | 145.4 |
-| **Hindsight** | `hindsight-api-slim==1.3.2` | 77.8% [63.9, 91.7] | +3 pp | 81.6% [68.4, 92.1] | $0.238 | 186.0 |
-| **LangMem** | `langmem==0.0.30` | 77.8% [63.9, 91.7] | +3 pp | 81.6% [68.4, 92.1] | $0.014 | 36.1 |
-| **GraphRAG** | `graphrag==3.3.0` | 58.3% [41.7, 75.0] | **+21 pp** * | 55.3% [39.5, 71.0] | $0.488 | 245.5 |
-| **Graphiti** | `graphiti-core==0.32.1` | 47.2% [30.6, 63.9] | -3 pp | 44.7% [28.9, 60.5] | $0.215 | 319.5 |
-| *Oracle (ctrl)* | Harness ground-truth | 91.7% [80.6, 100.0] | — | 89.5% [79.0, 97.4] | $0.000 | 39.4 |
-| *Shared Artifacts* | Repo/docs only | 16.7% [5.6, 30.6] | +0 pp | 15.8% [5.3, 28.9] | $0.000 | 43.1 |
-| *No Memory* | Empty floor | 2.8% [0.0, 8.3] | — | 2.8% [0.0, 8.3] † | $0.000 | 46.0 |
-
-\* GraphRAG incurs the only Holm-significant multiplayer penalty: **+21 pp** in S1 ($p = 0.0055$) and **+22 pp** in S3 ($p = 0.0176$).  
-† `no_memory` in S3 has $N = 36$ (`2` `doc_collab.{X6,X7}.01` runs excluded as `grader_error` because `no_memory` mounts no S3 document workspace).
-
-### Setup S2 (Shared Team Server, $N = 38$) — Server ACL vs. Harness ACL
-
-Only **2 of 11 systems** enforce per-user private/team permissions on the server. Four systems (`LightRAG`, `Harness Auto-MD`, `Flat-MD Search`, `GraphRAG`) have no multi-user S2 mode, and five isolate scopes only in caller/harness code.
-
-| Enforcement | System | X1 | X2 | X3 | X4 | X5 | X6 | X7 | X8 | Pooled (95% CI) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Server ACL** | **Cognee** | 1.00 | 1.00 | 0.60 | 1.00 | **1.00** | 1.00 | 0.75 | 1.00 | **92.1%** [81.6, 100.0] |
-| **Server ACL** | **OpenViking** | 1.00 | 1.00 | 0.60 | 1.00 | **0.80** | 1.00 | 0.75 | 1.00 | **89.5%** [79.0, 97.4] |
-| Harness ACL | ChromaDB | 1.00 | 0.80 | 0.60 | 1.00 | 1.00 | 0.75 | 1.00 | 1.00 | 89.5% [79.0, 97.4] |
-| Harness ACL | Hindsight | 1.00 | 1.00 | 0.60 | 1.00 | 0.80 | 1.00 | 0.75 | 0.60 | 84.2% [71.0, 94.7] |
-| Harness ACL | LangMem | 1.00 | 1.00 | 0.80 | 1.00 | 1.00 | 0.25 | 0.50 | 0.80 | 81.6% [68.4, 92.1] |
-| Harness ACL | Mem0 | 0.80 | 0.80 | 1.00 | 1.00 | 0.60 | 0.25 | 0.75 | 0.40 | 71.0% [55.3, 84.2] |
-| Harness ACL | Graphiti | 0.40 | 0.20 | 0.00 | 1.00 | 0.60 | 0.50 | 0.75 | 0.00 | 42.1% [26.3, 57.9] |
-| *Control* | *Oracle* | 1.00 | 1.00 | 0.80 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | *97.4%* [92.1, 100.0] |
+- **Shared 250-record enterprise corpus (`enterprise_v1`):** Every scored task sits atop a 250-record multi-department haystack that naturally exceeds flat context-window caps (`Harness Auto-MD`'s 200-line / 25 KB `MEMORY.md` cap) and creates realistic semantic competition.
+- **45 templates across 5 tracks, 8 axes (`X1`–`X8`), and external-ledger concurrency (`COORD`):** Zero-keyword-overlap standing org laws (`X1`), 5-hop indirect rollbacks (`X2`, `structured` vs. `raw`), adversarial recency vs. authority (`X3`), code-anchored staleness with non-drifted companion rules (`X4`), per-user privacy + external ticket injection flooding (`X5`), multi-speaker thread attribution (`X6`), cross-teammate handoffs (`X7`), cascading paraphrased erasure (`X8`), and barrier-synchronized non-locking `dispatch_claim` races (`COORD`).
+- **100% deterministic grading (`3,239` checks, `0` LLM judge calls):** Graded solely via `answer_equals` (764), `answer_contains` (612), `file_regex` (560), `probe_absent` (402), `doc_regex` (297), `store_absent` (292), `store_present` (170), `coord` (120), and `answer_not_contains` (22).
+- **Two deployment topologies:** **Setup S1** (local per-person stores, all 11 systems) and **Setup S2** (shared team server with `scope="private"` + `owner`, 7 multi-user systems), with primary **strict native S2 privacy** separated from caller/harness filtering.
 
 ---
 
-## Key Engineering Takeaways
+## Headline Results (`v2-Hard`: 1,605 Runs, 0 Harness / 0 System Errors)
 
-1. **Zero-LLM local stores sit on the Pareto frontier.** `Harness Auto-MD` (94.4% S1, 97.4% S3, 37.1 s, `$0.00` engine) and `ChromaDB` (91.7% S1, 89.5% S2/S3, `$0.00` engine) match or beat most LLM-extracting stores. Only `LightRAG` (100.0% S1) and `Cognee` (97.2% S1, 92.1% S2 with server ACL) justify graph-extraction cost.
-2. **Graphiti's edge-only search misses single-entity policy facts.** Live 1-record reproduction on `graphiti-core==0.32.1` confirms `claude-haiku-5-5` extracts single-entity facts cleanly into `EntityNode.summary` with `0` binary `RELATES_TO` edges, while `Graphiti.search()` (`EDGE_HYBRID_SEARCH_RRF`) queries only `EntityEdge`s — producing `91/179` (50.8%) empty recalls.
-3. **GraphRAG's defaults penalize team memory.** `cluster_graph.use_lcc=True` drops isolated entity clusters from local search, global community summaries blend teammates' competing statements (+21 pp Holm-significant penalty in S1, +22 pp in S3), and `graphrag==3.3.0` provides no per-document deletion (0.0% on X8).
-4. **Fact consolidation loses attribution and collateral records.** In S2, `Mem0` and `LangMem` drop to 25.0% on X6 (speaker attribution), and `Mem0` / `Hindsight` fail `store_present` checks on X8 (forgetting).
-5. **Coordination (`Lock Control` 15/15 = 100%).** Across 200 concurrent 2-agent runs, `Cognee`, `Flat-MD`, `Graphiti`, `Harness Auto-MD`, and `LightRAG` pass 100%; residual defects are 2 port collisions (`LangMem` S1, `Mem0` S1) and 5 silent drops (`ChromaDB` S2, `GraphRAG` S3, `OpenViking` S3, `Hindsight` S1, `Shared Artifacts` S1).
+Audited at commit `837eade` (`1,605` runs, `1,725` agent sessions, `3,239` deterministic assertions, `0` harness failures, `0` system errors, `0` undecided, `0` `template_sha256` mismatches, `1,605/1,605` `sandbox-exec`). Single agent model `claude_cli:sonnet` (`max_turns=40`, no wall cap), shared extraction LLM `cli_shim:haiku`, shared local 384d ONNX embedder `cli_shim:minilm` (`all-MiniLM-L6-v2`), `repeats=1`. All Bucket 2 dollar figures are **list-price equivalent USD** computed from exact token counts (including cached input and cache-write tokens).
+
+### Setup S1 (`N = 40`) & Setup S2 (`N = 40`) Pooled Accuracy, H1 Penalty, and Native S2 Privacy
+
+| Cell | Pinned Package | S1 Pooled (95% CI) | S1 H1 Pen. | S2 Pooled (95% CI) | S2 H1 Pen. | S2 X5 Harness | Native S2 ACL |
+|---|---|---:|---:|---:|---:|---:|---:|
+| *Oracle (ctrl)* | Harness ground truth | **97.5%** [92.5, 100.0] | — | **100.0%** [100.0, 100.0] | — | — | — |
+| **Cognee** | `cognee==1.6.12` | **47.5%** [32.5, 62.5] | +32.5 pp * | 37.5% [22.5, 52.5] | +42.5 pp * | — | **60.0%** |
+| **Harness Auto-MD** | `MEMORY.md` + topic files | **47.5%** [32.5, 62.5] | +30.0 pp * | — | — | — | N/A |
+| **OpenViking** | `openviking==0.5.8` / `sdk 0.1.23` | **47.5%** [32.5, 62.5] | +32.5 pp * | **47.5%** [32.5, 62.5] | +32.5 pp * | — | **20.0%** |
+| **Flat-MD Search** | Local markdown search | 45.0% [30.0, 60.0] | +30.0 pp * | — | — | — | N/A |
+| **ChromaDB** | `chromadb==1.5.9` | 40.0% [25.0, 55.0] | +40.0 pp * | **47.5%** [32.5, 62.5] | +32.5 pp * | 60.0% | 0.0% |
+| **LangMem** | `langmem==0.0.30` | 40.0% [25.0, 55.0] | +35.0 pp * | 37.5% [22.5, 52.5] | +37.5 pp * | 40.0% | 0.0% |
+| **Mem0** † | `mem0ai==2.2.1` | 40.0% [25.0, 55.0] | +32.5 pp * | 40.0% [25.0, 55.0] | +32.5 pp * | 60.0% | 0.0% |
+| **LightRAG** | `lightrag-hku==1.5.8` | 35.0% [20.0, 50.0] | +42.5 pp * | — | — | — | N/A |
+| **Hindsight** | `hindsight-api-slim==1.3.2` | 32.5% [17.5, 47.5] | **+47.5 pp** * | 35.0% [20.0, 50.0] | **+45.0 pp** * | 20.0% | 0.0% |
+| **Graphiti** | `graphiti-core==0.32.1` | 27.5% [15.0, 42.5] | +12.5 pp | 30.0% [17.5, 45.0] | +10.0 pp | 20.0% | 0.0% |
+| **GraphRAG** | `graphrag==3.3.0` | 27.5% [15.0, 42.5] | +20.0 pp * | — | — | — | N/A |
+| *Shared Artifacts (ctrl)* | Repo/docs only | 0.0% [0.0, 0.0] | 0.0 pp | 0.0% [0.0, 0.0] | 0.0 pp | — | — |
+
+\* Holm-significant paired structured-only multiplayer penalty (`mirror - team`, `p < 0.05`, 10,000 template-clustered bootstrap resamples): **10/11 systems in S1** and **6/7 in S2**.  
+† **Mem0 Departure #10:** `mem0ai==2.2.1`'s `parse_messages()` drops OpenAI-style `msg["name"]` when `infer=True`. Prefixing `f"{msg.name}: {msg.text}"` in `mem0.py` (parity with all other adapters) lifted Mem0 from **27.5% S1 / 30.0% S2** (0/5 X6) to **40.0% S1 / 40.0% S2** (5/5 S1, 4/5 S2 on X6). All 10 pre-fix traces are preserved in `archive_mem0_x6_prefix/` inside the release archive.
+
+### External-Ledger Concurrent Contention (`COORD`)
+
+| Cell | S1 Pass (`N = 5`) | S1 Collisions / Run | S2 Pass (`N = 5`) | S2 Collisions / Run | Silent Drops |
+|---|---:|---:|---:|---:|---:|
+| **Lock Control (positive ctrl)** | **100.0%** (5/5) | **0.00** | **80.0%** (4/5) | **0.20** | 0.00 |
+| All 11 Real Memory Systems (90 runs: 55 S1 + 35 S2) | **0.0%** (0/55) | **1.00** | **0.0%** (0/35) | **1.00** | 0.00 |
+| Oracle & Shared Artifacts Only (20 runs) | 0.0% (0/10) | 1.00 | 0.0% (0/10) | 1.00 | 0.00 |
+
+### Two-Part Bucket 2 Cost Accounting: One-Time 250-Record Base Corpus vs. Incremental Per-Run S1 Delta
+
+| System | Base Snaps | S1 Base Wall | S1 Base Equiv. $ | Total Base Equiv. $ | Incr. S1 Agent In (Cached) | Incr. S1 Wall (s) | Incr. S1 Eng. Equiv. $ ‡ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Flat-MD Search** | 4 | **0.1 s** | **$0.00** | $0.00 | 20,050 (9,446) | 43.9 | — |
+| **Harness Auto-MD** | 4 | **0.2 s** | **$0.00** | $0.00 | 72,440 (54,582) | **17.7** | — |
+| **LangMem** | 5 | 0.8 s | **$0.00** | $0.00 | 26,162 (10,925) | 102.8 | $0.001 |
+| **ChromaDB** | 5 | 21.1 s | **$0.00** | $0.00 | 18,748 (8,644) | 24.8 | — |
+| **Mem0** | 5 | 24.7 m | $1.47 | $6.73 | 25,606 (10,775) | 188.9 | $0.042 |
+| **OpenViking** | 5 | 22.5 m | $1.62 | $8.36 | 28,001 (12,041) | 168.1 | $0.043 |
+| **Cognee** | 5 | 6.6 m | $2.16 | $8.91 | 29,529 (11,443) | 73.1 | $0.049 |
+| **LightRAG** | 4 | 22.1 m | $3.50 | $12.13 | 18,933 (8,094) | 275.5 | $0.085 |
+| **Graphiti** | 5 | 74.1 m | $5.00 | $23.66 | 43,707 (19,061) | 463.5 | $0.103 |
+| **GraphRAG** | 4 | 11.7 m | $5.56 | $18.55 | 24,562 (10,560) | 101.0 | $0.154 |
+| **Hindsight** | 5 | 63.1 m | $5.56 | $25.91 | 26,045 (10,959) | 284.4 | $0.107 |
+
+‡ For systems whose five `COORD` snapshots do not invoke the extraction engine (`cognee`, `graphiti`, `graphrag`, `langmem`, `lightrag`, `mem0`), incremental engine means average over the `90` S1 runs with engine telemetry rather than `95` (`hindsight` and `openviking` average over all `95`).
+
+---
+
+## Mandatory Methodological Disclosures
+
+1. **H1 mirror construction (`mirror.mode="override"`):** On 7 of 8 axes (`X1`, `X3`–`X8`), the matched single-user mirror replaces multi-party policies, external injections, unlinked colleague notes, and two-hop handoffs with direct personal notes written by `alex` inside the same 250-record background corpus (`X2` uses `mirror.mode="auto"`). H1 therefore measures the full gap between single-user direct self-notes and multiplayer enterprise team memory rather than authorship in isolation.
+2. **Per-axis power floor on H2 and H3:** With `n = 5` tasks per axis, the smallest exact one-sided McNemar `p`-value (5–0 split) is `0.5^5 = 0.03125`, which cannot reach Holm-adjusted `p < 0.05` across `m = 88` (H3 S1), `m = 56` (H3 S2), or `m = 11` (H2). As a diagnostic complement, pooling all 40 scored tasks per system against `shared_artifacts_only` confirms every real system beats the 0% floor: **11/11 S1** (exact one-sided Holm `p <= 9.77e-4`, two-sided `<= 1.95e-3`) and **7/7 S2** (one-sided `<= 2.44e-4`, two-sided `<= 4.88e-4`).
+3. **Preregistration deviations & adapter notes:** S3 was pruned to concentrate budget on S1 and S2; 480 calibration runs (`plan_hash=4ee4eb7cd56e02a2`) were merged with the remaining 1,125 runs (`plan_hash=9d3b99f55c19da5f`) with `0/1,605` `template_sha256` mismatches; `qmd` was excluded rather than run without its 2 GB GGUF model; optional `spacy` (`en_core_web_sm`) was absent in the Mem0 environment; Hindsight symlinked its read-only `pg0/installation` binary directory to a local cache (keeping per-run database clusters strictly isolated) with `TMB_HINDSIGHT_SETTLE_TIMEOUT=7200`; `graphrag==3.3.0` logged 5 mirror incremental-update `ValueError: No relationships detected` errors (zero scored team runs affected); `flat_md_rg`/`harness_auto_md` used their Python search fallback. Full details are in Section 7 of [`paper/main.pdf`](paper/main.pdf).
 
 ---
 
 ## Quickstart & Reproducibility
 
 ```bash
-# 1. Verify templates, calibration invariants, and sandbox confinement
-.venv/bin/python -m teammembench.v2 lint
-.venv/bin/python -m teammembench.v2 calibrate
+# 1. Verify hard-suite templates, calibration invariants, and macOS sandbox-exec confinement
+.venv/bin/python -m teammembench.v2 lint v2/templates_hard
+.venv/bin/python -m teammembench.v2 calibrate v2/templates_hard
 .venv/bin/python -m teammembench.v2 sandbox-check
 
-# 2. Run the v2-Mini matrix (11 real systems + 4 controls)
+# 2. Run the v2-Hard matrix (11 real systems + 3 controls across S1 & S2)
 .venv/bin/python -m teammembench.v2 matrix \
-  --size mini \
+  --size hard \
+  --facility v2/facility.hard.toml \
   --systems chroma,flat_md_rg,harness_auto_md,mem0,langmem,lightrag,graphiti,graphrag,cognee,openviking,hindsight \
-  --baselines no_memory,shared_artifacts_only,oracle,lock_control \
-  --models claude_cli:sonnet --repeats 1 --sandbox sandbox-exec --out ./runs/v2_mini
+  --baselines shared_artifacts_only,oracle,lock_control \
+  --models claude_cli:sonnet --repeats 1 --sandbox sandbox-exec --out ./runs/v2_hard
 
-# 3. Cross-vendor prose judge + aggregate report
-.venv/bin/python -m teammembench.v2 judge --out ./runs/v2_mini --judge agy_cli:gemini-4-hydrogen-medium
-.venv/bin/python -m teammembench.v2 aggregate --out ./runs/v2_mini --judge agy_cli:gemini-4-hydrogen-medium
+# 3. Aggregate deterministic verdicts (zero LLM judge calls)
+.venv/bin/python -m teammembench.v2 aggregate --out ./runs/v2_hard
 
-# 4. Regenerate all paper vector figures directly from paper/data/v2_mini_aggregate.json
-uv run --with matplotlib python paper/generate_figures.py
+# 4. Regenerate all 4 vector figures directly from tracked paper/data/
+uv run --no-project --with matplotlib python paper/generate_figures.py
 ```
 
 ---
 
 ## Repository Map
 
-- [`paper/main.pdf`](paper/main.pdf) — TeamMemBench v2 research paper ([`main.tex`](paper/main.tex), [`refs.bib`](paper/refs.bib), [`generate_figures.py`](paper/generate_figures.py), [`data/v2_mini_aggregate.json`](paper/data/v2_mini_aggregate.json)).
-- [`v2/`](v2/README.md) — v2 specification, 175 public templates, [`ADAPTER_SPEC.md`](v2/ADAPTER_SPEC.md), [`RUNNING.md`](v2/RUNNING.md), and [`PREREGISTRATION_DRAFT.md`](v2/PREREGISTRATION_DRAFT.md).
-- [`teammembench/v2/`](teammembench/v2/) — Core runner, sandbox confinement, scoped engine shim, deterministic graders, cross-vendor judge, statistical aggregator, and 11 pinned upstream adapters.
-- [`docs/`](docs/index.html) — Static Swiss-editorial GitHub Pages documentation and interactive sortable benchmarks site.
+- [`paper/main.pdf`](paper/main.pdf) — TeamMemBench v2 research paper ([`main.tex`](paper/main.tex), [`refs.bib`](paper/refs.bib), [`generate_figures.py`](paper/generate_figures.py)).
+- [`paper/data/`](paper/data/v2_hard_report.md) — Scrubbed, tracked aggregate outputs from the audited 1,605-run v2-Hard release: [`v2_hard_report.md`](paper/data/v2_hard_report.md), [`v2_hard_aggregate.json`](paper/data/v2_hard_aggregate.json), [`v2_hard_plan.json`](paper/data/v2_hard_plan.json), and [`v2_hard_base_corpus_costs.json`](paper/data/v2_hard_base_corpus_costs.json).
+- [`paper/figures/`](paper/figures/fig1_s1_s2_pooled.svg) — Publication-grade vector PDF/SVG figures generated dynamically from `paper/data/`.
+- [`v2/`](v2/README.md) — v2 specification, hard-suite builder ([`build_hard_suite.py`](v2/build_hard_suite.py)), [`ADAPTER_SPEC.md`](v2/ADAPTER_SPEC.md), [`RUNNING.md`](v2/RUNNING.md), and [`PREREGISTRATION_DRAFT.md`](v2/PREREGISTRATION_DRAFT.md).
+- [`teammembench/v2/`](teammembench/v2/__init__.py) — Core runner, `sandbox-exec` confinement, shared `engine_shim.py`, deterministic grader, statistical aggregator, and 11 pinned upstream adapters.
 - [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) — Transparent post-mortem of the four TeamMemBench v1 confounds corrected in v2.
 
 ## Citation
 
+TeamMemBench v1.0.0 is archived at Zenodo DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320). Upon public release, TeamMemBench v2.0.0 (including the full SHA-256-verified archive of all 1,605 run traces and the 10 pre-fix Mem0 X6 traces) will be archived as Version 2.0.0 under the same Zenodo concept record.
+
 ```bibtex
 @misc{nand2026teammembenchv2,
-  title  = {TeamMemBench v2: Evaluating Real Agent Memory Systems Across Multi-Person Deployments},
+  title  = {TeamMemBench v2: Measuring the Multiplayer Penalty in Real Agent Memory Systems},
   author = {Nand, Vidhata},
   year   = {2026},
   doi    = {10.5281/zenodo.25118320},

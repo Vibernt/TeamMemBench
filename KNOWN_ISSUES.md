@@ -1,8 +1,6 @@
 # Known issues in TeamMemBench v1
 
-**Status:** known issues identified; a corrected v2 is in preparation. Until v2 is released, the v1 results for
-**A2 (temporal supersession)**, **A6 (multi-agent concurrency)** and the **LLM memory cost comparison** should not be
-cited.
+**Status:** All four v1 code-level confounds listed below are resolved in **TeamMemBench v2 (`v2-Hard`)** (see [`README.md`](README.md) and [`paper/main.pdf`](paper/main.pdf)). The v1 results at commit `4d7f6c3` for **A2 (temporal supersession)**, **A6 (multi-agent concurrency)**, and the **LLM memory cost comparison** remain deprecated and should not be cited.
 
 **Competing interests:** the author is developing a memory product (Prill, not released, not evaluated here) at
 Vibernt.
@@ -47,5 +45,4 @@ buckets, SHA-256 verification, and correct paired statistics.
 
 ## Where v2 is tracked
 
-The v2 work lives in [`v2/`](v2/README.md). v2 will be published as a new version of the same Zenodo record
-(`10.5281/zenodo.25118320`), with a v1 corrections section and a table of deviations from the preregistration.
+The v2 work lives in [`v2/`](v2/README.md) and [`paper/main.pdf`](paper/main.pdf). TeamMemBench v2.0.0 will be published as a new version under the same Zenodo concept record (`10.5281/zenodo.25118320`), including Section 7's v1 corrections and full preregistration/adapter deviation disclosures.
