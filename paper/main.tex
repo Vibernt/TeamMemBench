@@ -49,7 +49,7 @@
 \title{\bfseries TeamMemBench v2:\\Measuring the Multiplayer Penalty in Real Agent Memory Systems}
 
 \author{
-  Vidhata Nand\thanks{ORCID: \href{https://orcid.org/0009-0004-8353-6595}{0009-0004-8353-6595}. Affiliation: Vibernt Research (\url{https://vibernt.ai}). Code, frozen task templates, aggregate outputs, figure scripts, and verification bundles: \url{https://github.com/Vibernt/TeamMemBench}. Supersedes TeamMemBench v1.0.0 (Zenodo v1.0.0 DOI: \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}); Version 2.0.0 will receive its own Zenodo version DOI upon public release.} \\
+  Vidhata Nand\thanks{ORCID: \href{https://orcid.org/0009-0004-8353-6595}{0009-0004-8353-6595}. Affiliation: Vibernt Research (\url{https://vibernt.ai}). Code, frozen task templates, aggregate outputs, figure scripts, and verification bundles: \url{https://github.com/Vibernt/TeamMemBench}. Zenodo Version~2.0.0 DOI: \href{https://doi.org/10.5281/zenodo.25315929}{10.5281/zenodo.25315929} (Concept DOI for all versions: \href{https://doi.org/10.5281/zenodo.25118319}{10.5281/zenodo.25118319}; supersedes TeamMemBench v1.0.0, DOI \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}).} \\
   \small Vibernt Research
 }
 \date{December 2026}
@@ -191,7 +191,7 @@ Additionally, per the draft preregistration's one-setup-per-system mirror cut, n
 \section{Experimental Setup}
 \label{sec:setup}
 
-All 1,605 runs (1,725 agent sessions; executed through \texttt{837eade}; aggregated and released on \texttt{v2-hard} (\texttt{v2.0.0-rc1}); see Section~\ref{sec:deviations} for exact execution-to-commit timeline) were executed on a 12-core Apple M2 Max workstation (64\,GB RAM, macOS) using the unpinned CLI aliases \texttt{claude\_cli:sonnet} as the single agent model (\texttt{max\_turns=40}, no wall-clock session cap), \texttt{cli\_shim:haiku} as the shared extraction LLM for every LLM-using memory system, and \texttt{cli\_shim:minilm} (local 384-dimensional ONNX \texttt{all-MiniLM-L6-v2}) as the shared embedder.
+All 1,605 runs (1,725 agent sessions; executed through \texttt{837eade}; aggregated and released on \texttt{v2-hard} / \texttt{v2.0.0}; see Section~\ref{sec:deviations} for exact execution-to-commit timeline) were executed on a 12-core Apple M2 Max workstation (64\,GB RAM, macOS) using the unpinned CLI aliases \texttt{claude\_cli:sonnet} as the single agent model (\texttt{max\_turns=40}, no wall-clock session cap), \texttt{cli\_shim:haiku} as the shared extraction LLM for every LLM-using memory system, and \texttt{cli\_shim:minilm} (local 384-dimensional ONNX \texttt{all-MiniLM-L6-v2}) as the shared embedder.
 Table~\ref{tab:systems} lists the exact pinned upstream package version (for the nine upstream packages), the two in-harness zero-LLM markdown baselines, and the S2 access-control architecture for all 11 systems.
 Every named external tool imports and executes its real pinned package (with \texttt{graphrag==3.3.0} isolated in a dedicated Python environment and \texttt{hindsight-api-slim==1.3.2} in its own service environment); \texttt{flat\_\allowbreak md\_\allowbreak rg} and \texttt{harness\_\allowbreak auto\_\allowbreak md} are explicitly labeled as in-harness baselines.
 \texttt{qmd} was excluded rather than run without its 2\,GB GGUF model, and Letta Code MemFS was omitted (Section~\ref{sec:deviations}).
@@ -473,7 +473,7 @@ Prill is neither publicly released nor included in this benchmark or paper.
 
 \paragraph{Artifact availability.}
 All harness code, pinned adapter specifications, 45 frozen templates, tracked aggregate outputs (\texttt{paper/data/}), and reproducible figure scripts (\texttt{paper/generate\_figures.py}) are released under the MIT License at \url{https://github.com/Vibernt/TeamMemBench}.
-TeamMemBench v1.0.0 is archived at Zenodo v1.0.0 DOI \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}; upon public release, TeamMemBench v2.0.0 (including the scrubbed, SHA-256-verified archive of all 1,605 run traces, the 10 pre-fix Mem0 X6 traces, \texttt{plan.jsonl}, and the 51 base-snapshot metadata files) will receive its own Zenodo version DOI.
+TeamMemBench v2.0.0 (including the scrubbed, SHA-256-verified archive of all 1,605 run traces, the 10 pre-fix Mem0 X6 traces, \texttt{plan.jsonl}, and the 51 base-snapshot metadata files) is permanently archived at Zenodo Version~2.0.0 DOI \href{https://doi.org/10.5281/zenodo.25315929}{10.5281/zenodo.25315929} (Concept DOI for all versions: \href{https://doi.org/10.5281/zenodo.25118319}{10.5281/zenodo.25118319}; TeamMemBench v1.0.0 remains archived at DOI \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}).
 
 \begin{thebibliography}{31}
 \raggedright

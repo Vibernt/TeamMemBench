@@ -3,7 +3,7 @@
 **An open, vendor-neutral benchmark for evaluating real agent memory systems on multiplayer enterprise workflows.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![v1.0.0 Zenodo DOI](https://img.shields.io/badge/Zenodo%20v1.0.0-10.5281%2Fzenodo.25118320-0f766e.svg)](https://doi.org/10.5281/zenodo.25118320)
+[![Zenodo v2.0.0 DOI](https://img.shields.io/badge/Zenodo%20v2.0.0-10.5281%2Fzenodo.25315929-0f766e.svg)](https://doi.org/10.5281/zenodo.25315929)
 [![Docs & Leaderboard](https://img.shields.io/badge/Docs-GitHub%20Pages-1e40af.svg)](https://vibernt.github.io/TeamMemBench/)
 [![Contributing via PR](https://img.shields.io/badge/Contributions-Pull%20Requests-0f766e.svg)](CONTRIBUTING.md)
 
@@ -26,7 +26,7 @@ Personal chat benchmarks test whether one assistant recalls one user's conversat
 
 ## Headline Results (`v2-Hard`: 1,605 Runs, 0 Agent-Session Harness Failures)
 
-Audited and executed through commit `837eade`, aggregated and released on `v2-hard` (`v2.0.0-rc1`) (`1,605` runs, `1,725` agent sessions, `3,239` deterministic assertions, `0` agent-session harness failures, `0` undecided, `0` `template_sha256` mismatches, `1,605/1,605` `sandbox-exec`; `3` runs succeeded on automatic retry and `5` GraphRAG mirror snapshots logged `index_errors` disclosed below). Single unpinned agent alias `claude_cli:sonnet` (`max_turns=40`, no wall cap), shared extraction alias `cli_shim:haiku`, shared local 384d ONNX embedder `cli_shim:minilm` (`all-MiniLM-L6-v2`), `repeats=1`. All Bucket 2 dollar figures are **lower-bound equivalent USD** (`$0.80/$4.00` per M Haiku input/output tokens; cache-write tokens billed at `1.0x` input rate; includes per-call `claude -p` CLI-shim overhead).
+Audited and executed through commit `837eade`, aggregated and released on `v2-hard` (`v2.0.0`) (`1,605` runs, `1,725` agent sessions, `3,239` deterministic assertions, `0` agent-session harness failures, `0` undecided, `0` `template_sha256` mismatches, `1,605/1,605` `sandbox-exec`; `3` runs succeeded on automatic retry and `5` GraphRAG mirror snapshots logged `index_errors` disclosed below). Single unpinned agent alias `claude_cli:sonnet` (`max_turns=40`, no wall cap), shared extraction alias `cli_shim:haiku`, shared local 384d ONNX embedder `cli_shim:minilm` (`all-MiniLM-L6-v2`), `repeats=1`. All Bucket 2 dollar figures are **lower-bound equivalent USD** (`$0.80/$4.00` per M Haiku input/output tokens; cache-write tokens billed at `1.0x` input rate; includes per-call `claude -p` CLI-shim overhead).
 
 ### Setup S1 (`N = 40`) & Setup S2 (`N = 40`): Pooled Accuracy, H1 Self-Note Gap, S2 X5 Pass, and S2 ACL Layer
 
@@ -89,7 +89,7 @@ Audited and executed through commit `837eade`, aggregated and released on `v2-ha
 1. **CLI-shim overhead & billing assumptions:** `engine_shim.py` invokes `claude -p` once per LLM call with JSON-schema tool-call emulation (a v1 confound that remains open in v2; see [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)), so LLM engine wall times and tokens include CLI-shim overhead. Equivalent USD uses `$0.80/$4.00` per M Haiku tokens with cache-write billed at `1.0x` input (conservative lower bound). Model runs record unpinned CLI aliases (`claude_cli:sonnet`, `cli_shim:haiku`).
 2. **H1 mirror construction (`mirror.mode="override"`) & S2 mirror aliasing:** On 7 of 8 axes (`X1`, `X3`–`X8`), the single-user mirror collapses multi-hop rules and aligns ticket keywords in `alex`'s personal notes inside the same 250-record corpus (`X2` uses `mirror.mode="auto"`). S2 H1 reuses 360 S1 mirror aliases. H1 therefore measures the full shift from keyword-aligned single-user self-notes to enterprise team memory (plus topology in S2), not speaker authorship in isolation.
 3. **Draft preregistration deviations & per-axis power floor on H2/H3:** [`v2/PREREGISTRATION_DRAFT.md`](v2/PREREGISTRATION_DRAFT.md) was never frozen or publicly registered. Disclosed deviations: (a) **Letta Code MemFS** and **`qmd`** were omitted; (b) the scored split was halved from `80 × 2` (6,473 runs) to `40 × 1` (1,605 runs); (c) **maintainer review** was not conducted (`v2/phase3/MAINTAINER_REVIEW.md` log empty); (d) the **`no_memory`** floor arm was omitted (`shared_artifacts_only` scores `0.0%` across all 140 runs); (e) **Oracle X7 S1** scored `80.0%` (`4/5`, failing `qa_release.X7.01`), retained despite the draft `>=95%`/axis gate; and (f) no hidden ~20% template split or external replication round was included (all 45 `templates_hard` are public). At `n = 5` tasks per axis, exact one-sided McNemar `min raw p = 0.03125` cannot reach Holm `p < 0.05` across `m = 88` (H3 S1), `m = 56` (H3 S2), or `m = 11` (H2). As a deterministic diagnostic computed directly in `aggregate.py` (`h3_pooled` in [`v2_hard_aggregate.json`](paper/data/v2_hard_aggregate.json)), pooling all 40 scored tasks per system against `shared_artifacts_only` confirms every evaluated system beats the 0.0% floor: **11/11 S1** (exact one-sided Holm `p <= 9.77e-4`, two-sided `<= 1.95e-3`) and **7/7 S2** (one-sided `<= 2.44e-4`, two-sided `<= 4.88e-4`).
-4. **Provenance timeline, GraphRAG index errors & adapter notes:** Runs were executed through commit `837eade`, aggregated and released on `v2-hard` (`v2.0.0-rc1`) (calibration runs Dec 13 17:24–17:52 UTC before `63d926d`; `ff0ffee` landed after 30/51 base snapshots; Mem0 X6 reruns Dec 16 11:42–11:48 UTC immediately before `837eade`, with Mem0 H1 pairing post-fix team runs against pre-fix single-speaker mirrors; `0/1,605` `template_sha256` mismatches across all blocks). Five GraphRAG mirror snapshots logged `ValueError: No relationships detected` (`index_errors`); all 5 mirror runs failed and are conservatively retained in GraphRAG's H1 arm (excluding them shifts GraphRAG's S1 H1 drop from `+20.0 pp` to `+25.7 pp`). Optional `spacy` (`en_core_web_sm`) was absent in Mem0's venv; Hindsight symlinked its read-only `pg0/installation` binary directory to a local cache with `TMB_HINDSIGHT_SETTLE_TIMEOUT=7200`; `flat_md_rg`/`harness_auto_md` ran via `python-search-fallback`. Full details are in Section 7 of [`paper/main.pdf`](paper/main.pdf).
+4. **Provenance timeline, GraphRAG index errors & adapter notes:** Runs were executed through commit `837eade`, aggregated and released on `v2-hard` (`v2.0.0`) (calibration runs Dec 13 17:24–17:52 UTC before `63d926d`; `ff0ffee` landed after 30/51 base snapshots; Mem0 X6 reruns Dec 16 11:42–11:48 UTC immediately before `837eade`, with Mem0 H1 pairing post-fix team runs against pre-fix single-speaker mirrors; `0/1,605` `template_sha256` mismatches across all blocks). Five GraphRAG mirror snapshots logged `ValueError: No relationships detected` (`index_errors`); all 5 mirror runs failed and are conservatively retained in GraphRAG's H1 arm (excluding them shifts GraphRAG's S1 H1 drop from `+20.0 pp` to `+25.7 pp`). Optional `spacy` (`en_core_web_sm`) was absent in Mem0's venv; Hindsight symlinked its read-only `pg0/installation` binary directory to a local cache with `TMB_HINDSIGHT_SETTLE_TIMEOUT=7200`; `flat_md_rg`/`harness_auto_md` ran via `python-search-fallback`. Full details are in Section 7 of [`paper/main.pdf`](paper/main.pdf).
 
 ---
 
@@ -125,7 +125,7 @@ All new memory-system adapters, leaderboard/benchmark submissions, hard task tem
 ## Public Verification Bundle & Artifact Mirrors
 
 - **Cloudflare R2 Public Mirror (live):** [`SHA256SUMS.txt`](https://pub-7fae3e4db1ab4cd49b9228dad685b922.r2.dev/teammembench/v2-hard/SHA256SUMS.txt) (complete scrubbed 1,605-run + 10 pre-fix Mem0 + 51 base-meta verification bundle) · [`main.pdf`](https://pub-7fae3e4db1ab4cd49b9228dad685b922.r2.dev/teammembench/v2-hard/main.pdf) (Paper v2 PDF)
-- **Zenodo Archive:** TeamMemBench v1.0.0 is permanently archived at Zenodo v1.0.0 DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320); TeamMemBench v2.0.0 DOI is currently being minted and will be added to [`CITATION.cff`](CITATION.cff) and this README once published.
+- **Zenodo Archive (live):** **Version 2.0.0 DOI** [`10.5281/zenodo.25315929`](https://doi.org/10.5281/zenodo.25315929) ([record](https://zenodo.org/records/25315929)) · **Concept DOI (all versions):** [`10.5281/zenodo.25118319`](https://doi.org/10.5281/zenodo.25118319) · **Version 1.0.0 DOI:** [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320)
 
 ## Repository Map
 
@@ -140,13 +140,15 @@ All new memory-system adapters, leaderboard/benchmark submissions, hard task tem
 
 ## Citation
 
-TeamMemBench v1.0.0 is archived under its v1.0.0 Zenodo DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320). Version 2.0.0 DOI is currently being minted and will be added to the v2 BibTeX and [`CITATION.cff`](CITATION.cff) once published.
+TeamMemBench v2.0.0 is permanently archived at Zenodo Version 2.0.0 DOI [`10.5281/zenodo.25315929`](https://doi.org/10.5281/zenodo.25315929) (Concept DOI for all versions: [`10.5281/zenodo.25118319`](https://doi.org/10.5281/zenodo.25118319); v1.0.0 archive: [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320)). See also [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
 @misc{nand2026teammembenchv2,
-  title  = {TeamMemBench v2: Measuring the Multiplayer Penalty in Real Agent Memory Systems},
-  author = {Nand, Vidhata},
-  year   = {2026},
-  url    = {https://github.com/Vibernt/TeamMemBench}
+  title   = {TeamMemBench v2: Measuring the Multiplayer Penalty in Real Agent Memory Systems},
+  author  = {Nand, Vidhata},
+  version = {2.0.0},
+  year    = {2026},
+  doi     = {10.5281/zenodo.25315929},
+  url     = {https://doi.org/10.5281/zenodo.25315929}
 }
 ```

@@ -6,7 +6,7 @@
 Vibernt.
 
 Each issue below was found by reading the code at commit `4d7f6c3`. None of the v1 runs was repeated; the corrected
-results came from the v2-Hard run (executed through `837eade`, aggregated and released on `v2-hard` / `v2.0.0-rc1`).
+results came from the v2-Hard run (executed through `837eade`, aggregated and released on `v2-hard` / `v2.0.0`, Zenodo v2.0.0 DOI `10.5281/zenodo.25315929`).
 
 ## Headline findings affected
 
@@ -45,4 +45,4 @@ buckets, SHA-256 verification, and correct paired statistics.
 
 ## Where v2 is tracked
 
-The v2 work lives in [`v2/`](v2/README.md) and [`paper/main.pdf`](paper/main.pdf). TeamMemBench v1.0.0 is archived at Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`; TeamMemBench v2.0.0 will receive its own Zenodo version DOI upon public release, with Section 7 documenting v1 corrections, remaining CLI-shim limitations, and all deviations from `v2/PREREGISTRATION_DRAFT.md`.
+The v2 work lives in [`v2/`](v2/README.md) and [`paper/main.pdf`](paper/main.pdf). TeamMemBench v2.0.0 is archived at Zenodo Version 2.0.0 DOI [`10.5281/zenodo.25315929`](https://doi.org/10.5281/zenodo.25315929) (Concept DOI [`10.5281/zenodo.25118319`](https://doi.org/10.5281/zenodo.25118319); TeamMemBench v1.0.0 remains archived at DOI `10.5281/zenodo.25118320`), with Section 7 documenting v1 corrections, remaining CLI-shim limitations, and all deviations from `v2/PREREGISTRATION_DRAFT.md`.

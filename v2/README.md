@@ -1,6 +1,6 @@
 # TeamMemBench v2 (`v2-Hard`) Work Area
 
-**Status:** All **1,605 runs** (`1,725` agent sessions, `3,239` deterministic assertions, `0` LLM judge calls, `0` agent-session harness failures) of **TeamMemBench v2 (`v2-Hard`)** are complete — executed through commit `837eade`, aggregated and released on branch `v2-hard` (`v2.0.0-rc1`).
+**Status:** All **1,605 runs** (`1,725` agent sessions, `3,239` deterministic assertions, `0` LLM judge calls, `0` agent-session harness failures) of **TeamMemBench v2 (`v2-Hard`)** are complete and published as **Version 2.0.0** — executed through commit `837eade`, aggregated and released on `main` / `v2-hard` (`v2.0.0`, Zenodo v2.0.0 DOI [`10.5281/zenodo.25315929`](https://doi.org/10.5281/zenodo.25315929); Concept DOI [`10.5281/zenodo.25118319`](https://doi.org/10.5281/zenodo.25118319)).
 
 For full results, methodology, and disclosures, see the root [`README.md`](../README.md), the paper [`paper/main.pdf`](../paper/main.pdf), and [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md).
 
@@ -12,7 +12,7 @@ For full results, methodology, and disclosures, see the root [`README.md`](../RE
 | 1. Design & draft preregistration | Freeze and register publicly before runs | **Deviation disclosed:** [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) remained an unfrozen draft (not publicly registered). All deviations are listed in Section 7.2 of [`paper/main.pdf`](../paper/main.pdf). |
 | 2. Build & calibrate | 9 upstream packages + 2 in-harness baselines + controls; Oracle ≥ 95%/axis; `no_memory` arm | **Complete with disclosed deviations:** 9 pinned upstream open-source packages (`chroma`, `cognee`, `graphiti`, `graphrag`, `hindsight`, `langmem`, `lightrag`, `mem0`, `openviking`) + 2 in-harness zero-LLM markdown baselines (`flat_md_rg`, `harness_auto_md`) + 3 controls (`oracle`, `lock_control`, `shared_artifacts_only`). Letta Code MemFS, `qmd`, and `no_memory` were omitted (`shared_artifacts_only` scores `0.0%` across 140 runs); Oracle achieved `97.5%` S1 / `100.0%` S2 (X7 S1 = `80.0%`, `qa_release.X7.01` retained). |
 | 3. Maintainer review | Invite maintainers of each upstream package | **Not conducted** prior to v2-Hard ([`phase3/MAINTAINER_REVIEW.md`](phase3/MAINTAINER_REVIEW.md) log is empty; disclosed in Section 7.2 of the paper). |
-| 4. v2-Hard execution & release staging | Run matrix, independent audit, publish bundle | **Complete (local staging on `v2-hard`):** 1,605 runs across 45 public `templates_hard` templates (no hidden ~20% split or external replication round), standalone SHA-256-verified archival bundle ready for Zenodo v2.0.0 deposit. |
+| 4. v2-Hard execution & release | Run matrix, independent audit, publish bundle | **Published (`v2.0.0`):** 1,605 runs across 45 public `templates_hard` templates (no hidden ~20% split or external replication round); standalone SHA-256-verified archival bundle archived at Zenodo v2.0.0 DOI [`10.5281/zenodo.25315929`](https://doi.org/10.5281/zenodo.25315929). |
 
 ## Contents
 
