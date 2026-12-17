@@ -1,9 +1,10 @@
 """
-SYSTEM: mem0   PACKAGE: mem0ai[nlp] (open-source `from mem0 import Memory`; pin at freeze; developed against 2.2.1),
-  with spaCy en_core_web_sm and fastembed (mem0's Qdrant store loads its BM25 encoder from fastembed)
+SYSTEM: mem0   PACKAGE: mem0ai (open-source `from mem0 import Memory`; pinned 2.2.1 in v2-Hard),
+  with fastembed (mem0's Qdrant store loads its BM25 encoder from fastembed). Optional spaCy
+  (`mem0ai[nlp]` / `en_core_web_sm`) is NOT installed in the v2-Hard environment; Qdrant dense
+  vectors + fastembed BM25 run without spaCy lemmatization, as reflected in `describe()["settings"]`.
 SETUPS: S1, S2, S3
-SETTINGS SOURCE: mem0 README (https://github.com/mem0ai/mem0, "pip install mem0ai[nlp]" plus
-  "python -m spacy download en_core_web_sm" for hybrid search with BM25 and entity linking), mem0's own defaults for
+SETTINGS SOURCE: mem0 README (https://github.com/mem0ai/mem0) and mem0's own defaults for
   everything else (Qdrant vector store, collection `mem0`, SQLite history db, add(infer=True), search threshold 0.1,
   no reranker), docs/core-concepts/memory-operations/add.mdx ("Use infer=False only when you need to store raw
   transcripts").

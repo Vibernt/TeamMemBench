@@ -167,7 +167,7 @@ def make_fig1(agg: dict) -> None:
     plot_panel(ax2, s2_order, "S2", "Setup S2: Shared Team Server (N = 40 tasks)")
 
     handles = [
-        mpatches.Patch(color=COLORS["local"], alpha=0.88, label="Zero-LLM Local Store"),
+        mpatches.Patch(color=COLORS["local"], alpha=0.88, label="Zero-LLM Baseline / Vector Store"),
         mpatches.Patch(color=COLORS["llm_kv"], alpha=0.88, label="LLM Memory / Context Store"),
         mpatches.Patch(color=COLORS["llm_graph"], alpha=0.88, label="LLM Knowledge-Graph Store"),
         mpatches.Patch(facecolor=COLORS["ctrl"], hatch="///", edgecolor="#0f172a", label="Control (Oracle / Shared Artifacts)"),
@@ -240,7 +240,7 @@ def make_fig3(agg: dict) -> None:
 
     sys_sorted = sorted(SYSTEMS_11, key=lambda c: (-pr[(c, "S1", "all")]["rate"], DISPLAY[c]))
     rows = ["oracle", "lock_control"] + sys_sorted + ["shared_artifacts_only"]
-    cols = AXES + ["COORD\n(S1)", "Native S2\nACL (X5)"]
+    cols = AXES + ["COORD\n(S1)", "S2 ACL\nLayer"]
 
     mat = np.full((len(rows), len(cols)), np.nan)
     labels = [["" for _ in cols] for _ in rows]
@@ -262,20 +262,17 @@ def make_fig3(agg: dict) -> None:
             labels[i][8] = f"{v:.0f}"
         else:
             labels[i][8] = "—"
-        # Strict Native S2 ACL (X5)
+        # Architectural S2 ACL Layer (non-numeric badge — zero synthetic 0% scores)
         if c in ("oracle", "lock_control", "shared_artifacts_only"):
             labels[i][9] = "—"
         elif c in s2_native_acl:
-            v = pr[(c, "S2", "X5")]["rate"] * 100.0
-            mat[i, 9] = v
-            labels[i][9] = f"{v:.0f}*"
+            labels[i][9] = "Server"
         elif c in S2_SYSTEMS:
-            mat[i, 9] = 0.0
-            labels[i][9] = "0†"
+            labels[i][9] = "Harness"
         else:
-            labels[i][9] = "N/A"
+            labels[i][9] = "S1 only"
 
-    fig, ax = plt.subplots(figsize=(9.6, 5.2))
+    fig, ax = plt.subplots(figsize=(9.6, 5.3))
     cmap = plt.cm.YlGnBu.copy()
     cmap.set_bad(color="#f1f5f9")
     im = ax.imshow(mat, cmap=cmap, vmin=0, vmax=100, aspect="auto")
@@ -290,11 +287,22 @@ def make_fig3(agg: dict) -> None:
         for j in range(len(cols)):
             v = mat[i, j]
             txt = labels[i][j]
-            if np.isnan(v):
+            if j == 9:
+                if txt == "Server":
+                    col = "#0f766e"
+                    weight = "bold"
+                elif txt == "Harness":
+                    col = "#92400e"
+                    weight = "normal"
+                else:
+                    col = "#64748b"
+                    weight = "normal"
+            elif np.isnan(v):
                 col = "#64748b"
+                weight = "normal"
             else:
                 col = "#ffffff" if v >= 58 else "#0f172a"
-            weight = "bold" if (i in (0, 1) or j >= 8 or (not np.isnan(v) and v == 100)) else "normal"
+                weight = "bold" if (i in (0, 1) or j == 8 or v == 100) else "normal"
             ax.text(j, i, txt, ha="center", va="center", color=col, fontsize=7.8, fontweight=weight)
 
     # Dividers separating controls & capability columns
@@ -305,12 +313,12 @@ def make_fig3(agg: dict) -> None:
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02)
     cbar.set_label("Pass Rate (%)", fontsize=8.2)
-    ax.set_title("Per-Axis S1 Pass Rates (%), External-Ledger COORD, and Strict Native S2 Privacy", pad=26, fontsize=9.8)
+    ax.set_title("Per-Axis S1 Pass Rates (%), External-Ledger COORD, and S2 ACL Architecture", pad=26, fontsize=9.8)
     fig.text(
-        0.01, -0.02,
-        "Cells show % pass (N=5 per axis). * Native server-enforced S2 ACL (Cognee 60%, OpenViking 20%). "
-        "† No native server ACL (0% primary; harness-scoped X5 reported separately). N/A: S1-only systems.",
-        fontsize=7.2, color="#475569",
+        0.01, -0.03,
+        "Cells show % pass (N=5/axis). S2 ACL Layer is architectural (Server: Cognee, OpenViking; Harness: 5 systems; S1 only: 4 local systems).\n"
+        "Measured S2 X5 privacy leaks (probe_absent): 0/35 (100% pass across all 7 S2 systems). S2 X5 composite task pass: Cognee 60%, OpenViking 20%.",
+        fontsize=7.1, color="#475569",
     )
     fig.tight_layout()
     save(fig, "fig3_axis_heatmap")
@@ -392,7 +400,7 @@ def make_fig4(agg: dict, bc: dict) -> None:
     ax2.grid(True, which="major", linestyle="--", alpha=0.65, zorder=0)
 
     handles = [
-        mpatches.Patch(color=COLORS["local"], label="Zero-LLM Local Store ($0.00)"),
+        mpatches.Patch(color=COLORS["local"], label="Zero-LLM Baseline / Vector Store ($0.00)"),
         mpatches.Patch(color=COLORS["llm_kv"], label="LLM Memory / Context Store"),
         mpatches.Patch(color=COLORS["llm_graph"], label="LLM Knowledge-Graph Store"),
     ]
@@ -403,9 +411,6 @@ def make_fig4(agg: dict, bc: dict) -> None:
 
 def main() -> None:
     agg, bc = load_data()
-    # Remove any legacy v2-Mini figures so paper/figures/ stays strictly v2-Hard
-    for old in OUT.glob("*"):
-        old.unlink()
     make_fig1(agg)
     make_fig2(agg)
     make_fig3(agg)

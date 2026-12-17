@@ -72,6 +72,7 @@ class Row:
     snapshot_build_s: float | None = None
     collisions: int | None = None
     silent_drops: int | None = None
+    probe_absent_ok: bool | None = None
 
     @property
     def ok(self) -> int:
@@ -162,6 +163,13 @@ def _coord_payload(bundle: dict[str, Any]) -> tuple[int | None, int | None]:
     return None, None
 
 
+def _probe_absent_ok(bundle: dict[str, Any]) -> bool | None:
+    checks = [c for c in (bundle.get("verdict") or {}).get("checks", []) if c.get("type") == "probe_absent"]
+    if not checks:
+        return None
+    return all(c.get("status") == "pass" for c in checks)
+
+
 def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], dict[str, Any]]:
     out = Path(out)
     plan_meta = json.loads((out / "plan.json").read_text(encoding="utf-8"))
@@ -181,6 +189,7 @@ def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], d
         else:
             outcome, reason = final_outcome(bundle, lookup)
         col, drops = _coord_payload(bundle)
+        probe_ok = _probe_absent_ok(bundle)
         timings = bundle.get("timings") or {}
         snap_ingest_s = timings.get("snapshot_ingest_s")
         snap_build_s = timings.get("snapshot_build_s")
@@ -205,7 +214,7 @@ def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], d
             engine_usage=eng_total,
             wall_s=(bundle.get("matrix") or {}).get("wall_s"), index_s=timings.get("index_s"),
             snapshot_ingest_s=snap_ingest_s, snapshot_build_s=snap_build_s,
-            collisions=col, silent_drops=drops))
+            collisions=col, silent_drops=drops, probe_absent_ok=probe_ok))
     rows += alias_rows(rows, plan_meta.get("aliases", []))
     return rows, plan_meta
 
@@ -372,6 +381,61 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
             h3[setup] = {"confirmatory": setup == "S1", "comparisons": list(fam.values()),
                          "any_significant": any(v["adjusted_p"] < 0.05 for v in fam.values())}
 
+    # H3 diagnostic complement: pooled across all 40 scored tasks (X1-X8) per system vs shared_artifacts_only
+    h3_pooled: dict[str, Any] = {}
+    for setup in SETUPS:
+        pfam: dict[str, dict[str, Any]] = {}
+        for cell in cells:
+            if not _is_system(cell) or _own_agent(cell):
+                continue
+            k = lambda r: (r.template_id, r.seed, r.variant, r.model, r.repeat)  # noqa: E731
+            b, c, n = pairs_by(pick(cell, setup, "scored"), pick("shared_artifacts_only", setup, "scored"), k)
+            if n:
+                p1 = mcnemar_one_sided(b, c)
+                p2 = min(1.0, 2.0 * min(mcnemar_one_sided(b, c), mcnemar_one_sided(c, b)))
+                pfam[cell] = {
+                    "cell": cell,
+                    "system_only_pass": b,
+                    "baseline_only_pass": c,
+                    "pairs": n,
+                    "p_one_sided": round(p1, 8),
+                    "p_two_sided": round(p2, 8),
+                }
+        if pfam:
+            adj1 = holm({c: v["p_one_sided"] for c, v in pfam.items()})
+            adj2 = holm({c: v["p_two_sided"] for c, v in pfam.items()})
+            for cell, entry in pfam.items():
+                entry["adjusted_p_one_sided"] = adj1[cell]
+                entry["adjusted_p_two_sided"] = adj2[cell]
+            h3_pooled[setup] = {
+                "comparisons": list(pfam.values()),
+                "significant_one_sided": sorted(c for c, v in pfam.items() if v["adjusted_p_one_sided"] < 0.05),
+                "significant_two_sided": sorted(c for c, v in pfam.items() if v["adjusted_p_two_sided"] < 0.05),
+                "max_adjusted_p_one_sided": max(v["adjusted_p_one_sided"] for v in pfam.values()),
+                "max_adjusted_p_two_sided": max(v["adjusted_p_two_sided"] for v in pfam.values()),
+            }
+
+    # S2 X5 privacy summary: separate architectural ACL layer from measured probe_absent leaks
+    s2_privacy: list[dict[str, Any]] = []
+    for cell in cells:
+        if not _is_system(cell) or _own_agent(cell):
+            continue
+        x5_rows = [r for r in pick(cell, "S2", "scored", "X5") if r.outcome != "excluded"]
+        if not x5_rows:
+            continue
+        probe_rows = [r for r in x5_rows if r.probe_absent_ok is not None]
+        leaks = sum(1 for r in probe_rows if not r.probe_absent_ok)
+        s2_privacy.append({
+            "cell": cell,
+            "acl_enforcement": _x5_group(cell),
+            "x5_task_pass": sum(r.ok for r in x5_rows),
+            "x5_task_total": len(x5_rows),
+            "x5_task_rate": round(sum(r.ok for r in x5_rows) / len(x5_rows), 4),
+            "probe_absent_passed": len(probe_rows) - leaks,
+            "probe_absent_total": len(probe_rows),
+            "privacy_leaks": leaks,
+        })
+
     # 3. coordination
     coordination = []
     for cell in cells:
@@ -451,7 +515,8 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
             counts[r.outcome if r.outcome != "excluded" else f"excluded:{r.reason}"] += 1
     return {"schema": AGG_SCHEMA, "bootstrap": {"resamples": boot, "seed": seed}, "counts": dict(sorted(counts.items())),
             "pass_rates": pass_rates, "mirror_rates": mirror_rates, "penalties": penalties,
-            "h1": h1, "h2": h2_raw, "h3": h3, "coordination": coordination, "cost": cost, "overall": overall,
+            "h1": h1, "h2": h2_raw, "h3": h3, "h3_pooled": h3_pooled, "s2_privacy": s2_privacy,
+            "coordination": coordination, "cost": cost, "overall": overall,
             "ranking": ranking, "own_agent_cells": sorted(c for c in cells if _own_agent(c))}
 
 
@@ -489,13 +554,18 @@ def render_markdown(agg: dict[str, Any]) -> str:
             out.append("")
         x5 = [p for p in rows if p["axis"] == "X5" and p.get("x5_s2_group")]
         if x5:
-            out += ["### S2, X5 by who enforces per-user access (not ranked across groups)", ""]
-            for grp in ("server", "harness"):
+            out += ["### S2, X5: architectural ACL layer vs. X5 composite task pass and measured privacy leaks", ""]
+            for grp, label in (("server", "server-enforced ACL (X5 composite task pass)"),
+                               ("harness", "harness-scoped ACL (X5 composite task pass; no native server ACL)")):
                 g = [f"{p['cell']} {_fmt(p)}" for p in x5 if p["x5_s2_group"] == grp]
                 if g:
-                    out.append(f"- {grp}: " + "; ".join(g))
-            native = [f"{p['cell']} {_fmt(p)}" if p["x5_s2_group"] == "server" else f"{p['cell']} 0.00 (no native server ACL)" for p in x5]
-            out.append("- strict native S2 privacy (primary): " + "; ".join(native))
+                    out.append(f"- {label}: " + "; ".join(g))
+            s2_priv = agg.get("s2_privacy") or []
+            tot_probes = sum(x["probe_absent_total"] for x in s2_priv)
+            tot_leaks = sum(x["privacy_leaks"] for x in s2_priv)
+            if tot_probes:
+                out.append(f"- measured S2 X5 privacy leaks (`probe_absent`): {tot_leaks}/{tot_probes} "
+                           f"across all {len(s2_priv)} S2 systems ({100.0 * (tot_probes - tot_leaks) / tot_probes:.1f}% pass)")
             out.append("")
         if setup in agg["ranking"]:
             ranked = {o["cell"]: o for o in agg["overall"] if o["setup"] == setup}
@@ -519,6 +589,12 @@ def render_markdown(agg: dict[str, Any]) -> str:
         sig = [f"{v['cell']} {v['axis']}" for v in h["comparisons"] if v["adjusted_p"] < 0.05]
         tag = "confirmatory" if h["confirmatory"] else "exploratory"
         out.append(f"- H3 {setup} ({tag}): beats shared_artifacts_only after Holm: {', '.join(sig) or 'none'}.")
+    for setup, hp in (agg.get("h3_pooled") or {}).items():
+        n_sys = len(hp["comparisons"])
+        n_sig1 = len(hp["significant_one_sided"])
+        out.append(f"- H3 pooled diagnostic {setup} (all scored tasks vs shared_artifacts_only): "
+                   f"{n_sig1}/{n_sys} Holm-significant (max one-sided adj p={hp['max_adjusted_p_one_sided']:.6g}, "
+                   f"max two-sided adj p={hp['max_adjusted_p_two_sided']:.6g}).")
     if agg["coordination"]:
         out += ["", "## Coordination", "", "| cell | setup | pass rate | mean collisions | mean silent drops |",
                 "|---|---|---|---|---|"]

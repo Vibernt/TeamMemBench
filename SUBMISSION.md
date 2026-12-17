@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This guide describes TeamMemBench v1 (`4d7f6c3`, Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`) and is superseded by **TeamMemBench v2 (`v2-Hard`)**. See [`README.md`](README.md), [`v2/RUNNING.md`](v2/RUNNING.md), and [`paper/main.pdf`](paper/main.pdf).
+
 # TeamMemBench Submission & Verification Guide
 
 All official leaderboard results and comparative evaluations must be cryptographically verifiable offline from a self-contained run bundle (`<run-dir>`).

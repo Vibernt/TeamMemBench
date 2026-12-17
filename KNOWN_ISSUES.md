@@ -1,6 +1,6 @@
 # Known issues in TeamMemBench v1
 
-**Status:** All four v1 code-level confounds listed below are resolved in **TeamMemBench v2 (`v2-Hard`)** (see [`README.md`](README.md) and [`paper/main.pdf`](paper/main.pdf)). The v1 results at commit `4d7f6c3` for **A2 (temporal supersession)**, **A6 (multi-agent concurrency)**, and the **LLM memory cost comparison** remain deprecated and should not be cited.
+**Status:** Three of the four v1 code-level confounds listed below (concurrency positive control, `valid_to` metadata parity, and stdlib stand-ins) are resolved in **TeamMemBench v2 (`v2-Hard`)**, and the 120 s session cap was removed (see [`README.md`](README.md) and [`paper/main.pdf`](paper/main.pdf)). **Still open in v2:** `teammembench/v2/engine_shim.py` still invokes `claude -p` as a fresh subprocess per extraction call with JSON-schema tool-call emulation (and unpinned CLI model aliases `claude_cli:sonnet` / `cli_shim:haiku`, billing Haiku at conservative `$0.80/$4.00` per M tokens with `1.0x` cache-write rate). The v1 results at commit `4d7f6c3` for **A2 (temporal supersession)**, **A6 (multi-agent concurrency)**, and the **LLM memory cost comparison** remain deprecated and should not be cited.
 
 **Competing interests:** the author is developing a memory product (Prill, not released, not evaluated here) at
 Vibernt.
@@ -14,7 +14,7 @@ results will come from the v2 frozen run.
 | --- | --- | --- |
 | 0/120 on concurrency (A6) | No adapter implements `coord_claim`. Agents work in separate git clones, and both get the same prompt to take "the lowest slot you believe is available". A collision is guaranteed whatever the memory system does. | Coordination moves to a separate capability table, run under each deployment setup, with a positive control (`lock_control`) that proves the task can be passed. |
 | Markdown and graph tools lose 50–70% on temporal supersession (A2) | `chroma_rag`, `langmem` and `mem0_oss` return `valid_to` to the agent; `qmd`, `claude_mem`, `graphify` and `graphrag` hard-code `valid_to=None`. Scores track this exactly (9/10 against 3–4/10). | Every system receives the same metadata, or the axis is run as two variants: raw text only, and structured. |
-| LLM memory engines cost more and score worse | Every LLM call spawns a `claude` CLI process (4 at a time); tool calling and JSON schemas are imitated by parsing text; a 120 s session cap applies. `lightrag` and `cognee` time out even on easy retrieval. | Native LLM APIs with real tool calling; results reported with and without the time cap. |
+| LLM memory engines cost more and score worse | Every LLM call spawns a `claude` CLI process (4 at a time); tool calling and JSON schemas are imitated by parsing text; a 120 s session cap applies. `lightrag` and `cognee` time out even on easy retrieval. | **Partially resolved in v2-Hard:** the 120 s session cap was removed and snapshot build time was separated from live wall time (eliminating all timeouts), **but `engine_shim.py` still spawns `claude -p` per call and emulates tool calls via a JSON-schema wrapper with text-parsing fallback** rather than native HTTPS API calls. This remaining confound is disclosed explicitly in `paper/main.pdf` §7.1 and §7.3. |
 | Index time alone misleads | Holds up; the latency breakdown is sound. | Kept. |
 
 ## Other issues
@@ -45,4 +45,4 @@ buckets, SHA-256 verification, and correct paired statistics.
 
 ## Where v2 is tracked
 
-The v2 work lives in [`v2/`](v2/README.md) and [`paper/main.pdf`](paper/main.pdf). TeamMemBench v2.0.0 will be published as a new version under the same Zenodo concept record (`10.5281/zenodo.25118320`), including Section 7's v1 corrections and full preregistration/adapter deviation disclosures.
+The v2 work lives in [`v2/`](v2/README.md) and [`paper/main.pdf`](paper/main.pdf). TeamMemBench v1.0.0 is archived at Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`; TeamMemBench v2.0.0 will receive its own Zenodo version DOI upon public release, with Section 7 documenting v1 corrections, remaining CLI-shim limitations, and all deviations from `v2/PREREGISTRATION_DRAFT.md`.

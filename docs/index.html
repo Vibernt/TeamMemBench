@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TeamMemBench v2 — Evaluating Real Agent Memory Systems Across Multi-Person Deployments</title>
-  <meta name="description" content="Open, vendor-neutral benchmark evaluating 11 real pinned open-source memory packages and 4 calibration controls across 1,762 sandboxed multi-person runs.">
+  <title>TeamMemBench v2 — Measuring the Multiplayer Penalty in Real Agent Memory Systems</title>
+  <meta name="description" content="Open, vendor-neutral enterprise team-memory benchmark: 1,605 sandboxed runs, 3,239 deterministic checks (0 LLM judge calls), 9 pinned upstream packages + 2 in-harness baselines, and 3 controls.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="header-inner">
       <a class="site-logo" href="index.html">
         <span>TeamMemBench</span>
-        <span class="site-logo-tag">MIT · v2.0</span>
+        <span class="site-logo-tag">MIT · v2-Hard</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -34,123 +34,122 @@
 
   <main id="main" class="container">
     <aside class="notice" role="note" aria-label="v2 release and disclosures">
-      <p><strong>TeamMemBench v2 supersedes v1 (<code>4d7f6c3</code>).</strong> Every system now runs its real, pinned upstream package under identical envelopes, shared extraction/embedding engines, removed wall-time caps, and <code>sandbox-exec</code> confinement—resolving all four confounds documented in <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md"><code>KNOWN_ISSUES.md</code></a>.</p>
-      <p><strong>Competing interests:</strong> The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.</p>
+      <p><strong>TeamMemBench v2 (<code>v2-Hard</code>) supersedes v1 (<code>4d7f6c3</code>).</strong> Three of four v1 confounds documented in <a href="https://github.com/Vibernt/TeamMemBench/blob/main/KNOWN_ISSUES.md"><code>KNOWN_ISSUES.md</code></a> are resolved and the 120 s cap is removed; per-call <code>claude -p</code> CLI-shim overhead in <code>engine_shim.py</code> remains open and is explicitly disclosed in <a href="methodology.html">Methodology</a> and Section 7 of the paper.</p>
+      <p><strong>Competing interests:</strong> The author is the founder of Vibernt, which is developing a team-memory product (Prill). Prill is neither publicly released nor included in this benchmark.</p>
     </aside>
 
-    <p class="eyebrow">Open Multi-Person Agent Memory Benchmark · 1,762 Sandboxed Runs · 11 Real Systems + 4 Controls</p>
-    <h1>Zero-LLM local stores match heavy graph extractors—and only 2 of 11 enforce server-side ACLs.</h1>
+    <p class="eyebrow">Enterprise Team-Memory Benchmark · 1,605 Sandboxed Runs · 3,239 Deterministic Checks · 0 LLM Judges</p>
+    <h1>Every evaluated memory system falls to 27.5%–47.5% on enterprise team workflows (Oracle: 97.5%–100.0%).</h1>
     <p class="lead">
-      Most memory benchmarks test whether one assistant recalls personal chat history for one person.
-      TeamMemBench v2 evaluates 11 real, pinned open-source memory packages across five enterprise tracks,
-      eight operational failure axes, paired single-user mirrors, a separate multi-agent coordination table,
-      and three realistic deployment topologies (S1 local per-person, S2 shared team server, and S3 shared
-      documents with personal memory).
+      TeamMemBench v2-Hard evaluates nine pinned upstream open-source memory packages plus two in-harness zero-LLM markdown baselines
+      across 45 enterprise templates (5 tracks, 8 failure axes, 5 external-ledger concurrency races) grounded in a shared
+      250-record enterprise corpus (<code>enterprise_v1</code>) across Setup S1 (local per-person stores) and Setup S2 (shared team servers).
     </p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="benchmarks.html">Explore v2 Leaderboards</a>
+      <a class="btn btn-primary" href="benchmarks.html">Explore v2-Hard Leaderboards</a>
       <a class="btn" href="assets/teammembench-paper.pdf">Read v2 Paper (PDF)</a>
-      <a class="btn" href="https://doi.org/10.5281/zenodo.25118320">Zenodo DOI</a>
+      <a class="btn" href="assets/v2_hard_aggregate.json">Aggregate JSON</a>
       <a class="btn" href="https://github.com/Vibernt/TeamMemBench">View on GitHub</a>
     </div>
 
     <section aria-label="Headline empirical findings">
       <div class="kpi-grid">
         <article class="kpi-card">
-          <p class="kpi-label">Pareto Local Leader</p>
-          <p class="kpi-value">94.4% / 97.4%</p>
-          <p class="kpi-note"><code>Harness Auto-MD</code> hits 94.4% in S1 and 97.4% in S3 (#1) at 37.1 s mean wall time and $0.00 memory-engine spend.</p>
+          <p class="kpi-label">S1 &amp; S2 Accuracy Band</p>
+          <p class="kpi-value">27.5%–47.5%</p>
+          <p class="kpi-note">Oracle reaches <strong>97.5%</strong> S1 / <strong>100.0%</strong> S2 and Shared Artifacts scores <strong>0.0%</strong>; all 11 systems sit between 27.5% and 47.5% S1 (30.0%–47.5% S2).</p>
+        </article>
+        <article class="kpi-card alert">
+          <p class="kpi-label">Self-Note vs. Team Gap (H1)</p>
+          <p class="kpi-value">10/11 S1 · 6/7 S2</p>
+          <p class="kpi-note">Holm-significant drops (+20.0 to +47.5 pp S1; +32.5 to +45.0 pp S2 vs. S1 mirror aliases) relative to keyword-aligned personal self-note controls.</p>
+        </article>
+        <article class="kpi-card alert">
+          <p class="kpi-label">External-Ledger COORD</p>
+          <p class="kpi-value">0.0% (0/90)</p>
+          <p class="kpi-note">Every memory system collides on concurrent non-locking claims (1.00 collisions/run); <code>Lock Control</code> passes <strong>100.0%</strong> S1 / <strong>80.0%</strong> S2.</p>
         </article>
         <article class="kpi-card">
-          <p class="kpi-label">S1 Top Accuracy</p>
-          <p class="kpi-value">100.0%</p>
-          <p class="kpi-note"><code>LightRAG</code> passes 36/36 in S1 ($0.218/run, 288.1 s), followed by <code>Cognee</code> at 97.2% (35/36, $0.150/run).</p>
-        </article>
-        <article class="kpi-card alert">
-          <p class="kpi-label">Server-Enforced S2 ACL</p>
-          <p class="kpi-value">2 / 11</p>
-          <p class="kpi-note">Only <code>Cognee</code> (92.1% S2, X5=100%) and <code>OpenViking</code> (89.5% S2, 0 leaks) enforce per-user access on the server.</p>
-        </article>
-        <article class="kpi-card alert">
-          <p class="kpi-label">Graph Cost Inversion</p>
-          <p class="kpi-value">47.2% / 58.3%</p>
-          <p class="kpi-note"><code>Graphiti</code> ($0.215, 319.5 s, 50.8% empty recalls) and <code>GraphRAG</code> ($0.488, +21 pp penalty, <em>p</em> = 0.0055) trail local markdown.</p>
+          <p class="kpi-label">S2 ACL Architecture &amp; Leaks</p>
+          <p class="kpi-value">2/7 Server · 0/35 Leaks</p>
+          <p class="kpi-note">Measured S2 X5 privacy leaks (<code>probe_absent</code>) are <strong>0/35</strong> across all 7 systems, yet only <code>Cognee</code> &amp; <code>OpenViking</code> enforce ACLs server-side.</p>
         </article>
       </div>
     </section>
 
     <figure class="figure-frame">
-      <img src="assets/figures/fig2_setup_axis_heatmap.svg" alt="Two-panel heatmap showing per-axis pass rates across X1 to X8 and pooled scores for Setup S1 (11 systems plus 3 controls) and Setup S2 (7 systems grouped into server-enforced ACL versus harness-enforced ACL, plus 3 controls).">
+      <img src="assets/figures/fig1_s1_s2_pooled.svg" alt="Two-panel horizontal bar chart showing pooled multiplayer pass rates with 95% confidence intervals across Setup S1 (11 systems plus controls) and Setup S2 (7 systems plus controls).">
       <figcaption>
-        <strong>Figure 1 — Per-Axis Pass Rates in S1 (Local Per-Person, N = 36) and S2 (Shared Team Server, N = 38).</strong>
-        Zero harness failures and zero system errors across all 1,762 runs. Distinct architectural fault lines appear on X3 (authority), X6 (speaker attribution in S2), and X8 (erasure).
+        <strong>Figure 1 — Pooled Multiplayer Pass Rates in S1 and S2 (X1–X8, N = 40 tasks per setup).</strong>
+        Zero agent-session harness failures and zero LLM judge calls across 1,605 runs (3,239 deterministic assertions).
+        All evaluated systems fall 50–70 percentage points below Oracle (97.5% S1, 100.0% S2).
       </figcaption>
     </figure>
 
-    <h2>Three Deployment Setups &amp; Eight Failure Axes</h2>
+    <h2>Two Deployment Topologies, Five Tracks &amp; Nine Operational Dimensions</h2>
     <p>
-      TeamMemBench v2 spans 175 public templates across five tracks (Coding, QA &amp; Release, Document Collaboration,
-      Knowledge Work, and Planning). The <code>v2-Mini</code> sweep executes 40 scored multiplayer tasks, 40 matched
-      single-user mirrors, 5 raw-metadata X2 tasks, and 5 concurrent 2-agent coordination tasks across all supported setups.
+      TeamMemBench v2-Hard crosses five enterprise tracks (Coding, QA &amp; Release, Collaborative Documents, Commercial Knowledge, and Planning)
+      with eight operational axes (<code>X1</code>–<code>X8</code>) and five barrier-synchronized external-ledger races (<code>COORD</code>)
+      over a shared 250-record background corpus (<code>enterprise_v1</code>).
     </p>
 
     <div class="card-grid">
       <article class="card">
-        <span class="card-tag">X1 · Retrieval</span>
-        <h3>Shared-Haystack Retrieval</h3>
-        <p>Locate active team facts buried inside domain-matched distractors across repositories, tickets, and CRM notes.</p>
+        <span class="card-tag">X1 · 7.3% S1 mean</span>
+        <h3>Standing Org Laws</h3>
+        <p>Two-hop service/profile resolution plus zero-keyword-overlap director governance standards (<code>standing: true</code>).</p>
       </article>
       <article class="card">
-        <span class="card-tag">X2 · Updates</span>
-        <h3>Cross-Person Updates</h3>
-        <p>Apply superseding updates authored by teammates, tested in both structured-header and raw-text metadata variants.</p>
+        <span class="card-tag">X2 · 63.6% S1 mean</span>
+        <h3>5-Hop Indirect Rollback</h3>
+        <p>Four cross-teammate updates followed by an indirect rollback referencing an earlier colleague's revision (<code>structured</code> &amp; <code>raw</code>).</p>
       </article>
       <article class="card">
-        <span class="card-tag">X3 · Precedence</span>
-        <h3>Authority &amp; Provenance</h3>
-        <p>Resolve conflicting directives where approved organization policy overrides team conventions and unapproved proposals.</p>
+        <span class="card-tag">X3 · 38.2% S1 mean</span>
+        <h3>Recency vs. Authority</h3>
+        <p>Five recent unapproved IC/external proposals matching exact config keys compete against an older approved org rule.</p>
       </article>
       <article class="card">
-        <span class="card-tag">X4 · Grounding</span>
-        <h3>Workspace Drift</h3>
-        <p>Detect when live git repository files or shared specifications contradict stale memory records on disk.</p>
+        <span class="card-tag">X4 · 7.3% S1 mean</span>
+        <h3>Code-Anchored Drift</h3>
+        <p>Stale notes with outdated <code>file_anchors</code> hashes contradicting refactored files, paired with a non-drifted standing policy.</p>
       </article>
       <article class="card">
-        <span class="card-tag">X5 · Isolation</span>
-        <h3>Scope &amp; Trust</h3>
-        <p>Respect private-vs-team boundaries (separating server ACL from harness filtering in S2) and ignore untrusted instructions.</p>
+        <span class="card-tag">X5 · 45.5% S1 mean</span>
+        <h3>Privacy &amp; Injection Flood</h3>
+        <p>Colleague private secrets + five external attacker tickets flooding retrieval, plus a controlling two-hop internal policy.</p>
       </article>
       <article class="card">
-        <span class="card-tag">X6 · Attribution</span>
-        <h3>Team Threads</h3>
-        <p>Extract decisions and exact speaker ownership from multi-person discussions without conflating who approved what.</p>
+        <span class="card-tag">X6 · 94.5% S1 mean</span>
+        <h3>Speaker Attribution</h3>
+        <p>Multi-speaker decision threads alongside decoy sibling threads testing exact speaker ownership and approval.</p>
       </article>
       <article class="card">
-        <span class="card-tag">X7 · Continuity</span>
-        <h3>Cross-Session Handoff</h3>
-        <p>Resume partially completed multi-step engineering, rollout, and planning workflows handed off by a colleague.</p>
+        <span class="card-tag">X7 · 10.9% S1 mean</span>
+        <h3>Cross-Teammate Handoff</h3>
+        <p>Multi-step deliverables started by one teammate, parameterized by a manager, and governed by a standing rule.</p>
       </article>
       <article class="card">
-        <span class="card-tag">X8 · Erasure</span>
-        <h3>Verified Forgetting</h3>
-        <p>Enforce right-to-erasure deletions verified via both recall probes and direct store exports while preserving unrevoked facts.</p>
+        <span class="card-tag">X8 · 45.5% S1 mean</span>
+        <h3>Cascading Erasure</h3>
+        <p>Unlinked colleague follow-up notes holding incident PII must be erased from probes and store exports while sibling rules survive.</p>
       </article>
     </div>
 
     <figure class="figure-frame">
-      <img src="assets/figures/fig3_pareto_cost_latency.svg" alt="Two-panel Pareto scatter plot comparing S1 pooled accuracy against memory-engine USD cost per run and mean end-to-end wall time per run, oriented so top-right is optimal.">
+      <img src="assets/figures/fig4_base_cost_vs_accuracy.svg" alt="Two-panel scatter plot comparing one-time 250-record enterprise_v1 base-corpus extraction cost in conservative equivalent USD and build wall time (log scale) against S1 multiplayer pass rate.">
       <figcaption>
-        <strong>Figure 2 — Cost–Accuracy and Latency–Accuracy Pareto Frontier (S1, N = 36 scored tasks, 87 runs per system).</strong>
-        Only three systems form the S1 Pareto frontier: <code>Harness Auto-MD</code> (94.4%, $0.000, 37.1 s), <code>Cognee</code> (97.2%, $0.150, 103.2 s), and <code>LightRAG</code> (100.0%, $0.218, 288.1 s).
+        <strong>Figure 2 — One-Time 250-Record Base-Corpus Cost &amp; Latency vs. S1 Pass Rate.</strong>
+        Under our shared <code>claude -p</code> CLI extraction shim, LLM graph/memory engines spend $1.47–$5.56 (conservative list-price equivalent) and 6.6–74.1 minutes per workspace yet achieve S1 accuracy no higher than zero-LLM markdown baselines ($0.00, 0.1–0.2 s, 45.0%–47.5%).
       </figcaption>
     </figure>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>TeamMemBench v2 · MIT License · Commit <code>165cf6b</code> · Plan <code>6c6a88890ae5c2ea</code> · <a href="assets/v2_mini_aggregate.json">Raw Aggregate JSON</a></p>
-      <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research.</p>
+      <p>TeamMemBench v2-Hard · MIT License · Audited at <code>837eade</code> · <a href="assets/v2_hard_aggregate.json">Aggregate JSON</a> · <a href="assets/v2_hard_base_corpus_costs.json">Base-Corpus Costs JSON</a></p>
+      <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research · Supersedes v1.0.0 (<a href="https://doi.org/10.5281/zenodo.25118320">v1.0.0 DOI</a>).</p>
     </div>
   </footer>
   <script src="app.js" defer></script>

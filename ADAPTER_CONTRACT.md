@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This adapter contract describes TeamMemBench v1 (`4d7f6c3`, including deprecated v1 adapters `chroma_rag` and `qmd`) and is superseded by **TeamMemBench v2 (`v2-Hard`)**. See [`v2/ADAPTER_SPEC.md`](v2/ADAPTER_SPEC.md), [`README.md`](README.md), and [`paper/main.pdf`](paper/main.pdf).
+
 # MemoryBackend Adapter Contract
 
 TeamMemBench evaluates all memory systems across coding, QA & release ops, and multi-person team conversations & planning through a single shared Python interface: `teammembench.adapters.base.MemoryBackend`.

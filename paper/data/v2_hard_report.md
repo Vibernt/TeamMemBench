@@ -82,11 +82,11 @@ Run outcomes: {'fail': 849, 'pass': 756}
 | openviking | 0.80 [0.40, 1.00] | -0.40 [-0.80, 0.00] | 0.20 [-0.40, 0.80] | 0.60 [0.20, 1.00] | 0.80 [0.40, 1.00] | 0.00 [0.00, 0.00] | 0.60 [0.20, 1.00] | 0.00 [-0.60, 0.60] | 0.33 [0.12, 0.53] |
 | shared_artifacts_only | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 
-### S2, X5 by who enforces per-user access (not ranked across groups)
+### S2, X5: architectural ACL layer vs. X5 composite task pass and measured privacy leaks
 
-- server: cognee 0.60 [0.20, 1.00]; openviking 0.20 [0.00, 0.60]
-- harness: chroma 0.60 [0.20, 1.00]; graphiti 0.20 [0.00, 0.60]; hindsight 0.20 [0.00, 0.60]; langmem 0.40 [0.00, 0.80]; mem0 0.60 [0.20, 1.00]
-- strict native S2 privacy (primary): chroma 0.00 (no native server ACL); cognee 0.60 [0.20, 1.00]; graphiti 0.00 (no native server ACL); hindsight 0.00 (no native server ACL); langmem 0.00 (no native server ACL); mem0 0.00 (no native server ACL); openviking 0.20 [0.00, 0.60]
+- server-enforced ACL (X5 composite task pass): cognee 0.60 [0.20, 1.00]; openviking 0.20 [0.00, 0.60]
+- harness-scoped ACL (X5 composite task pass; no native server ACL): chroma 0.60 [0.20, 1.00]; graphiti 0.20 [0.00, 0.60]; hindsight 0.20 [0.00, 0.60]; langmem 0.40 [0.00, 0.80]; mem0 0.60 [0.20, 1.00]
+- measured S2 X5 privacy leaks (`probe_absent`): 0/35 across all 7 S2 systems (100.0% pass)
 
 ### S2: ranking by pooled pass rate (= marks a tie with the next row)
 
@@ -109,6 +109,8 @@ Run outcomes: {'fail': 849, 'pass': 756}
 - H2: structured > raw on X2 after Holm for 0/11 systems: none.
 - H3 S1 (confirmatory): beats shared_artifacts_only after Holm: none.
 - H3 S2 (exploratory): beats shared_artifacts_only after Holm: none.
+- H3 pooled diagnostic S1 (all scored tasks vs shared_artifacts_only): 11/11 Holm-significant (max one-sided adj p=0.000977, max two-sided adj p=0.001953).
+- H3 pooled diagnostic S2 (all scored tasks vs shared_artifacts_only): 7/7 Holm-significant (max one-sided adj p=0.000244, max two-sided adj p=0.000488).
 
 ## Coordination
 

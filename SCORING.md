@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This specification describes TeamMemBench v1 (`4d7f6c3`, Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`) and is superseded by **TeamMemBench v2 (`v2-Hard`)**, which uses **100% deterministic grading (`3,239` checks, `0` LLM judge calls)**. See [`README.md`](README.md), [`paper/main.pdf`](paper/main.pdf), and [`v2/README.md`](v2/README.md).
+
 # TeamMemBench Scoring Specification
 
 TeamMemBench uses a **2-tier grading architecture** designed to eliminate LLM-judge leniency and score inflation.

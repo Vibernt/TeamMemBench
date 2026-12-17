@@ -108,10 +108,25 @@ def test_aggregate_penalty_and_hypotheses():
 
 def test_x5_in_s2_is_split_by_who_enforces_access():
     rows = [_row(c, f"knowledge.X5.{i:02d}", "scored", True, setup="S2") for c in ("cognee", "mem0") for i in range(3)]
+    for r in rows:
+        r.probe_absent_ok = True
     agg = aggregate(rows, boot=50)
     groups = {p["cell"]: p["x5_s2_group"] for p in agg["pass_rates"] if p["axis"] == "X5"}
     assert groups == {"cognee": "server", "mem0": "harness"}
-    assert "server: cognee" in render_markdown(agg)
+    s2p = {p["cell"]: p for p in agg["s2_privacy"]}
+    assert s2p["cognee"]["acl_enforcement"] == "server" and s2p["cognee"]["privacy_leaks"] == 0
+    assert s2p["mem0"]["acl_enforcement"] == "harness" and s2p["mem0"]["probe_absent_passed"] == 3
+    md = render_markdown(agg)
+    assert "server-enforced ACL (X5 composite task pass): cognee" in md
+    assert "measured S2 X5 privacy leaks (`probe_absent`): 0/6" in md
+
+
+def test_h3_pooled_mcnemar_is_computed():
+    agg = aggregate(_synthetic(), boot=200, seed=1)
+    hp = agg["h3_pooled"]["S1"]
+    assert set(hp["significant_one_sided"]) == {"chroma", "mem0"}
+    assert hp["max_adjusted_p_one_sided"] < 0.05
+    assert "H3 pooled diagnostic S1" in render_markdown(agg)
 
 
 def test_alias_rows_copy_the_pointed_run():

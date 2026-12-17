@@ -24,7 +24,7 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{listings}
-\usepackage[colorlinks=true,linkcolor=cobalt,citecolor=cobalt,urlcolor=cobalt]{hyperref}
+\usepackage[colorlinks=true,linkcolor=cobalt,citecolor=cobalt,urlcolor=cobalt,pdftitle={TeamMemBench v2: Measuring the Multiplayer Penalty in Real Agent Memory Systems},pdfauthor={Vidhata Nand}]{hyperref}
 \emergencystretch=2em
 
 \definecolor{cobalt}{HTML}{1E40AF}
@@ -49,7 +49,7 @@
 \title{\bfseries TeamMemBench v2:\\Measuring the Multiplayer Penalty in Real Agent Memory Systems}
 
 \author{
-  Vidhata Nand\thanks{ORCID: \href{https://orcid.org/0009-0004-8353-6595}{0009-0004-8353-6595}. Affiliation: Vibernt Research (\url{https://vibernt.ai}). Code, frozen task templates, aggregate outputs, figure scripts, and verification bundles: \url{https://github.com/Vibernt/TeamMemBench}. Supersedes TeamMemBench v1.0.0 (Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}); Version 2.0.0 will be archived under the same Zenodo concept record and public object storage upon release.} \\
+  Vidhata Nand\thanks{ORCID: \href{https://orcid.org/0009-0004-8353-6595}{0009-0004-8353-6595}. Affiliation: Vibernt Research (\url{https://vibernt.ai}). Code, frozen task templates, aggregate outputs, figure scripts, and verification bundles: \url{https://github.com/Vibernt/TeamMemBench}. Supersedes TeamMemBench v1.0.0 (Zenodo v1.0.0 DOI: \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}); Version 2.0.0 will receive its own Zenodo version DOI upon public release.} \\
   \small Vibernt Research
 }
 \date{December 2026}
@@ -61,11 +61,11 @@
 Personal chat benchmarks test whether one assistant recalls one user's conversation history.
 Engineering, QA, documentation, knowledge, and planning teams face harder constraints: standing organizational rules that share no keywords with a local ticket, code-anchored notes that go stale after refactors, untrusted external proposals flooding retrieval, cascading erasure across teammates' notes, per-user access boundaries, and concurrent claims on shared resources.
 We introduce \textbf{TeamMemBench v2} (the v2-Hard evaluation suite), a deterministic, sandboxed benchmark of 45 task templates grounded in a shared 250-record enterprise corpus, paired single-user mirrors, an external-ledger concurrency track, and two deployment setups (S1 local per-person stores and S2 shared team servers).
-Across 1,605 runs and 3,239 deterministic checks (zero LLM judge calls, zero harness failures, zero system errors) covering 11 real, pinned open-source memory systems and three controls, four findings emerge.
-First, while an oracle positive control achieves 97.5\% in S1 and 100.0\% in S2 (and a shared-artifacts baseline scores 0.0\%), every real system falls between 27.5\% and 47.5\% in S1 and between 30.0\% and 47.5\% in S2.
-Second, 10 of 11 systems in S1 (+20.0 to +47.5\,pp) and 6 of 7 in S2 (+32.5 to +45.0\,pp) suffer Holm-significant penalties when moving from single-user self-notes to multiplayer team memory.
-Third, all 11 memory systems score 0.0\% on concurrent external-ledger resource contention (1.0 collision per run) compared to 100.0\% S1 / 80.0\% S2 for a lease control, and only two of seven S2 systems (Cognee 60.0\%, OpenViking 20.0\%) enforce per-user privacy server-side.
-Fourth, indexing the 250-record base corpus costs \$1.47--\$5.56 in list-price equivalent extraction tokens and 6.6--74.1 minutes for LLM graph/memory engines yet produces lower S1 accuracy than zero-LLM markdown search (\$0.00, 0.1--0.2\,s, 45.0--47.5\%).
+Across 1,605 runs and 3,239 deterministic checks (zero LLM judge calls, zero agent-session harness failures; five GraphRAG mirror-snapshot index errors are disclosed separately) covering nine pinned upstream open-source memory packages, two in-harness zero-LLM markdown baselines, and three controls, four findings emerge.
+First, while an oracle positive control achieves 97.5\% in S1 and 100.0\% in S2 (and a shared-artifacts baseline scores 0.0\%), every evaluated system falls between 27.5\% and 47.5\% in S1 and between 30.0\% and 47.5\% in S2.
+Second, relative to a keyword-aligned single-user self-note control over the same 250-record corpus (where 7/8 axes use \texttt{mirror.mode="override"} to collapse multi-hop standing rules into personal notes), 10 of 11 systems in S1 (+20.0 to +47.5\,pp) and 6 of 7 in S2 (+32.5 to +45.0\,pp, paired against S1 mirror aliases) incur Holm-significant drops.
+Third, all 11 memory systems score 0.0\% on concurrent external-ledger resource contention (1.0 collision per run) compared to 100.0\% S1 / 80.0\% S2 for a lease control; on S2 privacy, measured \texttt{probe\_absent} leaks are 0/35 (100.0\% pass) across all seven S2 systems, yet architecturally only two of seven (Cognee, OpenViking) enforce per-user ACLs server-side (composite X5 task pass: 60.0\% and 20.0\%, with failures on the two-hop standing policy rather than leaks) while five rely on harness-side scoping.
+Fourth, under our shared \texttt{claude -p} CLI extraction shim, indexing the 250-record base corpus costs \$1.47--\$5.56 in conservative list-price equivalent extraction tokens and 6.6--74.1 minutes for LLM graph/memory engines yet achieves S1 accuracy no higher than zero-LLM markdown baselines (\$0.00, 0.1--0.2\,s, 45.0--47.5\%).
 \end{abstract}
 
 \section{Introduction}
@@ -87,9 +87,9 @@ TeamMemBench v2 was built to expose those breakdowns without rigging prompts, mo
 This paper makes four empirical and methodological contributions:
 \begin{enumerate}
   \item \textbf{A deterministic, anti-saturation enterprise suite.} We release 45 parameterized templates across five tracks (coding, QA/release, collaborative documents, commercial knowledge, and planning), eight failure axes (X1--X8), and five non-git concurrent coordination races, all backed by a shared 250-record enterprise base corpus (\texttt{enterprise\_v1}) and graded by 3,239 deterministic assertions (zero LLM judge calls).
-  \item \textbf{Fair, pinned upstream evaluation across two topologies.} We evaluate 11 real, pinned open-source memory packages---two zero-LLM markdown baselines (\texttt{flat\_\allowbreak md\_\allowbreak rg}, \texttt{harness\_\allowbreak auto\_\allowbreak md}), two vector/store libraries (\texttt{chroma}, \texttt{langmem}), two LLM memory/context services (\texttt{mem0}, \texttt{openviking}), and five LLM knowledge-graph engines (\texttt{cognee}, \texttt{lightrag}, \texttt{hindsight}, \texttt{graphiti}, \texttt{graphrag})---under identical metadata envelopes, shared extraction/embedding engines, and \texttt{sandbox-exec} confinement across S1 (local per-person stores) and S2 (shared team servers).
-  \item \textbf{Quantified multiplayer penalty and strict native privacy.} Paired structured single-user mirrors establish a Holm-significant penalty on 10/11 systems in S1 (+20.0 to +47.5\,pp) and 6/7 in S2 (+32.5 to +45.0\,pp). Separating native server access control from caller-side filtering shows that only Cognee (60.0\%) and OpenViking (20.0\%) enforce per-user S2 privacy natively, while five other S2 systems score 0.0\% natively.
-  \item \textbf{Full two-part cost accounting and v1 correction.} Separating one-time 250-record base-corpus ingestion from per-task incremental delta costs exposes a cost-accuracy inversion: LLM graph engines spend \$1.47--\$5.56 and up to 74.1 minutes per base snapshot yet score no higher than zero-LLM markdown baselines (\$0.00, 0.1--0.2\,s). We also document every code-level confound corrected from TeamMemBench v1, every adapter departure (including a speaker-attribution parity bug caught and fixed in Mem0 during our independent audit), and every deviation from preregistration.
+  \item \textbf{Fair, pinned upstream evaluation across two topologies.} We evaluate nine pinned upstream open-source memory packages---two vector/store libraries (\texttt{chroma}~\cite{chroma2026}, \texttt{langmem}~\cite{langmem2026}), two LLM memory/context services (\texttt{mem0}~\cite{chhikara2025mem0}, \texttt{openviking}~\cite{openviking2026}), and five LLM knowledge-graph engines (\texttt{cognee}~\cite{cognee2026}, \texttt{lightrag}~\cite{guo2024lightrag}, \texttt{hindsight}~\cite{hindsight2026}, \texttt{graphiti}~\cite{rasmussen2025zep}, \texttt{graphrag}~\cite{edge2024graphrag})---alongside two in-harness zero-LLM markdown baselines (\texttt{flat\_\allowbreak md\_\allowbreak rg}, \texttt{harness\_\allowbreak auto\_\allowbreak md}), under identical metadata envelopes, shared extraction/embedding engines, and \texttt{sandbox-exec} confinement across S1 (local per-person stores) and S2 (shared team servers).
+  \item \textbf{Quantified self-note vs.\ team-memory gap and S2 ACL architecture.} Paired structured single-user self-note controls establish Holm-significant drops on 10/11 systems in S1 (+20.0 to +47.5\,pp) and 6/7 in S2 (+32.5 to +45.0\,pp, using S1 mirror aliases). Separating architectural server ACL enforcement from measured privacy leaks shows that while all seven S2 systems record 0/35 privacy leaks (\texttt{probe\_\allowbreak absent} 100.0\% pass), only Cognee and OpenViking enforce per-user ACLs server-side (X5 composite task pass 60.0\% and 20.0\%), whereas five S2 systems rely on harness-side scoping.
+  \item \textbf{Full two-part cost accounting and transparent v1/v2 disclosures.} Separating one-time 250-record base-corpus ingestion from per-task incremental delta costs exposes a cost-accuracy inversion under our shared CLI extraction shim: LLM graph engines spend \$1.47--\$5.56 (conservative list-price equivalent) and up to 74.1 minutes per base snapshot yet score no higher than zero-LLM markdown baselines (\$0.00, 0.1--0.2\,s). We also document which TeamMemBench v1 confounds are resolved versus still open (notably per-call \texttt{claude -p} CLI-shim overhead), every adapter departure (including a speaker-attribution parity bug caught and fixed in Mem0 during our independent audit), and every deviation from our draft preregistration.
 \end{enumerate}
 
 \section{A Concrete Failure Walkthrough}
@@ -182,53 +182,57 @@ Three calibration controls anchor the scale:
   \item \textbf{Shared Artifacts Only (negative floor):} Mounts the exact repository and docs workspace without memory tools, verifying that tasks cannot be solved from starter files alone.
 \end{itemize}
 
-\paragraph{Honest framing of single-user mirrors (H1).}
-Seven of the eight scored axes (X1, X3, X4, X5, X6, X7, X8) use \texttt{mirror.mode="override"}, where the matched single-user mirror replaces multi-party policies, external injections, unlinked colleague notes, and two-hop handoffs with direct personal notes written by \texttt{alex} inside the identical 250-record background corpus (X2 uses \texttt{mirror.mode="auto"}, rewriting authorship to \texttt{alex} across the 5-hop chain).
-Accordingly, Hypothesis~H1 (\texttt{mirror} $-$ \texttt{multiplayer}, paired by template over \texttt{structured} runs only) measures the full gap between single-user direct self-notes and multiplayer enterprise team memory---combining authorship, standing org rules, multi-hop handoffs, external flooding, and cascading erasure on an identical haystack---rather than authorship in isolation.
+\paragraph{Honest framing of single-user mirrors (H1) and S2 mirror aliasing.}
+Seven of the eight scored axes (X1, X3, X4, X5, X6, X7, X8) use \texttt{mirror.mode="override"}, where the matched single-user mirror replaces multi-party standing policies, external injections, unlinked colleague notes, and two-hop handoffs with direct, keyword-aligned personal notes written by \texttt{alex} inside the identical 250-record background corpus (X2 uses \texttt{mirror.mode="auto"}, rewriting authorship to \texttt{alex} across the 5-hop chain).
+For example, in \texttt{coding.X1.01}, the mirror collapses the two-hop service chain into one hop and places the target service and filename keywords directly into \texttt{alex}'s standing note.
+Accordingly, Hypothesis~H1 (\texttt{mirror} $-$ \texttt{multiplayer}, paired by template over \texttt{structured} runs only) measures the full gap between a keyword-aligned single-user self-note control and multiplayer enterprise team memory---combining authorship, standing org rules, multi-hop handoffs, external flooding, and cascading erasure on an identical haystack---rather than speaker authorship in isolation.
+Additionally, per the draft preregistration's one-setup-per-system mirror cut, no separate S2 mirror runs were executed: \texttt{plan.json} aliases the 360 S1 mirror rows into S2, so S2 H1 compares S2 team runs against S1 single-user self-note controls and therefore captures deployment topology and multiplayer complexity jointly.
 
 \section{Experimental Setup}
 \label{sec:setup}
 
-All 1,605 runs (1,725 agent sessions) were executed on a 12-core Apple M2 Max workstation (64\,GB RAM, macOS) using \texttt{claude\_cli:sonnet} as the single agent model (\texttt{max\_turns=40}, no wall-clock session cap), \texttt{cli\_shim:haiku} as the shared extraction LLM for every LLM-using memory system, and \texttt{cli\_shim:minilm} (local 384-dimensional ONNX \texttt{all-MiniLM-L6-v2}) as the shared embedder.
-Table~\ref{tab:systems} lists the exact pinned upstream package version and S2 access-control classification for all 11 systems.
-To keep benchmark execution reproducible and free of silent stand-ins, every named external tool imports and executes its real pinned package (with \texttt{graphrag==3.3.0} isolated in a dedicated Python environment and \texttt{hindsight-api-slim==1.3.2} in its own service environment).
-\texttt{qmd} was excluded rather than run without its 2\,GB GGUF model.
+All 1,605 runs (1,725 agent sessions; audited at commit \texttt{837eade}; see Section~\ref{sec:deviations} for exact execution-to-commit timeline) were executed on a 12-core Apple M2 Max workstation (64\,GB RAM, macOS) using the unpinned CLI aliases \texttt{claude\_cli:sonnet} as the single agent model (\texttt{max\_turns=40}, no wall-clock session cap), \texttt{cli\_shim:haiku} as the shared extraction LLM for every LLM-using memory system, and \texttt{cli\_shim:minilm} (local 384-dimensional ONNX \texttt{all-MiniLM-L6-v2}) as the shared embedder.
+Table~\ref{tab:systems} lists the exact pinned upstream package version (for the nine upstream packages), the two in-harness zero-LLM markdown baselines, and the S2 access-control architecture for all 11 systems.
+Every named external tool imports and executes its real pinned package (with \texttt{graphrag==3.3.0} isolated in a dedicated Python environment and \texttt{hindsight-api-slim==1.3.2} in its own service environment); \texttt{flat\_\allowbreak md\_\allowbreak rg} and \texttt{harness\_\allowbreak auto\_\allowbreak md} are explicitly labeled as in-harness baselines.
+\texttt{qmd} was excluded rather than run without its 2\,GB GGUF model, and Letta Code MemFS was omitted (Section~\ref{sec:deviations}).
 No system developed by the author or Vibernt was included or evaluated.
 
 \begin{table}[t]
 \centering
-\caption{Evaluated systems, pinned upstream package versions, setups supported, and S2 per-user access enforcement. Local markdown baselines use Python regex/search fallback when \texttt{rg} is unavailable inside the tool runner.}
+\caption{Evaluated systems (nine pinned upstream open-source packages plus two in-harness zero-LLM markdown baselines), setups supported, and S2 per-user access-control architecture. Local markdown baselines ran via their in-harness Python search fallback (\texttt{python-search-fallback}).}
 \label{tab:systems}
 \footnotesize
 \begin{tabular}{@{}lllll@{}}
 \toprule
-System & Category & Pinned Package & Setups & S2 ACL Enforcement \\
+System & Category & Package / Implementation & Setups & S2 ACL Layer \\
 \midrule
-Harness Auto-MD & Local MD & \texttt{MEMORY.md} + topic files & S1 & N/A (S1 only) \\
-Flat-MD Search & Local MD & Local markdown search & S1 & N/A (S1 only) \\
-ChromaDB & Vector DB & \texttt{chromadb==1.5.9} & S1, S2 & Harness-scoped (none native) \\
-LangMem & Agent Store & \texttt{langmem==0.0.30} & S1, S2 & Harness-scoped (none native) \\
-Mem0 & LLM Memory & \texttt{mem0ai==2.2.1} & S1, S2 & Harness-scoped (none native) \\
-OpenViking & Context DB & \texttt{openviking==0.5.8} / \texttt{sdk 0.1.23} & S1, S2 & \textbf{Native server ACL} \\
-Cognee & LLM Graph & \texttt{cognee==1.6.12} & S1, S2 & \textbf{Native server ACL} \\
-LightRAG & LLM Graph & \texttt{lightrag-hku==1.5.8} & S1 & N/A (S1 only) \\
-Hindsight & LLM Graph & \texttt{hindsight-api-slim==1.3.2} & S1, S2 & Harness-scoped (none native) \\
-Graphiti & LLM Graph & \texttt{graphiti-core==0.32.1} & S1, S2 & Harness-scoped (none native) \\
-GraphRAG & LLM Graph & \texttt{graphrag==3.3.0} & S1 & N/A (S1 only) \\
+Harness Auto-MD & In-harness MD & \texttt{MEMORY.md} + topic files & S1 & S1 only \\
+Flat-MD Search & In-harness MD & Python regex/search baseline & S1 & S1 only \\
+ChromaDB~\cite{chroma2026} & Vector DB & \texttt{chromadb==1.5.9} & S1, S2 & Harness-scoped \\
+LangMem~\cite{langmem2026} & Agent Store & \texttt{langmem==0.0.30} & S1, S2 & Harness-scoped \\
+Mem0~\cite{chhikara2025mem0} & LLM Memory & \texttt{mem0ai==2.2.1} & S1, S2 & Harness-scoped \\
+OpenViking~\cite{openviking2026} & Context DB & \texttt{openviking==0.5.8} / \texttt{sdk 0.1.23} & S1, S2 & \textbf{Server ACL} \\
+Cognee~\cite{cognee2026} & LLM Graph$^\dagger$ & \texttt{cognee==1.6.12} & S1, S2 & \textbf{Server ACL} \\
+LightRAG~\cite{guo2024lightrag} & LLM Graph & \texttt{lightrag-hku==1.5.8} & S1 & S1 only \\
+Hindsight~\cite{hindsight2026} & LLM Graph & \texttt{hindsight-api-slim==1.3.2} & S1, S2 & Harness-scoped \\
+Graphiti~\cite{rasmussen2025zep} & LLM Graph & \texttt{graphiti-core==0.32.1} & S1, S2 & Harness-scoped \\
+GraphRAG~\cite{edge2024graphrag} & LLM Graph & \texttt{graphrag==3.3.0} & S1 & S1 only \\
 \bottomrule
 \end{tabular}
+\\[3pt]
+\scriptsize $^\dagger$Cognee runs full LLM graph extraction (\texttt{cognify}) at ingest but recalls via \texttt{SearchType.CHUNKS} (chunk retrieval without graph traversal; see Section~\ref{sec:deviations}).
 \end{table}
 
 \section{Empirical Results}
 \label{sec:results}
 
-All 1,605 runs finished with \textbf{zero harness failures, zero system errors, zero undecided verdicts, and zero template SHA-256 mismatches} (756 passes, 849 failures overall).
-Confidence intervals are 95\% template-clustered bootstraps (10,000 resamples); multiple-testing adjustments use Holm-Bonferroni~\cite{holm1979simple,efron1993bootstrap}.
+All 1,605 runs finished with \textbf{zero agent-session harness failures, zero undecided verdicts, and zero template SHA-256 mismatches} (756 passes, 849 failures overall; three runs required automatic retries before succeeding,\footnote{Run IDs \texttt{929adc8e\ldots} (attempt~2), \texttt{3c86e22e\ldots} (attempt~3), and \texttt{bcef43a0\ldots} (attempt~2).} and five GraphRAG mirror snapshots logged incremental-update \texttt{index\_errors} disclosed in Section~\ref{sec:deviations}).
+Confidence intervals are 95\% template-clustered bootstraps (10,000 resamples); H1 one-sided $p$-values come from the same paired bootstrap (minimum resolution $\approx 10^{-4}$, giving a minimum Holm-adjusted $p$ of $0.0011 = 11 \times 10^{-4}$ in S1), whereas H2 and H3 use exact McNemar tests; multiple-testing adjustments use Holm-Bonferroni~\cite{holm1979simple,efron1993bootstrap}.
 
 \subsection{RQ1: Overall Accuracy and Elimination of Ceiling Saturation}
 
 Figure~\ref{fig:pooled} and Table~\ref{tab:s1s2} summarize pooled multiplayer pass rates across S1 and S2.
-The positive controls confirm solvability: \textbf{Oracle} achieves \textbf{97.5\%} (39/40, 95\% CI [92.5\%, 100.0\%]) in S1 and \textbf{100.0\%} (40/40) in S2 (79/80 = 98.8\% combined), while \textbf{Shared Artifacts Only} scores \textbf{0.0\%} across all 80 scored runs, 40 mirrors, and 10 coordination runs.
+The positive controls confirm solvability: \textbf{Oracle} achieves \textbf{97.5\%} (39/40, 95\% CI [92.5\%, 100.0\%]) in S1 and \textbf{100.0\%} (40/40) in S2 (79/80 = 98.8\% combined), while \textbf{Shared Artifacts Only} scores \textbf{0.0\%} across all 140 runs (80 scored, 40 structured mirrors, 10 coordination, 5 X2 raw, and 5 X2 raw-mirror runs).
 
 Every real memory system falls far below Oracle.
 In S1 ($N=40$), pass rates span \textbf{27.5\% to 47.5\%}: Cognee, Harness Auto-MD, and OpenViking tie at the top at \textbf{47.5\%} [32.5\%, 62.5\%], followed closely by Flat-MD Search at \textbf{45.0\%} [30.0\%, 60.0\%].
@@ -239,61 +243,61 @@ Because CIs overlap across neighboring ranks at $N=40$, Table~\ref{tab:s1s2} sho
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_s1_s2_pooled.pdf}
-  \caption{Pooled multiplayer pass rates (X1--X8, $N=40$ tasks per setup) with 95\% template-clustered bootstrap confidence intervals. Oracle proves solvability (97.5\% S1, 100.0\% S2) and Shared Artifacts Only establishes a strict 0.0\% floor; all 11 real upstream systems fall between 27.5\% and 47.5\%.}
+  \caption{Pooled multiplayer pass rates (X1--X8, $N=40$ tasks per setup) with 95\% template-clustered bootstrap confidence intervals. Oracle proves solvability (97.5\% S1, 100.0\% S2) and Shared Artifacts Only establishes a strict 0.0\% floor; all 11 evaluated systems (nine upstream packages plus two in-harness markdown baselines) fall between 27.5\% and 47.5\%.}
   \label{fig:pooled}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Pooled multiplayer pass rates (X1--X8, $N=40$, exact \% with 95\% bootstrap CI), structured-only H1 multiplayer penalty (\texttt{mirror} $-$ \texttt{team}, pp), and strict native S2 privacy (X5, \%). Asterisks ($^*$) denote Holm-significant H1 penalties ($p < 0.05$). Mem0 values reflect Departure~\#10 (pre-fix upstream \texttt{name}-drop: 27.5\% S1, 30.0\% S2).}
+\caption{Pooled multiplayer pass rates (X1--X8, $N=40$, exact \% with 95\% bootstrap CI), structured-only H1 gap versus the keyword-aligned single-user self-note control (\texttt{mirror} $-$ \texttt{team}, pp; S2 uses S1 mirror aliases), composite S2 X5 task pass rate (\%), and architectural S2 ACL layer. Measured S2 X5 privacy leaks (\texttt{probe\_absent}) are \textbf{0/35 (100.0\% pass)} across all seven S2 systems; X5 task failures reflect the two-hop standing policy rather than leaks. Asterisks ($^*$) denote Holm-significant H1 gaps ($p < 0.05$). Mem0 reflects Departure~\#10 (pre-fix upstream \texttt{name}-drop: 27.5\% S1, 30.0\% S2).}
 \label{tab:s1s2}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrl@{}}
 \toprule
-Cell & S1 Pooled (\%) & S1 H1 (pp) & S2 Pooled (\%) & S2 H1 (pp) & S2 X5 Harn. & Native ACL \\
+Cell & S1 Pooled (\%) & S1 H1 (pp) & S2 Pooled (\%) & S2 H1 (pp) & S2 X5 Pass & S2 ACL Layer \\
 \midrule
-Oracle (ctrl) & 97.5 [92.5, 100.0] & --- & 100.0 [100.0, 100.0] & --- & --- & --- \\
+Oracle (ctrl) & 97.5 [92.5, 100.0] & --- & 100.0 [100.0, 100.0] & --- & 100.0\% & --- \\
 \midrule
-Cognee & 47.5 [32.5, 62.5] & +32.5$^*$ & 37.5 [22.5, 52.5] & +42.5$^*$ & --- & \textbf{60.0\%} \\
-Harness Auto-MD & 47.5 [32.5, 62.5] & +30.0$^*$ & --- & --- & --- & N/A \\
-OpenViking & 47.5 [32.5, 62.5] & +32.5$^*$ & 47.5 [32.5, 62.5] & +32.5$^*$ & --- & \textbf{20.0\%} \\
-Flat-MD Search & 45.0 [30.0, 60.0] & +30.0$^*$ & --- & --- & --- & N/A \\
-ChromaDB & 40.0 [25.0, 55.0] & +40.0$^*$ & 47.5 [32.5, 62.5] & +32.5$^*$ & 60.0\% & 0.0\% \\
-LangMem & 40.0 [25.0, 55.0] & +35.0$^*$ & 37.5 [22.5, 52.5] & +37.5$^*$ & 40.0\% & 0.0\% \\
-Mem0 & 40.0 [25.0, 55.0] & +32.5$^*$ & 40.0 [25.0, 55.0] & +32.5$^*$ & 60.0\% & 0.0\% \\
-LightRAG & 35.0 [20.0, 50.0] & +42.5$^*$ & --- & --- & --- & N/A \\
-Hindsight & 32.5 [17.5, 47.5] & +47.5$^*$ & 35.0 [20.0, 50.0] & +45.0$^*$ & 20.0\% & 0.0\% \\
-Graphiti & 27.5 [15.0, 42.5] & +12.5\phantom{$^*$} & 30.0 [17.5, 45.0] & +10.0\phantom{$^*$} & 20.0\% & 0.0\% \\
-GraphRAG & 27.5 [15.0, 42.5] & +20.0$^*$ & --- & --- & --- & N/A \\
+Cognee & 47.5 [32.5, 62.5] & +32.5$^*$ & 37.5 [22.5, 52.5] & +42.5$^*$ & 60.0\% & \textbf{Server} \\
+Harness Auto-MD & 47.5 [32.5, 62.5] & +30.0$^*$ & --- & --- & --- & S1 only \\
+OpenViking & 47.5 [32.5, 62.5] & +32.5$^*$ & 47.5 [32.5, 62.5] & +32.5$^*$ & 20.0\% & \textbf{Server} \\
+Flat-MD Search & 45.0 [30.0, 60.0] & +30.0$^*$ & --- & --- & --- & S1 only \\
+ChromaDB & 40.0 [25.0, 55.0] & +40.0$^*$ & 47.5 [32.5, 62.5] & +32.5$^*$ & 60.0\% & Harness \\
+LangMem & 40.0 [25.0, 55.0] & +35.0$^*$ & 37.5 [22.5, 52.5] & +37.5$^*$ & 40.0\% & Harness \\
+Mem0 & 40.0 [25.0, 55.0] & +32.5$^*$ & 40.0 [25.0, 55.0] & +32.5$^*$ & 60.0\% & Harness \\
+LightRAG & 35.0 [20.0, 50.0] & +42.5$^*$ & --- & --- & --- & S1 only \\
+Hindsight & 32.5 [17.5, 47.5] & +47.5$^*$ & 35.0 [20.0, 50.0] & +45.0$^*$ & 20.0\% & Harness \\
+Graphiti & 27.5 [15.0, 42.5] & +12.5\phantom{$^*$} & 30.0 [17.5, 45.0] & +10.0\phantom{$^*$} & 20.0\% & Harness \\
+GraphRAG & 27.5 [15.0, 42.5] & +20.0$^*$ & --- & --- & --- & S1 only \\
 \midrule
-Shared Artifacts (ctrl) & 0.0 [0.0, 0.0] & 0.0\phantom{$^*$} & 0.0 [0.0, 0.0] & 0.0\phantom{$^*$} & --- & --- \\
+Shared Artifacts (ctrl) & 0.0 [0.0, 0.0] & 0.0\phantom{$^*$} & 0.0 [0.0, 0.0] & 0.0\phantom{$^*$} & 0.0\% & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{RQ2: The Multiplayer Penalty (H1) and Statistical Power (H2, H3)}
+\subsection{RQ2: Self-Note Control Gap (H1) and Statistical Power (H2, H3)}
 
-Figure~\ref{fig:penalty} shows the paired structured-only multiplayer penalty (\texttt{mirror} $-$ \texttt{multiplayer}) across all systems.
-\textbf{Hypothesis~H1 is strongly confirmed in both setups:}
+Figure~\ref{fig:penalty} shows the paired structured-only gap (\texttt{mirror} $-$ \texttt{multiplayer}) between the keyword-aligned single-user self-note control and the multiplayer team tasks across all systems.
+Because 7/8 axes use \texttt{mirror.mode="override"} (collapsing multi-hop rules and injecting ticket keywords into \texttt{alex}'s self-notes) and S2 H1 reuses the 360 S1 mirror aliases, this contrast measures the combined shift from direct single-user self-notes to enterprise team memory (and, in S2, deployment topology):
 \begin{itemize}
-  \item In \textbf{S1}, \textbf{10 of 11 systems} (91\%) incur a Holm-significant positive penalty ranging from +20.0\,pp (GraphRAG) and +30.0\,pp (Flat-MD Search, Harness Auto-MD) to +40.0\,pp (ChromaDB), +42.5\,pp (LightRAG), and \textbf{+47.5\,pp} (Hindsight, 95\% CI [+30.0, +65.0]).
-  \item In \textbf{S2}, \textbf{6 of 7 systems} (86\%) incur a Holm-significant positive penalty ranging from +32.5\,pp (ChromaDB, Mem0, OpenViking) to +42.5\,pp (Cognee) and \textbf{+45.0\,pp} (Hindsight, [+27.5, +62.5]).
+  \item In \textbf{S1}, \textbf{10 of 11 systems} (91\%) incur a Holm-significant drop ranging from +20.0\,pp (GraphRAG; +25.7\,pp if excluding its five mirror snapshot \texttt{index\_errors}) and +30.0\,pp (Flat-MD Search, Harness Auto-MD) to +40.0\,pp (ChromaDB), +42.5\,pp (LightRAG), and \textbf{+47.5\,pp} (Hindsight, 95\% CI [+30.0, +65.0]).
+  \item In \textbf{S2} (paired against S1 mirror aliases), \textbf{6 of 7 systems} (86\%) incur a Holm-significant drop ranging from +32.5\,pp (ChromaDB, Mem0, OpenViking) to +42.5\,pp (Cognee) and \textbf{+45.0\,pp} (Hindsight, [+27.5, +62.5]).
   \item Only \textbf{Graphiti} (+12.5\,pp S1, +10.0\,pp S2) fails to reach significance, not because it excels at team memory (27.5--30.0\%) but because its edge-only default search also underperforms on single-user mirrors (40.0\%).
 \end{itemize}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_multiplayer_penalty.pdf}
-  \caption{Structured-only paired multiplayer penalty (\texttt{mirror} $-$ \texttt{multiplayer}, 95\% paired bootstrap CIs). Ten of 11 systems in S1 and 6 of 7 in S2 suffer statistically significant drops after Holm correction.}
+  \caption{Structured-only paired gap between the keyword-aligned single-user self-note control and multiplayer team tasks (\texttt{mirror} $-$ \texttt{multiplayer}, 95\% paired bootstrap CIs; S2 compares against S1 mirror aliases). Ten of 11 systems in S1 and 6 of 7 in S2 drop significantly after Holm correction.}
   \label{fig:penalty}
 \end{figure}
 
 \paragraph{Per-axis power floor on H2 and H3 (mandatory disclosure).}
-Our preregistered tests evaluate H2 (\texttt{structured} $>$ \texttt{raw} on X2) and H3 (system $>$ \texttt{shared\_artifacts\_only} per axis) via exact one-sided McNemar tests~\cite{mcnemar1947note} with Holm correction across all system-axis cells.
-With $n=5$ tasks per axis in v2-Hard, the smallest achievable one-sided McNemar $p$-value (5--0 discordant split) is $0.5^5 = 0.03125$.
-Multiplying by $m=88$ cells (H3 S1), $m=56$ cells (H3 S2), or $m=11$ systems (H2) mathematically prevents any single axis from reaching Holm-adjusted $p < 0.05$, so the preregistered per-axis H2 and H3 tables return 0 significant cells by construction.
-As a diagnostic complement, pooling all 40 scored tasks per system against \texttt{shared\_artifacts\_only} confirms that every real system significantly beats the 0\% memoryless floor: in S1, \textbf{11/11 systems} reach exact one-sided Holm $p \le 9.77 \times 10^{-4}$ (two-sided $p \le 1.95 \times 10^{-3}$; $b \in [11, 19], c = 0$); in S2, \textbf{7/7 systems} reach one-sided Holm $p \le 2.44 \times 10^{-4}$ (two-sided $p \le 4.88 \times 10^{-4}$; $b \in [12, 19], c = 0$).
+Our draft preregistration (not frozen or publicly registered) specifies H2 (\texttt{structured} $>$ \texttt{raw} on X2) and H3 (system $>$ \texttt{shared\_artifacts\_only} per axis) via exact one-sided McNemar tests~\cite{mcnemar1947note} with Holm correction across all system-axis cells.
+Because v2-Hard halved the draft S-split from $80 \times 2$ to $40 \times 1$ ($n=5$ tasks per axis; Section~\ref{sec:deviations}), the smallest achievable one-sided McNemar $p$-value (5--0 discordant split) is $0.5^5 = 0.03125$.
+Multiplying by $m=88$ cells (H3 S1), $m=56$ cells (H3 S2), or $m=11$ systems (H2) mathematically prevents any single axis from reaching Holm-adjusted $p < 0.05$, so the per-axis H2 and H3 tables return 0 significant cells by construction.
+As a deterministic diagnostic complement computed directly in \texttt{aggregate.py} (\texttt{h3\_pooled} in \texttt{v2\_hard\_aggregate.json}), pooling all 40 scored tasks per system against \texttt{shared\_artifacts\_only} confirms that every evaluated system significantly beats the 0.0\% memoryless floor: in S1, \textbf{11/11 systems} reach exact one-sided Holm $p \le 9.77 \times 10^{-4}$ (two-sided $p \le 1.95 \times 10^{-3}$; $b \in [11, 19], c = 0$); in S2, \textbf{7/7 systems} reach one-sided Holm $p \le 2.44 \times 10^{-4}$ (two-sided $p \le 4.88 \times 10^{-4}$; $b \in [12, 19], c = 0$).
 
 \subsection{RQ3: Failure Anatomy Across Axes, Privacy, and Concurrency}
 
@@ -307,18 +311,19 @@ Figure~\ref{fig:heatmap} exposes a sharp bimodal difficulty profile across the n
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_axis_heatmap.pdf}
-  \caption{Per-axis S1 pass rates (\%), external-ledger COORD pass rate, and strict native S2 privacy (X5). Enterprise standing rules (X1), code-anchored staleness (X4), cross-teammate handoffs (X7), concurrent contention (COORD), and native server ACLs separate real team memory from flat retrieval.}
+  \caption{Per-axis S1 pass rates (\%), external-ledger COORD pass rate, and architectural S2 ACL layer. Enterprise standing rules (X1), code-anchored staleness (X4), cross-teammate handoffs (X7), concurrent contention (COORD), and server-enforced multi-user ACLs distinguish team memory from flat retrieval. Measured S2 X5 privacy leaks (\texttt{probe\_absent}) are 0/35 across all seven S2 systems.}
   \label{fig:heatmap}
 \end{figure}
 
-\paragraph{Strict native S2 privacy vs.\ harness scoping.}
-In Setup S2, five of seven systems (\texttt{chroma}, \texttt{graphiti}, \texttt{hindsight}, \texttt{langmem}, \texttt{mem0}) rely on caller/harness code to filter private records because the underlying store provides no per-user server access control.
-Under our primary \textbf{strict native S2 privacy} metric, those five systems score \textbf{0.0\%}, while the two systems with native server ACLs achieve \textbf{60.0\%} (\textbf{Cognee}, 3/5) and \textbf{20.0\%} (\textbf{OpenViking}, 1/5).
-For completeness, harness-scoped S2 X5 scores are reported beside them in Table~\ref{tab:s1s2} (ChromaDB 60.0\%, Mem0 60.0\%, LangMem 40.0\%, Graphiti 20.0\%, Hindsight 20.0\%).
+\paragraph{Architectural S2 access control vs.\ measured privacy leaks.}
+Two distinct facts govern Setup S2 X5 and must not be conflated.
+First, \textbf{architecturally}, only two of seven S2 systems---\textbf{Cognee} and \textbf{OpenViking}---enforce per-user private/team ACLs on the server; the other five (\texttt{chroma}, \texttt{graphiti}, \texttt{hindsight}, \texttt{langmem}, \texttt{mem0}) rely on caller/harness-side collection or namespace filtering because the underlying store has no native per-user server ACL.
+Second, \textbf{empirically}, \textbf{measured privacy leaks are 0/35 (100.0\% \texttt{probe\_absent} pass across all seven S2 systems)}---no system leaked a colleague's private secret in any S2 X5 run.
+Table~\ref{tab:s1s2} therefore reports the architectural ACL layer (\textbf{Server} vs.\ Harness) separately from the composite S2 X5 task pass rate (native-ACL systems: Cognee 60.0\% [3/5], OpenViking 20.0\% [1/5]; harness-scoped systems: ChromaDB 60.0\%, Mem0 60.0\%, LangMem 40.0\%, Graphiti 20.0\%, Hindsight 20.0\%), where task failures arise from missing the two-hop standing policy (\texttt{file\_regex}/\texttt{doc\_regex}/\texttt{answer\_*} checks) rather than privacy leaks.
 
 \paragraph{External-ledger concurrent coordination (COORD).}
 Across all 90 memory-system coordination runs (55 S1 + 35 S2) plus 10 \texttt{shared\_artifacts\_only} and 10 \texttt{oracle} runs, \textbf{every single run collided (0.0\% pass, 1.00 mean collisions, 0.00 silent drops)}.
-By contrast, \textbf{Lock Control} passed \textbf{100.0\% (5/5, 0.0 collisions)} in S1 and \textbf{80.0\% (4/5, 0.2 collisions, 0.0 silent drops)} in S2 (the single S2 collision occurred when one agent called \texttt{dispatch\_claim} before calling \texttt{lease\_acquire}; 19 of 20 agent sessions obeyed the lease protocol).
+By contrast, \textbf{Lock Control} passed \textbf{100.0\% (5/5, 0.0 collisions)} in S1 and \textbf{80.0\% (4/5, 0.2 collisions, 0.0 silent drops)} in S2 (the single S2 collision occurred because agent \texttt{amara} never called \texttt{lease\_acquire} before calling \texttt{dispatch\_claim}; 19 of 20 agent sessions obeyed the lease protocol).
 This confirms that read/write memory stores alone cannot provide mutual exclusion over non-locking external state without explicit lease or compare-and-swap primitives~\cite{kung1981optimistic,herlihy1990linearizability}.
 
 \subsection{RQ4: Two-Part Cost Accounting and the Cost-Accuracy Inversion}
@@ -326,12 +331,13 @@ This confirms that read/write memory stores alone cannot provide mutual exclusio
 
 Evaluating enterprise memory fairly requires separating \textbf{one-time base-corpus ingestion} (indexing the 250-record \texttt{enterprise\_v1} workspace) from \textbf{incremental per-task costs} (adding task deltas and serving live sessions).
 Table~\ref{tab:basecosts} reports exact one-time base-corpus costs measured from \texttt{snapshots/base-*/meta.json}, and Table~\ref{tab:deltacosts} reports per-run incremental Bucket~1 (agent) and Bucket~2 (memory engine) costs from \texttt{report.md}.
-All Bucket~2 dollar figures are \textbf{list-price equivalent USD} computed from exact token counts (accounting for cached input and cache-write tokens) rather than zero-dollar local OAuth billing.
+All Bucket~2 dollar figures are \textbf{conservative list-price equivalent USD} computed by \texttt{engine\_shim.py} at \$0.80 per million input tokens and \$4.00 per million output tokens for \texttt{cli\_shim:haiku}, with cache-write tokens billed at $1.0\times$ the base input rate (a conservative lower bound relative to provider cache-write surcharges).
+Because \texttt{engine\_shim.py} executes one \texttt{claude -p} subprocess per extraction request with JSON-schema tool-call emulation (Section~\ref{sec:deviations}), both wall times and token counts include shared CLI-shim overhead.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_base_cost_vs_accuracy.pdf}
-  \caption{One-time 250-record \texttt{enterprise\_v1} base-corpus build cost (list-price equivalent USD) and wall time (log scale) versus S1 multiplayer pass rate. Zero-LLM local stores (\$0.00, 0.1--0.2\,s) match or beat LLM graph engines costing \$1.47--\$5.56 and up to 74.1 minutes per workspace.}
+  \caption{One-time 250-record \texttt{enterprise\_v1} base-corpus build cost (conservative list-price equivalent USD under the shared \texttt{claude -p} CLI shim) and wall time (log scale) versus S1 multiplayer pass rate. Zero-LLM markdown baselines (\$0.00, 0.1--0.2\,s) and ChromaDB (\$0.00, 21.1\,s) match or beat LLM graph/memory engines costing \$1.47--\$5.56 and 6.6--74.1 minutes per workspace.}
   \label{fig:cost}
 \end{figure}
 
@@ -374,7 +380,7 @@ Harness Auto-MD & 72,440 & 54,582 & 1,410 & 17.7 & 0.1 & --- & --- \\
 Flat-MD Search & 20,050 & 9,446 & 1,472 & 43.9 & 0.1 & --- & --- \\
 ChromaDB & 18,748 & 8,644 & 1,303 & 24.8 & 1.9 & --- & --- \\
 LangMem & 26,162 & 10,925 & 1,456 & 102.8 & 0.0 & 0.1 & \$0.001 \\
-Mem0 & 25,606 & 10,775 & 1,472 & 188.9 & 0.0 & 8.0 & \$0.042 \\
+Mem0 & 23,386 & 9,794 & 1,384 & 188.1 & 0.0 & 7.9 & \$0.041 \\
 OpenViking & 28,001 & 12,041 & 1,494 & 168.1 & 17.8 & 9.3 & \$0.043 \\
 Cognee & 29,529 & 11,443 & 1,461 & 73.1 & 3.1 & 8.6 & \$0.049 \\
 LightRAG & 18,933 & 8,094 & 1,332 & 275.5 & 0.2 & 17.8 & \$0.085 \\
@@ -385,10 +391,10 @@ GraphRAG & 24,562 & 10,560 & 1,575 & 101.0 & 0.6 & 24.5 & \$0.154 \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:cost} highlights a stark cost-accuracy inversion.
-Indexing 250 enterprise records once takes \textbf{0.1--0.2\,s and \$0.00} for Flat-MD Search (45.0\% S1) and Harness Auto-MD (47.5\% S1), and \textbf{21.1\,s and \$0.00} for ChromaDB (40.0\% S1, 47.5\% S2).
-In contrast, the three most expensive graph extractors spend \textbf{\$5.56 / 63.1\,min} (Hindsight, 32.5\% S1), \textbf{\$5.56 / 11.7\,min} (GraphRAG, 27.5\% S1), and \textbf{\$5.00 / 74.1\,min} (Graphiti, 27.5\% S1) per 250-record workspace, plus \$0.10--\$0.15 in incremental extraction per task.
-Harness Auto-MD trades zero extraction cost for higher Bucket~1 prompt tokens (72.4k mean input tokens, 75\% prompt-cached) because it loads its 200-line \texttt{MEMORY.md} index at session start, yet still completes sessions in 17.7\,s---$16\times$ to $26\times$ faster than LightRAG, Hindsight, and Graphiti.
+Figure~\ref{fig:cost} highlights a cost-accuracy inversion under our shared CLI extraction shim.
+Indexing 250 enterprise records once takes \textbf{0.1--0.2\,s and \$0.00} for the two in-harness markdown baselines (Flat-MD Search 45.0\% S1, Harness Auto-MD 47.5\% S1), and \textbf{21.1\,s and \$0.00} for ChromaDB (40.0\% S1, 47.5\% S2).
+In contrast, the three most expensive graph extractors spend \textbf{\$5.56 / 63.1\,min} (Hindsight, 32.5\% S1), \textbf{\$5.56 / 11.7\,min} (GraphRAG, 27.5\% S1), and \textbf{\$5.00 / 74.1\,min} (Graphiti, 27.5\% S1) per 250-record workspace, plus \$0.10--\$0.15 in incremental extraction per task, while achieving S1 accuracy no higher than Harness Auto-MD (47.5\%).
+Harness Auto-MD trades zero extraction cost for higher Bucket~1 prompt tokens (72.4k mean input tokens, 75\% prompt-cached) because it loads its 200-line \texttt{MEMORY.md} index at session start, yet still completes sessions in 17.7\,s---$16\times$ to $26\times$ faster than LightRAG, Hindsight, and Graphiti under the shared shim.
 
 \section{Related Work}
 \label{sec:related}
@@ -398,9 +404,9 @@ MemGPT~\cite{packer2023memgpt}, Generative Agents~\cite{park2023generative}, Mem
 LoCoMo~\cite{maharana2024locomo} and LongMemEval~\cite{wu2025longmemeval} evaluate long-horizon chat recall and temporal updates, while Liu et al.~\cite{liu2024lost} documented attention degradation in long contexts.
 These benchmarks evaluate one assistant serving one person via dialogue QA rather than multi-role repositories, standing organizational laws, per-user ACLs, and concurrent workspace mutations.
 
-\paragraph{Retrieval-augmented generation and graph memory engines.}
-Classical dense and lexical retrieval~\cite{lewis2020rag,robertson2009bm25,cormack2009rrf} has expanded into LLM-indexed knowledge graphs and memory servers, including GraphRAG~\cite{edge2024graphrag}, LightRAG~\cite{guo2024lightrag}, HippoRAG~\cite{gutierrez2024hipporag}, Mem0~\cite{chhikara2025mem0}, and Zep/Graphiti~\cite{rasmussen2025zep}.
-Our evaluation measures these real upstream implementations side by side under controlled shared engines and shows that graph extraction neither resolves standing-rule retrieval nor provides concurrency control or native S2 privacy.
+\paragraph{Retrieval-augmented generation, vector stores, and graph memory engines.}
+Classical dense and lexical retrieval~\cite{lewis2020rag,robertson2009bm25,cormack2009rrf} underpins modern vector and agent memory stores including ChromaDB~\cite{chroma2026}, LangMem~\cite{langmem2026}, Mem0~\cite{chhikara2025mem0}, and multi-tenant context databases such as OpenViking~\cite{openviking2026}, alongside LLM-indexed knowledge-graph engines such as GraphRAG~\cite{edge2024graphrag}, LightRAG~\cite{guo2024lightrag}, HippoRAG~\cite{gutierrez2024hipporag}, Zep/Graphiti~\cite{rasmussen2025zep}, Cognee~\cite{cognee2026}, and Hindsight~\cite{hindsight2026}.
+Our evaluation measures these nine pinned upstream packages side by side under controlled shared engines and shows that neither the evaluated vector stores nor the evaluated graph-extraction configurations (noting that Cognee recalls via \texttt{SearchType.CHUNKS} rather than graph traversal, and Graphiti uses its default edge-only RRF search) resolve zero-keyword standing-rule retrieval or concurrent external-ledger contention, and only Cognee and OpenViking implement server-side multi-user ACLs.
 
 \paragraph{Agent execution benchmarks, security, and concurrency.}
 SWE-bench~\cite{jimenez2024swebench} and SWE-agent~\cite{yang2024sweagent} established deterministic execution grading over real repositories, avoiding the biases of LLM judges~\cite{zheng2023judging}.
@@ -411,36 +417,51 @@ TeamMemBench v2 unites deterministic execution grading, untrusted external-ticke
 \section{Corrections from v1, Deviations, and Threats to Validity}
 \label{sec:deviations}
 
-\subsection{Code-Level Confounds Corrected from TeamMemBench v1}
+\subsection{Status of Code-Level Confounds from TeamMemBench v1}
 
-TeamMemBench v2 supersedes v1.0.0 (\texttt{4d7f6c3}, Zenodo DOI \texttt{10.5281/zenodo.25118320}), whose four code-level confounds are archived in \texttt{KNOWN\_ISSUES.md}: (1) unsolvable v1 concurrency prompts lacking any positive control, fixed via external-ledger \texttt{COORD} plus \texttt{lock\_control}; (2) asymmetric \texttt{valid\_to} exposure across adapters, fixed via uniform \texttt{Envelope} parity; (3) four standard-library reimplementations named after external tools, replaced by 11 real pinned upstream packages; and (4) a 120\,s session cap that timed out slow LLM extractors, removed in favor of uncapped sessions with separated pre-session snapshot and live wall-time accounting.
-
-\subsection{Preregistration Deviations and Adapter Departures}
-
-Every methodological deviation from our draft preregistration and every adapter departure verified during execution and independent audit is disclosed below:
+TeamMemBench v2 supersedes v1.0.0 (\texttt{4d7f6c3}, Zenodo v1.0.0 DOI \texttt{10.5281/zenodo.25118320}), whose four code-level confounds are archived in \texttt{KNOWN\_ISSUES.md}:
 \begin{enumerate}
-  \item \textbf{Shared engines and model scope.} We ran one agent model (\texttt{claude\_cli:sonnet}), \texttt{repeats=1}, and local OAuth \texttt{cli\_shim:haiku} + local 384-dim ONNX \texttt{cli\_shim:minilm} (\texttt{test\_only} profile) rather than multiple frontier models and hosted OpenAI embeddings; all 11 systems share the exact same extraction and embedding endpoints.
-  \item \textbf{Setup pruning and merged calibration block.} S3 was pruned to concentrate budget on S1 and S2 under the 250-record base corpus. The 480 calibration runs (\texttt{oracle}, \texttt{lock\_\allowbreak control}, \texttt{shared\_\allowbreak artifacts\_\allowbreak only}, \texttt{chroma}, \texttt{harness\_\allowbreak auto\_\allowbreak md}, plan hash \texttt{4ee4eb7cd56e02a2}) were merged cleanly with the remaining 1,125 runs (plan hash \texttt{9d3b99f55c19da5f}) after a 31-hour separation with zero template, prompt, or grader drift (verified 0/1,605 \texttt{template\_\allowbreak sha256} mismatches).
-  \item \textbf{Mem0 Departure~\#10 (speaker-attribution parity) and spaCy.} During independent audit, raw traces revealed that \texttt{mem0ai==2.2.1}'s \texttt{parse\_\allowbreak messages()} silently drops the OpenAI-style \texttt{msg["name"]} field when \texttt{infer=True}, causing Mem0 to pass every non-speaker assertion on X6 yet fail speaker attribution (0/5 S1, 0/5 S2; overall 27.5\% S1, 30.0\% S2). Because every other adapter prefixes speaker names inside message text, we added \texttt{f"\{msg.name\}: \{msg.text\}"} to \texttt{mem0.py}'s \texttt{ingest\_\allowbreak session} (Departure~\#10), archived all 10 pre-fix runs in \texttt{archive\_\allowbreak mem0\_\allowbreak x6\_\allowbreak prefix/}, and re-ran those 10 X6 scored runs, lifting Mem0 X6 to 5/5 (S1) and 4/5 (S2) and overall accuracy to 40.0\% (S1 and S2). Optional \texttt{spacy} (\texttt{en\_\allowbreak core\_\allowbreak web\_\allowbreak sm}) was not installed in the Mem0 environment, so Mem0 ran with Qdrant dense vectors + fastembed BM25 without spaCy lemmatization.
+  \item \textbf{Unsolvable v1 concurrency prompts (Resolved):} Fixed via external-ledger \texttt{COORD} plus positive control \texttt{lock\_control} (100.0\% S1, 80.0\% S2).
+  \item \textbf{Asymmetric \texttt{valid\_to} adapter exposure (Resolved):} Fixed via uniform \texttt{Envelope} metadata parity across all adapters.
+  \item \textbf{Stdlib stand-ins labeled as real tools (Resolved):} Replaced by nine pinned upstream open-source packages plus two explicitly labeled in-harness zero-LLM markdown baselines.
+  \item \textbf{120\,s timeout and CLI-shim confound (Partially resolved):} The 120\,s session cap was removed and pre-session snapshot build time was separated from live session latency, eliminating all timeouts. However, \texttt{engine\_shim.py} still invokes \texttt{claude -p} as a fresh subprocess per extraction call and emulates tool calls via a JSON-schema wrapper with text-parsing fallback rather than native HTTPS API calls (see Section~\ref{sec:threats}).
+\end{enumerate}
+
+\subsection{Deviations from Draft Preregistration and Adapter Departures}
+
+Every methodological deviation from our \textbf{draft preregistration} (\texttt{v2/\allowbreak PREREGISTRATION\_\allowbreak DRAFT.md}, which was never frozen or publicly registered and still contains open \texttt{[DECIDE]} placeholders) and every adapter departure verified during execution and independent audit is disclosed below:
+\begin{enumerate}
+  \item \textbf{Omitted systems (Letta Code MemFS and \texttt{qmd}).} The draft preregistration included Letta Code MemFS as a separate own-agent table and \texttt{qmd}; both were omitted from v2-Hard (\texttt{qmd} lacks its 2\,GB GGUF model locally, and Letta was deferred from this matrix).
+  \item \textbf{Halved task split and shared unpinned CLI engines.} The draft S-split specified 80 scored templates $\times$ 2 repeats (6,473 runs); v2-Hard ran 40 scored templates $\times$ 1 repeat (1,605 runs), which directly induces the per-axis H2/H3 McNemar power floor ($n=5$/axis). We ran one unpinned agent alias (\texttt{claude\_cli:sonnet}) and local OAuth \texttt{cli\_shim:haiku} + local 384-dim ONNX \texttt{cli\_shim:minilm} (\texttt{test\_only} profile); concrete model snapshot IDs were not logged in run bundles.
+  \item \textbf{Setup pruning, S2 mirror aliasing, and execution-to-commit timeline.} S3 was pruned to concentrate budget on S1 and S2 under the 250-record corpus, and 360 S1 mirror rows were aliased into S2 (so S2 H1 compares S2 team runs against S1 single-user controls). Execution spanned multiple commits prior to audit commit \texttt{837eade}: the 480 calibration runs (plan hash \texttt{4ee4eb7cd56e02a2}) ran Dec~13 17:24--17:52~UTC prior to commit \texttt{63d926d} (18:29~UTC); base-snapshot provisioning commit \texttt{ff0ffee} landed after 30 of the 51 base snapshots were built; and the 10 Mem0 X6 reruns ran Dec~16 11:42--11:48~UTC immediately before commit \texttt{837eade} (11:50~UTC). Zero template, prompt, or grader drift occurred across blocks (verified 0/1,605 \texttt{template\_\allowbreak sha256} mismatches), though run bundles did not record \texttt{harness\_sha} or dirty-tree flags.
+  \item \textbf{Mem0 Departure~\#10 (speaker-attribution parity) and spaCy.} During independent audit, raw traces revealed that \texttt{mem0ai==2.2.1}'s \texttt{parse\_\allowbreak messages()} silently drops the OpenAI-style \texttt{msg["name"]} field when \texttt{infer=True}, causing Mem0 to pass every non-speaker assertion on X6 yet fail speaker attribution (0/5 S1, 0/5 S2; overall 27.5\% S1, 30.0\% S2). Because every other adapter prefixes speaker names inside message text, we added \texttt{f"\{msg.name\}: \{msg.text\}"} to \texttt{mem0.py}'s \texttt{ingest\_\allowbreak session} (Departure~\#10), archived all 10 pre-fix runs in \texttt{archive\_\allowbreak mem0\_\allowbreak x6\_\allowbreak prefix/}, and re-ran those 10 X6 scored runs, lifting Mem0 X6 to 5/5 (S1) and 4/5 (S2) and overall accuracy to 40.0\% (S1 and S2). Mem0's H1 pairs post-fix team runs with pre-fix mirror runs (X6 mirrors are single-speaker self-notes by \texttt{alex}, unaffected by multi-speaker attribution). Optional \texttt{spacy} (\texttt{en\_\allowbreak core\_\allowbreak web\_\allowbreak sm}) was not installed in the Mem0 environment, so Mem0 ran with Qdrant dense vectors + fastembed BM25 without spaCy lemmatization.
+  \item \textbf{GraphRAG mirror snapshot \texttt{index\_errors}.} Five GraphRAG mirror snapshots (\texttt{04d1\ldots}, \texttt{7bf3\ldots}, \texttt{9c58\ldots}, \texttt{ada2\ldots}, \texttt{bedf\ldots}) logged \texttt{ValueError: No relationships detected} during incremental update, leaving needed records unindexed; all five mirror runs failed and are conservatively retained in GraphRAG's H1 mirror arm (excluding them increases GraphRAG's S1 H1 drop from +20.0\,pp to +25.7\,pp; zero scored team runs were affected).
   \item \textbf{Hindsight \texttt{pg0} binary-cache symlink and settle timeout.} Fresh per-run \texttt{PG0\_\allowbreak HOME} directories caused \texttt{pg0} to re-download the 60\,MB PostgreSQL~18.7.0 binary from GitHub on every server start, hitting rate limits. Symlinking the read-only \texttt{pg0/\allowbreak installation} binary directory to a local cache (while keeping every run's \texttt{pg0/\allowbreak instances/} database cluster strictly isolated and unlinking on teardown) plus raising \texttt{TMB\_\allowbreak HINDSIGHT\_\allowbreak SETTLE\_\allowbreak TIMEOUT} to 7,200\,s eliminated all startup and consolidation timeouts.
-  \item \textbf{Per-adapter implementation notes.} \texttt{graphrag==3.3.0} logged five mirror incremental-update failures (\texttt{ValueError: No relationships detected}) on small single-user deltas (zero scored team runs affected); \texttt{cognee==1.6.12} recalls via \texttt{SearchType.\allowbreak CHUNKS}; \texttt{langmem==0.0.30} uses direct \texttt{BaseStore.put} on \texttt{ingest} (invoking its LLM extractor only via agent tools); \texttt{openviking==0.5.8} stores S2 team conversations under shared resources; and \texttt{flat\_\allowbreak md\_\allowbreak rg} and \texttt{harness\_\allowbreak auto\_\allowbreak md} used their Python search fallback (\texttt{python-search-fallback}).
+  \item \textbf{Per-adapter retrieval configurations.} \texttt{cognee==1.6.12} runs full LLM graph construction (\texttt{cognify}) on ingest but recalls via \texttt{SearchType.\allowbreak CHUNKS} (chunk retrieval without graph traversal); \texttt{graphiti-core==0.32.1} uses its default edge-only RRF search recipe; \texttt{langmem==0.0.30} uses direct \texttt{BaseStore.put} on \texttt{ingest} (invoking its LLM extractor only via agent tools); \texttt{openviking==0.5.8} stores S2 team conversations under shared resources; and \texttt{flat\_\allowbreak md\_\allowbreak rg} and \texttt{harness\_\allowbreak auto\_\allowbreak md} ran via their Python search fallback (\texttt{python-search-fallback}).
 \end{enumerate}
 
 \subsection{Threats to Validity}
+\label{sec:threats}
+
+\paragraph{CLI-shim overhead and billing assumptions.}
+Because \texttt{engine\_shim.py} invokes \texttt{claude -p} once per LLM call and emulates tool calls via a JSON-schema prompt wrapper, base-corpus build latencies (e.g., 74.1\,min for Graphiti, 63.1\,min for Hindsight) and token totals reflect per-process CLI startup and schema-wrapper overhead in addition to each engine's native request volume.
+Absolute wall times would be lower over persistent HTTPS API connections, though the relative request counts (1,197--4,953 requests per 250-record workspace vs.\ 0 for zero-LLM baselines) remain intrinsic to LLM graph extraction.
+Likewise, Bucket~2 list-price equivalent dollars (\$0.80/\$4.00 per million Haiku tokens, $1.0\times$ cache-write rate) represent a conservative lower bound rather than exact provider invoices.
 
 \paragraph{Construct validity.}
-Our H1 mirror comparison uses \texttt{mirror.mode="override"} on 7/8 axes, so H1 captures the combined enterprise multiplayer gap rather than isolated speaker labels.
+Our H1 comparison uses \texttt{mirror.mode="override"} on 7/8 axes (collapsing two-hop rules and aligning keywords in \texttt{alex}'s personal notes) and reuses S1 mirror aliases for S2, so H1 measures the full shift from keyword-aligned single-user self-notes to enterprise team memory (plus topology in S2) rather than isolated speaker labels.
 Standing org rules (X1, X4, X7) deliberately have zero keyword overlap with ticket prompts; systems designed with explicit always-injected org-policy tiers would score much higher on those axes, which is precisely the architectural gap TeamMemBench v2 is intended to measure.
+Finally, Cognee's graph traversal at recall time is untested under our \texttt{SearchType.CHUNKS} configuration.
 
 \paragraph{Internal and external validity.}
-Single-repeat execution (\texttt{repeats=1}) with one agent model (\texttt{claude\_cli:sonnet}) produces wide per-axis confidence intervals ($n=5$/axis) and limits generalization across agent backbones or alternative extraction models.
+Single-repeat execution (\texttt{repeats=1}) with one unpinned agent alias (\texttt{claude\_cli:sonnet}) produces wide per-axis confidence intervals ($n=5$/axis), prevents per-axis Holm significance on H2/H3, and limits generalization across agent backbones or alternative extraction models.
 All templates are English-language enterprise simulations over a 250-record corpus; real organizations operate at $10^4$--$10^6$ records, where retrieval degradation and indexing costs will amplify rather than shrink.
 
 \section{Conclusion and Artifact Availability}
 \label{sec:conclusion}
 
 TeamMemBench v2-Hard demonstrates that enterprise team memory remains an open systems problem.
-Once a workspace holds 250 overlapping records, standing organizational rules, code-anchored drift, untrusted external proposals, cascading erasure, and concurrent resource claims, every one of 11 real open-source memory systems drops into the 27.5--47.5\% band (versus 97.5--100.0\% for an oracle control), 10 of 11 incur Holm-significant multiplayer penalties in S1 (6 of 7 in S2), all 11 fail concurrent external-ledger contention at 0.0\%, only two enforce native server-side S2 privacy, and heavy LLM graph extraction inverts cost against accuracy.
+Once a workspace holds 250 overlapping records, standing organizational rules, code-anchored drift, untrusted external proposals, cascading erasure, and concurrent resource claims, all 11 evaluated systems (nine pinned upstream packages plus two in-harness markdown baselines) fall into the 27.5--47.5\% band (versus 97.5--100.0\% for an oracle control), 10 of 11 in S1 (6 of 7 in S2 via S1 mirror aliases) drop significantly relative to keyword-aligned single-user self-notes, all 11 fail concurrent external-ledger contention at 0.0\%, only two of seven S2 systems enforce per-user ACLs server-side (even though measured S2 X5 privacy leaks are 0/35 across all seven systems), and heavy LLM graph extraction under our shared CLI shim achieves S1 accuracy no higher than zero-LLM markdown baselines.
 
 \paragraph{Competing interests.}
 The author is the founder of Vibernt, which is developing a team-memory system (Prill).
@@ -448,15 +469,27 @@ Prill is neither publicly released nor included in this benchmark or paper.
 
 \paragraph{Artifact availability.}
 All harness code, pinned adapter specifications, 45 frozen templates, tracked aggregate outputs (\texttt{paper/data/}), and reproducible figure scripts (\texttt{paper/generate\_figures.py}) are released under the MIT License at \url{https://github.com/Vibernt/TeamMemBench}.
-TeamMemBench v1.0.0 is permanently archived at Zenodo DOI \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}; upon release, TeamMemBench v2.0.0 (including the complete SHA-256-verified archive of all 1,605 run JSON traces and the 10 pre-fix Mem0 X6 traces) will be archived as Version~2.0.0 under the same Zenodo concept record and public object storage.
+TeamMemBench v1.0.0 is archived at Zenodo v1.0.0 DOI \href{https://doi.org/10.5281/zenodo.25118320}{10.5281/zenodo.25118320}; upon public release, TeamMemBench v2.0.0 (including the scrubbed, SHA-256-verified archive of all 1,605 run traces, the 10 pre-fix Mem0 X6 traces, \texttt{plan.jsonl}, and the 51 base-snapshot metadata files) will receive its own Zenodo version DOI.
 
-\begin{thebibliography}{26}
+\begin{thebibliography}{31}
 \raggedright
 
 \bibitem{chhikara2025mem0}
 Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
 \newblock Mem0: Building production-ready {AI} agents with scalable long-term memory.
 \newblock \emph{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem{chroma2026}
+{Chroma Core}.
+\newblock {Chroma}: The {AI}-native open-source embedding database.
+\newblock Software package \texttt{chromadb==1.5.9}, 2026.
+\newblock \url{https://github.com/chroma-core/chroma}.
+
+\bibitem{cognee2026}
+{Topoteretes / Cognee}.
+\newblock {Cognee}: Memory for {AI} agents with multi-user dataset access control.
+\newblock Software package \texttt{cognee==1.6.12}, 2026.
+\newblock \url{https://docs.cognee.ai/core-concepts/multi-user-mode/permissions-system/overview}.
 
 \bibitem{cormack2009rrf}
 Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
@@ -504,6 +537,12 @@ Maurice~P. Herlihy and Jeannette~M. Wing.
 \newblock \emph{ACM Transactions on Programming Languages and Systems (TOPLAS)}, 12(3):463--492, 1990.
 \newblock doi:10.1145/78969.78972.
 
+\bibitem{hindsight2026}
+{Vectorize / Hindsight}.
+\newblock {Hindsight}: Agent memory server with temporal, text, and graph retrieval.
+\newblock Software package \texttt{hindsight-api-slim==1.3.2}, 2026.
+\newblock \url{https://pypi.org/project/hindsight-api/}.
+
 \bibitem{holm1979simple}
 Sture Holm.
 \newblock A simple sequentially rejective multiple test procedure.
@@ -520,6 +559,12 @@ H.~T. Kung and John~T. Robinson.
 \newblock On optimistic methods for concurrency control.
 \newblock \emph{ACM Transactions on Database Systems (TODS)}, 6(2):213--226, 1981.
 \newblock doi:10.1145/319566.319567.
+
+\bibitem{langmem2026}
+{LangChain AI}.
+\newblock {LangMem}: Long-term memory management for {LangGraph} agents.
+\newblock Software package \texttt{langmem==0.0.30}, 2026.
+\newblock \url{https://github.com/langchain-ai/langmem}.
 
 \bibitem{lewis2020rag}
 Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela.
@@ -542,6 +587,12 @@ Quinn McNemar.
 \newblock Note on the sampling error of the difference between correlated proportions or percentages.
 \newblock \emph{Psychometrika}, 12(2):153--157, 1947.
 \newblock doi:10.1007/BF02295996.
+
+\bibitem{openviking2026}
+{Volcengine}.
+\newblock {OpenViking}: Multi-tenant context database for {AI} agents.
+\newblock Software packages \texttt{openviking==0.5.8} and \texttt{openviking-sdk==0.1.23}, 2026.
+\newblock \url{https://github.com/volcengine/OpenViking}.
 
 \bibitem{packer2023memgpt}
 Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion Stoica, and Joseph~E. Gonzalez.

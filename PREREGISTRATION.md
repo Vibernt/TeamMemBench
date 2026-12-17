@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This file is the historical TeamMemBench v1 draft preregistration (`4d7f6c3`) and is superseded by **TeamMemBench v2 (`v2-Hard`)**. See [`v2/PREREGISTRATION_DRAFT.md`](v2/PREREGISTRATION_DRAFT.md), [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), and Section 7.2 of [`paper/main.pdf`](paper/main.pdf).
+
 # TeamMemBench Pre-Registration (DRAFT — NOT FROZEN)
 
 > **Deviations not disclosed in v1.** The v1 paper departed from this preregistration (agent model, task count, harness and model matrix, background mode, and four dropped systems), and graders changed after early runs. These deviations are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). v2 will be preregistered on an independent registry before its frozen run; this file is kept unchanged below as the historical v1 record.

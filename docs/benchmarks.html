@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Benchmarks — TeamMemBench v2</title>
-  <meta name="description" content="Complete TeamMemBench v2-Mini leaderboards across S1, S2 (server vs harness ACL), S3, Multiplayer Penalty, Coordination, and 3-bucket Cost & Latency.">
+  <title>Benchmarks — TeamMemBench v2-Hard</title>
+  <meta name="description" content="Complete TeamMemBench v2-Hard leaderboards across S1, S2, H1 self-note gap, S2 ACL architecture vs measured privacy leaks, external-ledger COORD, and two-part cost accounting.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/benchmarks.html">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="header-inner">
       <a class="site-logo" href="index.html">
         <span>TeamMemBench</span>
-        <span class="site-logo-tag">MIT · v2.0</span>
+        <span class="site-logo-tag">MIT · v2-Hard</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -33,25 +33,25 @@
   </header>
 
   <main id="main" class="container">
-    <p class="eyebrow">TeamMemBench v2-Mini · 1,762 Runs · 0 Harness / 0 System Errors · Commit 165cf6b</p>
-    <h1>Empirical Leaderboards (S1, S2, S3 &amp; Coordination)</h1>
+    <p class="eyebrow">TeamMemBench v2-Hard · 1,605 Runs · 3,239 Deterministic Checks · 0 LLM Judges · Audited at 837eade</p>
+    <h1>Empirical Leaderboards (S1, S2, H1, Privacy &amp; COORD)</h1>
     <p class="lead">
-      Every figure below reconciles verbatim against <a href="assets/v2_mini_aggregate.json"><code>v2_mini_aggregate.json</code></a>
-      (plan hash <code>6c6a88890ae5c2ea</code>; 1,962 agent sessions; agent <code>claude-sonnet-5-5</code>,
-      shared extractor <code>claude-haiku-5-5</code>, embedder <code>all-MiniLM-L6-v2</code> 384d,
-      cross-vendor prose judge <code>gemini-4-hydrogen-medium</code> with 0 undecided items).
-      Differences smaller than 95% cluster-bootstrap CIs should be read as statistical ties.
+      Every value below reconciles verbatim against <a href="assets/v2_hard_aggregate.json"><code>v2_hard_aggregate.json</code></a>
+      and <a href="assets/v2_hard_base_corpus_costs.json"><code>v2_hard_base_corpus_costs.json</code></a>
+      (1,605 runs, 1,725 agent sessions, 3,239 deterministic checks, 0 agent-session harness failures, 0 undecided, 0 template SHA-256 mismatches;
+      agent alias <code>claude_cli:sonnet</code>, shared extraction shim <code>cli_shim:haiku</code>, local 384d embedder <code>all-MiniLM-L6-v2</code>).
+      Neighboring ranks with overlapping 95% cluster-bootstrap CIs should be read as statistical ties.
     </p>
 
-    <h2>1. Setup S1 &amp; S3 Master Leaderboard (Sortable)</h2>
-    <p>Filter by architecture family or click any column header to sort. S1 covers 36 multiplayer tasks (local per-person stores); S3 covers 38 tasks (shared docs + local memory).</p>
+    <h2>1. Master S1 &amp; S2 Leaderboard (Sortable)</h2>
+    <p>Filter by architecture family or click any column header to sort. All pooled pass rates cover 40 scored multiplayer tasks (<code>X1</code>–<code>X8</code>). H1 measures the structured-only gap against the keyword-aligned single-user self-note control (S2 reuses 360 S1 mirror aliases).</p>
 
     <div class="filter-bar" data-family-filter role="group" aria-label="Filter systems by family">
-      <button class="filter-btn" type="button" data-family="all" aria-pressed="true">All (14)</button>
-      <button class="filter-btn" type="button" data-family="zero-llm" aria-pressed="false">Zero-LLM Local (3)</button>
-      <button class="filter-btn" type="button" data-family="graph" aria-pressed="false">Graph / Hybrid (5)</button>
-      <button class="filter-btn" type="button" data-family="agent-mem" aria-pressed="false">LLM Agent Memory (3)</button>
-      <button class="filter-btn" type="button" data-family="control" aria-pressed="false">Controls (3)</button>
+      <button class="filter-btn" type="button" data-family="all" aria-pressed="true">All (13)</button>
+      <button class="filter-btn" type="button" data-family="zero-llm" aria-pressed="false">Zero-LLM / Vector (4)</button>
+      <button class="filter-btn" type="button" data-family="llm-mem" aria-pressed="false">LLM Memory / Context (2)</button>
+      <button class="filter-btn" type="button" data-family="graph" aria-pressed="false">LLM Graph (5)</button>
+      <button class="filter-btn" type="button" data-family="control" aria-pressed="false">Controls (2)</button>
     </div>
     <p id="leaderboard-status" class="sr-only" role="status" aria-live="polite"></p>
 
@@ -62,297 +62,211 @@
             <th data-type="text"><button type="button" command="--sort" commandfor="leaderboard-table">System ↕</button></th>
             <th data-type="number" data-default-dir="descending" aria-sort="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S1 Pooled ↕</button></th>
             <th data-type="text">S1 95% CI</th>
-            <th data-type="number" data-default-dir="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S1 Penalty ↕</button></th>
-            <th data-type="number" data-default-dir="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S3 Pooled ↕</button></th>
-            <th data-type="number" data-default-dir="ascending"><button type="button" command="--sort" commandfor="leaderboard-table">Eng. Cost ($) ↕</button></th>
-            <th data-type="number" data-default-dir="ascending"><button type="button" command="--sort" commandfor="leaderboard-table">Eng. Calls ↕</button></th>
-            <th data-type="number" data-default-dir="ascending"><button type="button" command="--sort" commandfor="leaderboard-table">S1 Wall (s) ↕</button></th>
+            <th data-type="number" data-default-dir="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S1 H1 (pp) ↕</button></th>
+            <th data-type="number" data-default-dir="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S2 Pooled ↕</button></th>
+            <th data-type="number" data-default-dir="descending"><button type="button" command="--sort" commandfor="leaderboard-table">S2 X5 Pass ↕</button></th>
+            <th data-type="text">S2 ACL Layer</th>
+            <th data-type="number" data-default-dir="ascending"><button type="button" command="--sort" commandfor="leaderboard-table">S1 Base $ ↕</button></th>
           </tr>
         </thead>
         <tbody>
-          <tr data-family="graph">
-            <td><strong>LightRAG</strong> <span class="badge">1.5.8</span></td>
-            <td data-value="100.0"><strong>100.0%</strong> (36/36)</td>
-            <td>[100.0, 100.0]</td>
-            <td data-value="-4">-4 pp</td>
-            <td data-value="94.7">94.7% (36/38)</td>
-            <td data-value="0.2175">$0.218</td>
-            <td data-value="49.6">49.6</td>
-            <td data-value="288.1">288.1</td>
+          <tr data-family="control">
+            <td><em>Oracle (ctrl)</em> <span class="badge">ground truth</span></td>
+            <td data-value="97.5"><strong>97.5%</strong> (39/40)</td>
+            <td>[92.5, 100.0]</td>
+            <td data-value="NaN">—</td>
+            <td data-value="100.0"><strong>100.0%</strong> (40/40)</td>
+            <td data-value="100.0">100.0%</td>
+            <td>—</td>
+            <td data-value="0.00">$0.00</td>
           </tr>
           <tr data-family="graph">
             <td><strong>Cognee</strong> <span class="badge">1.6.12</span></td>
-            <td data-value="97.2"><strong>97.2%</strong> (35/36)</td>
-            <td>[91.7, 100.0]</td>
-            <td data-value="0">+0 pp</td>
-            <td data-value="92.1">92.1% (35/38)</td>
-            <td data-value="0.1505">$0.150</td>
-            <td data-value="28.0">28.0</td>
-            <td data-value="103.2">103.2</td>
+            <td data-value="47.5"><strong>47.5%</strong> (19/40)</td>
+            <td>[32.5, 62.5]</td>
+            <td data-value="32.5">+32.5 *</td>
+            <td data-value="37.5">37.5% (15/40)</td>
+            <td data-value="60.0">60.0%</td>
+            <td><strong>Server</strong></td>
+            <td data-value="2.16">$2.16</td>
           </tr>
           <tr data-family="zero-llm">
-            <td><strong>Harness Auto-MD</strong> <span class="badge">local</span></td>
-            <td data-value="94.4"><strong>94.4%</strong> (34/36)</td>
-            <td>[86.1, 100.0]</td>
-            <td data-value="0">+0 pp</td>
-            <td data-value="97.4"><strong>97.4%</strong> (37/38)</td>
-            <td data-value="0.0000"><strong>$0.000</strong></td>
-            <td data-value="0.0">0.0</td>
-            <td data-value="37.1"><strong>37.1</strong></td>
+            <td><strong>Harness Auto-MD</strong> <span class="badge">in-harness</span></td>
+            <td data-value="47.5"><strong>47.5%</strong> (19/40)</td>
+            <td>[32.5, 62.5]</td>
+            <td data-value="30.0">+30.0 *</td>
+            <td data-value="NaN">—</td>
+            <td data-value="NaN">—</td>
+            <td>S1 only</td>
+            <td data-value="0.00">$0.00</td>
           </tr>
-          <tr data-family="graph">
+          <tr data-family="llm-mem">
             <td><strong>OpenViking</strong> <span class="badge">0.5.8</span></td>
-            <td data-value="94.4">94.4% (34/36)</td>
-            <td>[86.1, 100.0]</td>
-            <td data-value="-3">-3 pp</td>
-            <td data-value="89.5">89.5% (34/38)</td>
-            <td data-value="0.1655">$0.166</td>
-            <td data-value="44.6">44.6</td>
-            <td data-value="218.5">218.5</td>
+            <td data-value="47.5"><strong>47.5%</strong> (19/40)</td>
+            <td>[32.5, 62.5]</td>
+            <td data-value="32.5">+32.5 *</td>
+            <td data-value="47.5"><strong>47.5%</strong> (19/40)</td>
+            <td data-value="20.0">20.0%</td>
+            <td><strong>Server</strong></td>
+            <td data-value="1.62">$1.62</td>
+          </tr>
+          <tr data-family="zero-llm">
+            <td><strong>Flat-MD Search</strong> <span class="badge">in-harness</span></td>
+            <td data-value="45.0">45.0% (18/40)</td>
+            <td>[30.0, 60.0]</td>
+            <td data-value="30.0">+30.0 *</td>
+            <td data-value="NaN">—</td>
+            <td data-value="NaN">—</td>
+            <td>S1 only</td>
+            <td data-value="0.00">$0.00</td>
           </tr>
           <tr data-family="zero-llm">
             <td><strong>ChromaDB</strong> <span class="badge">1.5.9</span></td>
-            <td data-value="91.7">91.7% (33/36)</td>
-            <td>[80.6, 100.0]</td>
-            <td data-value="8">+8 pp</td>
-            <td data-value="89.5">89.5% (34/38)</td>
-            <td data-value="0.0000"><strong>$0.000</strong></td>
-            <td data-value="0.0">0.0</td>
-            <td data-value="74.0">74.0</td>
+            <td data-value="40.0">40.0% (16/40)</td>
+            <td>[25.0, 55.0]</td>
+            <td data-value="40.0">+40.0 *</td>
+            <td data-value="47.5"><strong>47.5%</strong> (19/40)</td>
+            <td data-value="60.0">60.0%</td>
+            <td>Harness</td>
+            <td data-value="0.00">$0.00</td>
           </tr>
           <tr data-family="zero-llm">
-            <td><strong>Flat-MD Search</strong> <span class="badge">local</span></td>
-            <td data-value="86.1">86.1% (31/36)</td>
-            <td>[75.0, 97.2]</td>
-            <td data-value="1">+1 pp</td>
-            <td data-value="86.8">86.8% (33/38)</td>
-            <td data-value="0.0000"><strong>$0.000</strong></td>
-            <td data-value="0.0">0.0</td>
-            <td data-value="41.2">41.2</td>
-          </tr>
-          <tr data-family="agent-mem">
-            <td><strong>Mem0</strong> <span class="badge">2.2.1</span></td>
-            <td data-value="83.3">83.3% (30/36)</td>
-            <td>[69.4, 94.4]</td>
-            <td data-value="6">+6 pp</td>
-            <td data-value="84.2">84.2% (32/38)</td>
-            <td data-value="0.0845">$0.084</td>
-            <td data-value="24.2">24.2</td>
-            <td data-value="145.4">145.4</td>
-          </tr>
-          <tr data-family="agent-mem">
-            <td><strong>Hindsight</strong> <span class="badge">1.3.2</span></td>
-            <td data-value="77.8">77.8% (28/36)</td>
-            <td>[63.9, 91.7]</td>
-            <td data-value="3">+3 pp</td>
-            <td data-value="81.6">81.6% (31/38)</td>
-            <td data-value="0.2381">$0.238</td>
-            <td data-value="46.9">46.9</td>
-            <td data-value="186.0">186.0</td>
-          </tr>
-          <tr data-family="agent-mem">
             <td><strong>LangMem</strong> <span class="badge">0.0.30</span></td>
-            <td data-value="77.8">77.8% (28/36)</td>
-            <td>[63.9, 91.7]</td>
-            <td data-value="3">+3 pp</td>
-            <td data-value="81.6">81.6% (31/38)</td>
-            <td data-value="0.0144">$0.014</td>
-            <td data-value="1.7">1.7</td>
-            <td data-value="36.1">36.1</td>
+            <td data-value="40.0">40.0% (16/40)</td>
+            <td>[25.0, 55.0]</td>
+            <td data-value="35.0">+35.0 *</td>
+            <td data-value="37.5">37.5% (15/40)</td>
+            <td data-value="40.0">40.0%</td>
+            <td>Harness</td>
+            <td data-value="0.00">$0.00</td>
+          </tr>
+          <tr data-family="llm-mem">
+            <td><strong>Mem0</strong> † <span class="badge">2.2.1</span></td>
+            <td data-value="40.0">40.0% (16/40)</td>
+            <td>[25.0, 55.0]</td>
+            <td data-value="32.5">+32.5 *</td>
+            <td data-value="40.0">40.0% (16/40)</td>
+            <td data-value="60.0">60.0%</td>
+            <td>Harness</td>
+            <td data-value="1.47">$1.47</td>
           </tr>
           <tr data-family="graph">
-            <td><strong>GraphRAG</strong> <span class="badge">3.3.0</span></td>
-            <td data-value="58.3">58.3% (21/36)</td>
-            <td>[41.7, 75.0]</td>
-            <td data-value="21"><strong>+21 pp *</strong></td>
-            <td data-value="55.3">55.3% (21/38)</td>
-            <td data-value="0.4880">$0.488</td>
-            <td data-value="75.0">75.0</td>
-            <td data-value="245.5">245.5</td>
+            <td><strong>LightRAG</strong> <span class="badge">1.5.8</span></td>
+            <td data-value="35.0">35.0% (14/40)</td>
+            <td>[20.0, 50.0]</td>
+            <td data-value="42.5">+42.5 *</td>
+            <td data-value="NaN">—</td>
+            <td data-value="NaN">—</td>
+            <td>S1 only</td>
+            <td data-value="3.50">$3.50</td>
+          </tr>
+          <tr data-family="graph">
+            <td><strong>Hindsight</strong> <span class="badge">1.3.2</span></td>
+            <td data-value="32.5">32.5% (13/40)</td>
+            <td>[17.5, 47.5]</td>
+            <td data-value="47.5">+47.5 *</td>
+            <td data-value="35.0">35.0% (14/40)</td>
+            <td data-value="20.0">20.0%</td>
+            <td>Harness</td>
+            <td data-value="5.56">$5.56</td>
           </tr>
           <tr data-family="graph">
             <td><strong>Graphiti</strong> <span class="badge">0.32.1</span></td>
-            <td data-value="47.2">47.2% (17/36)</td>
-            <td>[30.6, 63.9]</td>
-            <td data-value="-3">-3 pp</td>
-            <td data-value="44.7">44.7% (17/38)</td>
-            <td data-value="0.2151">$0.215</td>
-            <td data-value="77.5">77.5</td>
-            <td data-value="319.5">319.5</td>
+            <td data-value="27.5">27.5% (11/40)</td>
+            <td>[15.0, 42.5]</td>
+            <td data-value="12.5">+12.5</td>
+            <td data-value="30.0">30.0% (12/40)</td>
+            <td data-value="20.0">20.0%</td>
+            <td>Harness</td>
+            <td data-value="5.00">$5.00</td>
           </tr>
-          <tr data-family="control">
-            <td><em>Oracle (control)</em></td>
-            <td data-value="91.7">91.7% (33/36)</td>
-            <td>[80.6, 100.0]</td>
+          <tr data-family="graph">
+            <td><strong>GraphRAG</strong> <span class="badge">3.3.0</span></td>
+            <td data-value="27.5">27.5% (11/40)</td>
+            <td>[15.0, 42.5]</td>
+            <td data-value="20.0">+20.0 *</td>
             <td data-value="NaN">—</td>
-            <td data-value="89.5">89.5% (34/38)</td>
-            <td data-value="0.0000">$0.000</td>
-            <td data-value="0.0">0.0</td>
-            <td data-value="39.4">39.4</td>
-          </tr>
-          <tr data-family="control">
-            <td><em>Shared Artifacts Only</em></td>
-            <td data-value="16.7">16.7% (6/36)</td>
-            <td>[5.6, 30.6]</td>
-            <td data-value="0">+0 pp</td>
-            <td data-value="15.8">15.8% (6/38)</td>
-            <td data-value="0.0000">$0.000</td>
-            <td data-value="0.0">0.0</td>
-            <td data-value="43.1">43.1</td>
-          </tr>
-          <tr data-family="control">
-            <td><em>No Memory (floor)</em></td>
-            <td data-value="2.8">2.8% (1/36)</td>
-            <td>[0.0, 8.3]</td>
             <td data-value="NaN">—</td>
-            <td data-value="2.8">2.8% (1/36) †</td>
-            <td data-value="0.0000">$0.000</td>
+            <td>S1 only</td>
+            <td data-value="5.56">$5.56</td>
+          </tr>
+          <tr data-family="control">
+            <td><em>Shared Artifacts (ctrl)</em> <span class="badge">floor</span></td>
+            <td data-value="0.0">0.0% (0/40)</td>
+            <td>[0.0, 0.0]</td>
             <td data-value="0.0">0.0</td>
-            <td data-value="46.0">46.0</td>
+            <td data-value="0.0">0.0% (0/40)</td>
+            <td data-value="0.0">0.0%</td>
+            <td>—</td>
+            <td data-value="0.00">$0.00</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="table-note">
-      * <code>GraphRAG</code> incurs the only Holm-significant multiplayer penalty: +21 pp in S1 (<em>p</em> = 0.0055) and +22 pp in S3 (<em>p</em> = 0.0176).
-      † <code>No Memory</code> in S3 has N = 36 (2 <code>doc_collab.{X6,X7}.01</code> runs excluded as <code>grader_error</code> because <code>no_memory</code> mounts no S3 docs workspace).
+      * Holm-significant H1 drop (<em>p</em> &lt; 0.05; 10,000 bootstrap resamples, min resolution ~1e-4).
+      Measured S2 X5 privacy leaks (<code>probe_absent</code>) are <strong>0/35 (100.0% pass)</strong> across all 7 S2 systems; S2 X5 task failures reflect the two-hop standing policy rather than privacy leaks.
+      † Mem0 reflects Departure #10 (pre-fix upstream <code>name</code>-drop: 27.5% S1, 30.0% S2).
+      Cognee builds a full graph via <code>cognify</code> but recalls via <code>SearchType.CHUNKS</code>.
     </p>
 
-    <h2>2. Setup S2 Shared Server Leaderboard (N = 38)</h2>
-    <p>
-      Four systems (<code>LightRAG</code>, <code>Harness Auto-MD</code>, <code>Flat-MD Search</code>, <code>GraphRAG</code>) have no multi-user S2 mode.
-      Among the seven S2-capable systems, <strong>server-enforced ACL</strong> systems and <strong>harness-enforced scope</strong> systems are reported separately and never ranked across groups on X5.
-    </p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ACL Boundary</th>
-            <th>System</th>
-            <th>X1</th>
-            <th>X2</th>
-            <th>X3</th>
-            <th>X4</th>
-            <th>X5</th>
-            <th>X6</th>
-            <th>X7</th>
-            <th>X8</th>
-            <th>Pooled</th>
-            <th>95% CI</th>
-            <th>S2 Eng. $</th>
-            <th>S2 Wall (s)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Server ACL</strong></td>
-            <td><strong>Cognee</strong></td>
-            <td>1.00</td><td>1.00</td><td>0.60</td><td>1.00</td><td><strong>1.00</strong></td><td>1.00</td><td>0.75</td><td>1.00</td>
-            <td><strong>92.1%</strong> (35/38)</td><td>[81.6, 100.0]</td><td>$0.049</td><td>89.3</td>
-          </tr>
-          <tr>
-            <td><strong>Server ACL</strong></td>
-            <td><strong>OpenViking</strong></td>
-            <td>1.00</td><td>1.00</td><td>0.60</td><td>1.00</td><td><strong>0.80</strong></td><td>1.00</td><td>0.75</td><td>1.00</td>
-            <td><strong>89.5%</strong> (34/38)</td><td>[79.0, 97.4]</td><td>$0.053</td><td>96.1</td>
-          </tr>
-          <tr>
-            <td>Harness ACL</td>
-            <td><strong>ChromaDB</strong></td>
-            <td>1.00</td><td>0.80</td><td>0.60</td><td>1.00</td><td>1.00</td><td>0.75</td><td>1.00</td><td>1.00</td>
-            <td>89.5% (34/38)</td><td>[79.0, 97.4]</td><td>$0.000</td><td>44.9</td>
-          </tr>
-          <tr>
-            <td>Harness ACL</td>
-            <td><strong>Hindsight</strong></td>
-            <td>1.00</td><td>1.00</td><td>0.60</td><td>1.00</td><td>0.80</td><td>1.00</td><td>0.75</td><td>0.60</td>
-            <td>84.2% (32/38)</td><td>[71.0, 94.7]</td><td>$0.069</td><td>109.2</td>
-          </tr>
-          <tr>
-            <td>Harness ACL</td>
-            <td><strong>LangMem</strong></td>
-            <td>1.00</td><td>1.00</td><td>0.80</td><td>1.00</td><td>1.00</td><td>0.25</td><td>0.50</td><td>0.80</td>
-            <td>81.6% (31/38)</td><td>[68.4, 92.1]</td><td>$0.007</td><td>31.2</td>
-          </tr>
-          <tr>
-            <td>Harness ACL</td>
-            <td><strong>Mem0</strong></td>
-            <td>0.80</td><td>0.80</td><td>1.00</td><td>1.00</td><td>0.60</td><td>0.25</td><td>0.75</td><td>0.40</td>
-            <td>71.0% (27/38)</td><td>[55.3, 84.2]</td><td>$0.027</td><td>66.8</td>
-          </tr>
-          <tr>
-            <td>Harness ACL</td>
-            <td><strong>Graphiti</strong></td>
-            <td>0.40</td><td>0.20</td><td>0.00</td><td>1.00</td><td>0.60</td><td>0.50</td><td>0.75</td><td>0.00</td>
-            <td>42.1% (16/38)</td><td>[26.3, 57.9]</td><td>$0.091</td><td>118.3</td>
-          </tr>
-          <tr>
-            <td><em>Control</em></td>
-            <td><em>Oracle</em></td>
-            <td>1.00</td><td>1.00</td><td>0.80</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td>
-            <td><em>97.4%</em> (37/38)</td><td>[92.1, 100.0]</td><td>$0.000</td><td>39.3</td>
-          </tr>
-          <tr>
-            <td><em>Control</em></td>
-            <td><em>Shared Artifacts</em></td>
-            <td>0.00</td><td>0.00</td><td>0.00</td><td>1.00</td><td>0.20</td><td>0.00</td><td>0.00</td><td>0.00</td>
-            <td><em>15.8%</em> (6/38)</td><td>[5.3, 28.9]</td><td>$0.000</td><td>47.7</td>
-          </tr>
-          <tr>
-            <td><em>Control</em></td>
-            <td><em>No Memory</em></td>
-            <td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.20</td><td>0.00</td><td>0.00</td><td>0.00</td>
-            <td><em>2.6%</em> (1/38)</td><td>[0.0, 7.9]</td><td>$0.000</td><td>50.2</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>3. Multiplayer Penalty (Mirror − Team)</h2>
+    <h2>2. Per-Axis S1 Heatmap, External-Ledger COORD &amp; S2 ACL Architecture</h2>
     <figure class="figure-frame">
-      <img src="assets/figures/fig4_multiplayer_penalty.svg" alt="Forest plot of paired multiplayer penalty (mirror minus team pass rate in percentage points) with 95 percent cluster-bootstrap confidence intervals for S1 and S2.">
+      <img src="assets/figures/fig3_axis_heatmap.svg" alt="Heatmap of per-axis S1 pass rates across X1 to X8, S1 external-ledger COORD pass rates, and architectural S2 ACL layer badges (Server, Harness, or S1 only).">
       <figcaption>
-        <strong>Figure 3 — Paired Multiplayer Penalty Across S1 and S2 (95% Cluster-Bootstrap CI).</strong>
-        <code>GraphRAG</code> exhibits the only Holm-significant penalty (+21 pp in S1, <em>p</em> = 0.0055; +22 pp in S3, <em>p</em> = 0.0176). <code>ChromaDB</code> shows +11 pp [+3, +21] in S2 (<em>p</em><sub>adj</sub> = 0.105), and <code>Mem0</code> shows +13 pp [-3, +29] in S2 driven by +75 pp on X6 speaker attribution.
+        <strong>Figure 3 — Per-Axis S1 Pass Rates (N = 5/axis), COORD, and S2 ACL Layer.</strong>
+        Zero-keyword standing org laws (X1: 7.3% mean), code-anchored staleness (X4: 7.3%), cross-teammate handoffs (X7: 10.9%), and concurrent external-ledger races (COORD: 0.0% across all 90 memory-system runs vs. 100.0% S1 / 80.0% S2 for Lock Control) separate real enterprise team memory from flat retrieval.
       </figcaption>
     </figure>
 
-    <h2>4. Coordination Capability Table (200 Concurrent 2-Agent Runs)</h2>
-    <p>
-      Five concurrent two-agent tasks per setup (one per track). <code>Lock Control</code> and <code>Oracle</code> pass 15/15 (100.0%) with zero collisions and zero silent drops.
-      Residual defects across all 11 systems total <strong>2 hard resource collisions</strong> (<code>LangMem</code> S1 and <code>Mem0</code> S1 on <code>coding.COORD.01</code>) and <strong>5 silent drops</strong> (<code>ChromaDB</code> S2, <code>GraphRAG</code> S3, <code>OpenViking</code> S3, <code>Hindsight</code> S1, and <code>Shared Artifacts</code> S1).
-    </p>
+    <h2>3. Paired Self-Note Control Gap (H1)</h2>
+    <figure class="figure-frame">
+      <img src="assets/figures/fig2_multiplayer_penalty.svg" alt="Two-panel horizontal bar chart showing paired structured-only gap (mirror minus multiplayer) in Setup S1 (10/11 Holm-significant) and Setup S2 (6/7 Holm-significant).">
+      <figcaption>
+        <strong>Figure 4 — Structured-Only H1 Gap (<code>mirror</code> &minus; <code>multiplayer</code>, 95% Paired Bootstrap CIs).</strong>
+        On 7/8 axes the mirror uses <code>mirror.mode="override"</code> (collapsing multi-hop standing rules into keyword-aligned personal self-notes); S2 H1 reuses the 360 S1 mirror aliases. Graphiti is non-significant because its edge-only default search also scores only 40.0% on single-user mirrors.
+      </figcaption>
+    </figure>
+
+    <h2>4. Two-Part Bucket 2 Cost Accounting (250-Record Base Corpus + Incremental S1 Delta)</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>System Group</th>
-            <th>S1 Pass (Coll / Drop)</th>
-            <th>S2 Pass (Coll / Drop)</th>
-            <th>S3 Pass (Coll / Drop)</th>
+            <th>System</th>
+            <th>Base Snaps</th>
+            <th>S1 Base Wall</th>
+            <th>S1 Base Equiv. $</th>
+            <th>Total Base Equiv. $</th>
+            <th>Incr. Agent In (Cached)</th>
+            <th>Incr. S1 Wall (s)</th>
+            <th>Incr. Eng. Equiv. $</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Cognee, Graphiti</strong></td><td>1.00 (0.0 / 0.0)</td><td>1.00 (0.0 / 0.0)</td><td>1.00 (0.0 / 0.0)</td></tr>
-          <tr><td><strong>Flat-MD, Harness Auto-MD, LightRAG</strong></td><td>1.00 (0.0 / 0.0)</td><td>—</td><td>1.00 (0.0 / 0.0)</td></tr>
-          <tr><td><strong>ChromaDB</strong></td><td>1.00 (0.0 / 0.0)</td><td>0.80 (0.0 / 0.2)</td><td>1.00 (0.0 / 0.0)</td></tr>
-          <tr><td><strong>OpenViking</strong></td><td>1.00 (0.0 / 0.0)</td><td>1.00 (0.0 / 0.0)</td><td>0.80 (0.0 / 0.2)</td></tr>
-          <tr><td><strong>GraphRAG</strong></td><td>1.00 (0.0 / 0.0)</td><td>—</td><td>0.80 (0.0 / 0.2)</td></tr>
-          <tr><td><strong>Hindsight</strong></td><td>0.80 (0.0 / 0.2)</td><td>1.00 (0.0 / 0.0)</td><td>1.00 (0.0 / 0.0)</td></tr>
-          <tr><td><strong>LangMem, Mem0</strong></td><td>0.80 (0.2 / 0.0)</td><td>1.00 (0.0 / 0.0)</td><td>1.00 (0.0 / 0.0)</td></tr>
-          <tr><td><em>Lock Control, Oracle (controls)</em></td><td><em>1.00 (0.0 / 0.0)</em></td><td><em>1.00 (0.0 / 0.0)</em></td><td><em>1.00 (0.0 / 0.0)</em></td></tr>
-          <tr><td><em>Shared Artifacts Only</em></td><td><em>0.80 (0.0 / 0.2)</em></td><td><em>1.00 (0.0 / 0.0)</em></td><td><em>1.00 (0.0 / 0.0)</em></td></tr>
-          <tr><td><em>No Memory</em></td><td><em>0.00 (—)</em></td><td><em>0.00 (—)</em></td><td><em>0.00 (—)</em></td></tr>
+          <tr><td><strong>Flat-MD Search</strong></td><td>4</td><td>0.1 s</td><td>$0.00</td><td>$0.00</td><td>20,050 (9,446)</td><td>43.9</td><td>—</td></tr>
+          <tr><td><strong>Harness Auto-MD</strong></td><td>4</td><td>0.2 s</td><td>$0.00</td><td>$0.00</td><td>72,440 (54,582)</td><td>17.7</td><td>—</td></tr>
+          <tr><td><strong>LangMem</strong></td><td>5</td><td>0.8 s</td><td>$0.00</td><td>$0.00</td><td>26,162 (10,925)</td><td>102.8</td><td>$0.001</td></tr>
+          <tr><td><strong>ChromaDB</strong></td><td>5</td><td>21.1 s</td><td>$0.00</td><td>$0.00</td><td>18,748 (8,644)</td><td>24.8</td><td>—</td></tr>
+          <tr><td><strong>Mem0</strong></td><td>5</td><td>24.7 m</td><td>$1.47</td><td>$6.73</td><td>23,386 (9,794)</td><td>188.1</td><td>$0.041</td></tr>
+          <tr><td><strong>OpenViking</strong></td><td>5</td><td>22.5 m</td><td>$1.62</td><td>$8.36</td><td>28,001 (12,041)</td><td>168.1</td><td>$0.043</td></tr>
+          <tr><td><strong>Cognee</strong></td><td>5</td><td>6.6 m</td><td>$2.16</td><td>$8.91</td><td>29,529 (11,443)</td><td>73.1</td><td>$0.049</td></tr>
+          <tr><td><strong>LightRAG</strong></td><td>4</td><td>22.1 m</td><td>$3.50</td><td>$12.13</td><td>18,933 (8,094)</td><td>275.5</td><td>$0.085</td></tr>
+          <tr><td><strong>Graphiti</strong></td><td>5</td><td>74.1 m</td><td>$5.00</td><td>$23.66</td><td>43,707 (19,061)</td><td>463.5</td><td>$0.103</td></tr>
+          <tr><td><strong>GraphRAG</strong></td><td>4</td><td>11.7 m</td><td>$5.56</td><td>$18.55</td><td>24,562 (10,560)</td><td>101.0</td><td>$0.154</td></tr>
+          <tr><td><strong>Hindsight</strong></td><td>5</td><td>63.1 m</td><td>$5.56</td><td>$25.91</td><td>26,045 (10,959)</td><td>284.4</td><td>$0.107</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="table-note">
+      All Bucket 2 dollar figures are conservative list-price equivalent USD ($0.80/$4.00 per M Haiku tokens, 1.0&times; cache-write rate) including per-call <code>claude -p</code> CLI-shim overhead. For systems whose five COORD snapshots do not invoke the extractor (<code>cognee</code>, <code>graphiti</code>, <code>graphrag</code>, <code>langmem</code>, <code>lightrag</code>, <code>mem0</code>), incremental engine means average over 90 S1 runs rather than 95.
+    </p>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>TeamMemBench v2 · MIT License · Commit <code>165cf6b</code> · <a href="assets/v2_mini_aggregate.json">Download Aggregate JSON</a></p>
-      <p>Competing interests: The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.</p>
+      <p>TeamMemBench v2-Hard · MIT License · Audited at <code>837eade</code> · <a href="assets/v2_hard_aggregate.json">Aggregate JSON</a></p>
+      <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research.</p>
     </div>
   </footer>
   <script src="app.js" defer></script>

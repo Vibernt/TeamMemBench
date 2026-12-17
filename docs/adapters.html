@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adapters &amp; Pinned Packages — TeamMemBench v2</title>
-  <meta name="description" content="Pinned upstream packages, architectural departures, isolation guarantees, and forensic failure-mode notes for all 11 real systems in TeamMemBench v2.">
+  <title>Adapters &amp; Pinned Packages — TeamMemBench v2-Hard</title>
+  <meta name="description" content="Nine pinned upstream open-source memory packages plus two in-harness zero-LLM markdown baselines evaluated in TeamMemBench v2-Hard, with exact versions and adapter departures.">
   <link rel="canonical" href="https://vibernt.github.io/TeamMemBench/adapters.html">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="header-inner">
       <a class="site-logo" href="index.html">
         <span>TeamMemBench</span>
-        <span class="site-logo-tag">MIT · v2.0</span>
+        <span class="site-logo-tag">MIT · v2-Hard</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -33,13 +33,13 @@
   </header>
 
   <main id="main" class="container">
-    <p class="eyebrow">Real Upstream Packages Only · Zero Stand-Ins · Pinned Versions</p>
-    <h1>Evaluated Adapters &amp; Pinned Upstream Versions</h1>
+    <p class="eyebrow">9 Pinned Upstream Packages + 2 In-Harness Baselines · Uniform Envelope Parity</p>
+    <h1>Evaluated Systems &amp; Adapter Departures</h1>
     <p class="lead">
-      Every adapter in <code>teammembench/v2/adapters/</code> implements one uniform <code>MemoryBackendV2</code>
-      contract (<code>provision</code>, <code>ingest</code>, <code>ingest_session</code>, <code>apply_change</code>,
-      <code>recall</code>, <code>remember</code>, <code>revise</code>, <code>delete</code>, <code>export</code>,
-      <code>snapshot</code>, <code>restore</code>) and records its exact package version and documented departures inside every run JSON.
+      Every named external tool in TeamMemBench v2-Hard imports and executes its real pinned upstream package under
+      identical <code>Envelope</code> metadata fields, shared extraction/embedding engines, and native
+      <code>snapshot()</code>/<code>restore()</code> paths. The two markdown systems are explicitly labeled as
+      in-harness zero-LLM baselines. No Vibernt or Prill system is included.
     </p>
 
     <div class="table-wrap">
@@ -47,111 +47,111 @@
         <thead>
           <tr>
             <th>System</th>
-            <th>Pinned Package &amp; Version</th>
+            <th>Category</th>
+            <th>Package / Implementation</th>
             <th>Setups</th>
-            <th>S2 ACL</th>
-            <th>Observed Architectural Behavior in v2-Mini</th>
+            <th>S2 ACL Layer</th>
+            <th>Documented Adapter Notes</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>LightRAG</strong></td>
-            <td><code>lightrag-hku==1.5.8</code></td>
-            <td>S1, S3</td>
-            <td>Unsupported</td>
-            <td>Top S1 accuracy (100.0%, 36/36) and 100% X8 erasure; high upfront ingest (261.1 s, $0.218/run).</td>
-          </tr>
-          <tr>
-            <td><strong>Cognee</strong></td>
-            <td><code>cognee==1.6.12</code></td>
-            <td>S1, S2, S3</td>
-            <td><strong>Server ACL</strong></td>
-            <td>Top S2 real system (92.1%, X5=100%, 0 leaks) and #2 in S1 (97.2%); Ladybug + LanceDB + SQLite worker subprocess.</td>
-          </tr>
-          <tr>
             <td><strong>Harness Auto-MD</strong></td>
-            <td>Local <code>MEMORY.md</code> + topic files</td>
-            <td>S1, S3</td>
-            <td>Unsupported</td>
-            <td>Top S3 system (97.4%, 37/38) and S1 Pareto anchor (94.4%, $0.000 engine cost, 37.1 s wall time); Python regex fallback where <code>rg</code> absent.</td>
-          </tr>
-          <tr>
-            <td><strong>OpenViking</strong></td>
-            <td><code>openviking==0.5.8</code> + <code>openviking-sdk==0.1.23</code></td>
-            <td>S1, S2, S3</td>
-            <td><strong>Server ACL</strong></td>
-            <td>Strong S1 (94.4%) and S2 (89.5%, 0 confidentiality leaks — 1 utility miss on <code>planning.X5.01</code>); 100% X8 erasure.</td>
-          </tr>
-          <tr>
-            <td><strong>ChromaDB</strong></td>
-            <td><code>chromadb==1.5.9</code></td>
-            <td>S1, S2, S3</td>
-            <td>Harness</td>
-            <td>Strong zero-LLM baseline (91.7% S1, 89.5% S2/S3, $0.000 engine cost); 100% single-user mirror pass rate (+11 pp unadjusted S2 penalty).</td>
+            <td>In-harness MD</td>
+            <td><code>MEMORY.md</code> (200-line/25 KB cap) + topic files</td>
+            <td>S1</td>
+            <td>S1 only</td>
+            <td>Ran via in-harness <code>python-search-fallback</code>.</td>
           </tr>
           <tr>
             <td><strong>Flat-MD Search</strong></td>
-            <td>Local flat markdown search</td>
-            <td>S1, S3</td>
-            <td>Unsupported</td>
-            <td>Fast, zero-LLM baseline (86.1% S1, 86.8% S3, 41.2 s); 100% X8 erasure and 100% coordination; Python regex fallback where <code>rg</code> absent.</td>
+            <td>In-harness MD</td>
+            <td>Local markdown regex/keyword search</td>
+            <td>S1</td>
+            <td>S1 only</td>
+            <td>Ran via in-harness <code>python-search-fallback</code>.</td>
           </tr>
           <tr>
-            <td><strong>Mem0</strong></td>
-            <td><code>mem0ai==2.2.1</code></td>
-            <td>S1, S2, S3</td>
+            <td><strong>ChromaDB</strong></td>
+            <td>Vector DB</td>
+            <td><code>chromadb==1.5.9</code></td>
+            <td>S1, S2</td>
             <td>Harness</td>
-            <td>Solid S1 (83.3%) and S3 (84.2%), drops in S2 (71.0%): speaker attribution falls to 25.0% on X6 (+75 pp penalty) and collateral records lost on X8 (33–67%).</td>
-          </tr>
-          <tr>
-            <td><strong>Hindsight</strong></td>
-            <td><code>hindsight-api-slim==1.3.2</code> + <code>hindsight-client==1.3.2</code></td>
-            <td>S1, S2, S3</td>
-            <td>Harness</td>
-            <td>Strong S2 retrieval/attribution (84.2%, X6=100%), but lossy consolidation degrades X8 erasure (0.0% S1, 60.0% S2) at $0.238/run S1.</td>
+            <td>S2 separates team and private collections in caller/harness code; 0/5 privacy leaks.</td>
           </tr>
           <tr>
             <td><strong>LangMem</strong></td>
-            <td><code>langmem==0.0.30</code> (<code>langgraph==1.3.3</code>)</td>
-            <td>S1, S2, S3</td>
+            <td>Agent Store</td>
+            <td><code>langmem==0.0.30</code></td>
+            <td>S1, S2</td>
             <td>Harness</td>
-            <td>Fastest LLM memory engine (36.1 s S1, $0.014/run); strong S1/S3 erasure (100%), but drops on X6 attribution (25.0% S2) and X7 handoff (50.0%).</td>
+            <td>Direct <code>BaseStore.put</code> on ingest; LLM extractor runs only via agent tools; 0/5 privacy leaks.</td>
           </tr>
           <tr>
-            <td><strong>GraphRAG</strong></td>
-            <td><code>graphrag==3.3.0</code> (isolated venv)</td>
-            <td>S1, S3</td>
-            <td>Unsupported</td>
-            <td>Highest engine cost ($0.488/run, 75.0 LLM calls); default <code>use_lcc=True</code> drops isolated entities, global summaries cause +21 pp S1 / +22 pp S3 multiplayer penalty, no delete API (0.0% X8).</td>
+            <td><strong>Mem0</strong></td>
+            <td>LLM Memory</td>
+            <td><code>mem0ai==2.2.1</code></td>
+            <td>S1, S2</td>
+            <td>Harness</td>
+            <td>Departure #10 prefixes <code>f"{msg.name}: {msg.text}"</code> (pre-fix 0/5 X6 traces archived); optional <code>spacy</code> not installed; Qdrant + fastembed BM25; 0/5 privacy leaks.</td>
+          </tr>
+          <tr>
+            <td><strong>OpenViking</strong></td>
+            <td>Context DB</td>
+            <td><code>openviking==0.5.8</code> / <code>sdk==0.1.23</code></td>
+            <td>S1, S2</td>
+            <td><strong>Server</strong></td>
+            <td>Native multi-tenant API-key + ACL server; S2 team threads under shared resources; 0/5 privacy leaks (X5 composite task pass 20.0%).</td>
+          </tr>
+          <tr>
+            <td><strong>Cognee</strong></td>
+            <td>LLM Graph</td>
+            <td><code>cognee==1.6.12</code></td>
+            <td>S1, S2</td>
+            <td><strong>Server</strong></td>
+            <td>Native multi-user dataset ACLs; builds full graph via <code>cognify</code> but recalls via <code>SearchType.CHUNKS</code>; 0/5 privacy leaks (X5 composite task pass 60.0%).</td>
+          </tr>
+          <tr>
+            <td><strong>LightRAG</strong></td>
+            <td>LLM Graph</td>
+            <td><code>lightrag-hku==1.5.8</code></td>
+            <td>S1</td>
+            <td>S1 only</td>
+            <td>Local per-person graph + vector hybrid retrieval.</td>
+          </tr>
+          <tr>
+            <td><strong>Hindsight</strong></td>
+            <td>LLM Graph</td>
+            <td><code>hindsight-api-slim==1.3.2</code></td>
+            <td>S1, S2</td>
+            <td>Harness</td>
+            <td>Read-only <code>pg0/installation</code> binary cache symlink (isolated per-run DB clusters) + 7,200 s settle timeout; 0/5 privacy leaks.</td>
           </tr>
           <tr>
             <td><strong>Graphiti</strong></td>
-            <td><code>graphiti-core[relate]==0.32.1</code></td>
-            <td>S1, S2, S3</td>
+            <td>LLM Graph</td>
+            <td><code>graphiti-core==0.32.1</code></td>
+            <td>S1, S2</td>
             <td>Harness</td>
-            <td>Slowest ingestion (291.1 s S1, 319.5 s wall); extracts single-entity policy facts into <code>EntityNode.summary</code> with 0 binary edges, so default <code>EDGE_HYBRID_SEARCH_RRF</code> returns 50.8% empty recalls (47.2% S1, 0.0% X3/X8).</td>
+            <td>Default edge-only RRF search recipe; misses single-entity summaries without binary edges; 0/5 privacy leaks.</td>
+          </tr>
+          <tr>
+            <td><strong>GraphRAG</strong></td>
+            <td>LLM Graph</td>
+            <td><code>graphrag==3.3.0</code></td>
+            <td>S1</td>
+            <td>S1 only</td>
+            <td>Isolated venv; no per-doc delete API (0% X8); 5 mirror snapshots logged <code>ValueError: No relationships detected</code>.</td>
           </tr>
         </tbody>
       </table>
     </div>
-
-    <h2>Excluded &amp; Calibration Arms</h2>
-    <ul>
-      <li><strong><code>qmd</code> (Excluded):</strong> Omitted rather than falling back to a synthetic keyword search because its local GGUF model download was not used.</li>
-      <li><strong>Calibration Controls:</strong> <code>Oracle</code> (91.7% S1, 97.4% S2, 89.5% S3), <code>Lock Control</code> (15/15 = 100.0% COORD), <code>Shared Artifacts Only</code> (16.7% S1, 15.8% S2/S3), and <code>No Memory</code> (2.8% S1/S3, 2.6% S2).</li>
-    </ul>
-
-    <h2>Submitting a New Adapter</h2>
-    <p>
-      See <a href="https://github.com/Vibernt/TeamMemBench/blob/main/v2/ADAPTER_SPEC.md"><code>v2/ADAPTER_SPEC.md</code></a>
-      for the full adapter contract, mandatory departures block, snapshot/restore semantics, and isolated venv support via <code>--cell-python</code>.
-    </p>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>TeamMemBench v2 · MIT License · Commit <code>165cf6b</code> · <a href="assets/teammembench-paper.pdf">Paper (PDF)</a></p>
-      <p>Competing interests: The author is developing a memory product (Prill, not released and not evaluated here) at Vibernt.</p>
+      <p>TeamMemBench v2-Hard · MIT License · Audited at <code>837eade</code> · <a href="https://github.com/Vibernt/TeamMemBench/blob/main/v2/ADAPTER_SPEC.md">Adapter Spec</a></p>
+      <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research.</p>
     </div>
   </footer>
   <script src="app.js" defer></script>

@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This specification describes TeamMemBench v1 (`4d7f6c3`, Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`) and is superseded by **TeamMemBench v2 (`v2-Hard`)** (45 templates across 5 tracks + shared 250-record corpus). See [`README.md`](README.md), [`paper/main.pdf`](paper/main.pdf), and [`v2/README.md`](v2/README.md).
+
 # TeamMemBench Specification (`v1`)
 
 This document defines the normative design of **TeamMemBench** — an open **multi-player enterprise agent memory benchmark** across **coding**, **QA & release ops**, and **multi-person team conversations & planning**: task tracks, enterprise failure axes, workspace & CLI harness anti-contamination isolation, background distractors, atomic checkpoint/resume, execution parity, and cryptographic reproducibility.

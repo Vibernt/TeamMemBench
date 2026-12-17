@@ -1,3 +1,5 @@
+> **v1.0.0 Legacy Document (Archived):** This self-check report covers TeamMemBench v1 (`4d7f6c3`, 150 v1 tasks) and is superseded by **TeamMemBench v2 (`v2-Hard`)** (`lint v2/templates_hard` + `calibrate v2/templates_hard`). See [`README.md`](README.md) and [`paper/main.pdf`](paper/main.pdf).
+
 # TeamMemBench Self-Check Report ($0 Deterministic Verification)
 
 - **Date:** 2026-12-09
