@@ -108,6 +108,7 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | --- | --- | --- | --- | --- | --- | --- |
 | chroma | Vector and hybrid | chromadb | yes | yes | yes | one Chroma server; tenant per org, collection per scope (private:<person>, team) |
 | langmem | Vector and hybrid | langmem + langgraph store | yes | yes | yes | shared LangGraph store (Postgres); namespace (org, team) and (org, user, <person>) |
+| ai_memory_book | Local lexical | ai-memory-book (local SQLite FTS5) | yes | no | yes | not run: local books have no multi-user ACL server |
 | qmd | Vector and hybrid | qmd (real package, tobi/qmd) | yes | no | yes | not run: single-user local index over markdown collections |
 | flat_md_rg | Markdown and session logs | files + ripgrep | yes | no | yes | not run: a shared folder is S1 through git |
 | harness_auto_md | Markdown and session logs | AGENTS.md / CLAUDE.md conventions | yes | no | yes | not run: files live in each person's checkout |
@@ -209,3 +210,30 @@ The paper's appendix reprints every block.
   lightrag (no private scope inside a workspace) do not. Maintainers may still propose a team-scope-only variant.
 - **Letta:** represented only by Letta Code with MemFS (§6.2); the retired V1 server is not included.
 - **Agent turn limit and session time cap** values are set in the preregistration.
+
+## 11. AI-Memory-Book local adapter
+
+Install the [source snapshot](https://github.com/Afloat16/AI-Memory-Book/tree/09a77dfa1107baf5f90c1cea29a0f60d9308046e)
+with Python 3.12, SQLite FTS5 and a C compiler. Pin the Git revision because multiple development
+snapshots share the same package version.
+
+```sh
+MEMORY_BOOK_BUILD_NATIVE=1 python -m pip install \
+  'ai-memory-book @ git+https://github.com/Afloat16/AI-Memory-Book.git@09a77dfa1107baf5f90c1cea29a0f60d9308046e'
+MEMORY_BOOK_TEXT_BACKEND=native python -m pytest -q tests/test_v2_ai_memory_book.py tests/test_v2_contract.py
+```
+
+The system key is `ai_memory_book`. S1 and S3 use one SQLite file per active person. S3's shared documents
+remain under the harness. There is no S2 deployment or per-user server ACL claim. Direct Git installs
+are checked against the pin. For an offline wheel, verify its source independently before installation.
+The adapter reports the package version, declared pin, detected VCS revision when available and actual
+text backend. It requires no embedding, extraction, inference or provider credentials. Benchmark agents
+are separate and can incur costs.
+
+The adapter ingests the supplied record text unchanged. Session ID and creation time come from the record
+ID and written time. Only a project already in a structured header is also mapped to the native project
+field. Other envelope fields remain in structured text. Conversations use native message lists with speaker
+and time in the text. Recall returns the engine's excerpts and source references. A returned ID identifies
+the whole session, so revision and deletion affect all its pages. There is no automatic expiry. Per-call
+connections add overhead. The provider's verified SQLite backup API preserves indexed snapshots, including
+the enterprise base fork. The adapter tests do not run a leaderboard matrix or establish an official score.

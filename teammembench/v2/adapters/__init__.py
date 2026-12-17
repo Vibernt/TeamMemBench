@@ -12,6 +12,10 @@ from teammembench.v2.backend import MemoryBackendV2
 
 
 def factory(system: str) -> Callable[[], MemoryBackendV2]:
+    if system == "ai_memory_book":
+        from teammembench.v2.adapters.ai_memory_book import AIMemoryBookBackend
+
+        return AIMemoryBookBackend
     if system == "chroma":
         from teammembench.v2.adapters.chroma import ChromaBackend
 
