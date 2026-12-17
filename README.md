@@ -4,6 +4,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![v1.0.0 Zenodo DOI](https://img.shields.io/badge/Zenodo%20v1.0.0-10.5281%2Fzenodo.25118320-0f766e.svg)](https://doi.org/10.5281/zenodo.25118320)
+[![Docs & Leaderboard](https://img.shields.io/badge/Docs-GitHub%20Pages-1e40af.svg)](https://vibernt.github.io/TeamMemBench/)
+[![Contributing via PR](https://img.shields.io/badge/Contributions-Pull%20Requests-0f766e.svg)](CONTRIBUTING.md)
 
 > **Supersedes TeamMemBench v1 (`4d7f6c3`):** TeamMemBench v2 (`v2-Hard`) resolves three of the four v1 code-level confounds documented in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (unsolvable v1 concurrency prompts, asymmetric `valid_to` adapter exposure, and stdlib stand-ins labeled as external tools) and removes the 120 s session cap while separating pre-session snapshot build time from live latency. **Still open:** `engine_shim.py` continues to invoke `claude -p` per extraction call with JSON-schema tool-call emulation rather than native HTTPS API calls (see [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) and Section 7.3 of [`paper/main.pdf`](paper/main.pdf)).
 >
@@ -116,8 +118,18 @@ uv run --no-project --with matplotlib python paper/generate_figures.py
 
 ---
 
+## Contributing & Submitting Systems (Pull Requests)
+
+All new memory-system adapters, leaderboard/benchmark submissions, hard task templates, and grader improvements are submitted via **Pull Requests** to [`Vibernt/TeamMemBench`](https://github.com/Vibernt/TeamMemBench). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full submission workflow, the 5 Mandatory Benchmark Fairness & Verification Gates, and the PR checklist.
+
+## Public Verification Bundle & Artifact Mirrors
+
+- **Cloudflare R2 Public Mirror (live):** [`SHA256SUMS.txt`](https://pub-7fae3e4db1ab4cd49b9228dad685b922.r2.dev/teammembench/v2-hard/SHA256SUMS.txt) (complete scrubbed 1,605-run + 10 pre-fix Mem0 + 51 base-meta verification bundle) · [`main.pdf`](https://pub-7fae3e4db1ab4cd49b9228dad685b922.r2.dev/teammembench/v2-hard/main.pdf) (Paper v2 PDF)
+- **Zenodo Archive:** TeamMemBench v1.0.0 is permanently archived at Zenodo v1.0.0 DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320); TeamMemBench v2.0.0 DOI is currently being minted and will be added to [`CITATION.cff`](CITATION.cff) and this README once published.
+
 ## Repository Map
 
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Pull Request contribution guidelines, 5 Fairness & Verification Gates, and submission checklist ([`.github/pull_request_template.md`](.github/pull_request_template.md)).
 - [`paper/main.pdf`](paper/main.pdf) — TeamMemBench v2 research paper ([`main.tex`](paper/main.tex), [`refs.bib`](paper/refs.bib), [`generate_figures.py`](paper/generate_figures.py)).
 - [`paper/data/`](paper/data/v2_hard_report.md) — Scrubbed, tracked aggregate outputs from the audited 1,605-run v2-Hard release: [`v2_hard_report.md`](paper/data/v2_hard_report.md), [`v2_hard_aggregate.json`](paper/data/v2_hard_aggregate.json), [`v2_hard_plan.json`](paper/data/v2_hard_plan.json), and [`v2_hard_base_corpus_costs.json`](paper/data/v2_hard_base_corpus_costs.json).
 - [`paper/figures/`](paper/figures/fig1_s1_s2_pooled.svg) — Publication-grade vector PDF/SVG figures generated dynamically from `paper/data/`.
@@ -128,7 +140,7 @@ uv run --no-project --with matplotlib python paper/generate_figures.py
 
 ## Citation
 
-TeamMemBench v1.0.0 is archived under its v1.0.0 Zenodo DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320). Version 2.0.0 will receive its own Zenodo version DOI upon public release (omitted from the v2 BibTeX and [`CITATION.cff`](CITATION.cff) until minted).
+TeamMemBench v1.0.0 is archived under its v1.0.0 Zenodo DOI [`10.5281/zenodo.25118320`](https://doi.org/10.5281/zenodo.25118320). Version 2.0.0 DOI is currently being minted and will be added to the v2 BibTeX and [`CITATION.cff`](CITATION.cff) once published.
 
 ```bibtex
 @misc{nand2026teammembenchv2,
