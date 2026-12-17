@@ -149,9 +149,10 @@ def make_fig1(agg: dict) -> None:
         bars[0].set_linewidth(0.6)
         bars[-1].set_color("#94a3b8")
 
+        sys_max = max(r for c, r in zip(order, rates) if c not in ("oracle", "shared_artifacts_only"))
         for idx, (r, h) in enumerate(zip(rates, hi)):
             label_x = min(103.5, r + h + 2.0) if r > 0 else 2.2
-            weight = "bold" if order[idx] in ("oracle", "cognee", "harness_auto_md", "openviking", "chroma") else "normal"
+            weight = "bold" if (order[idx] == "oracle" or (order[idx] != "shared_artifacts_only" and abs(r - sys_max) < 1e-6)) else "normal"
             ax.text(label_x, idx, f"{r:.1f}%", va="center", ha="left", fontsize=7.4, color="#0f172a", fontweight=weight)
 
         ax.set_yticks(y)
@@ -216,7 +217,7 @@ def make_fig2(agg: dict) -> None:
         ax.set_yticklabels([DISPLAY[c] for c in order])
         ax.invert_yaxis()
         ax.set_xlim(-14, 90)
-        ax.set_xlabel("Multiplayer Penalty: Mirror − Multiplayer (pp)  [95% CI]")
+        ax.set_xlabel("Self-Note Control Gap: Mirror − Team (pp)  [95% CI]")
         ax.set_title(title, pad=8)
         ax.grid(axis="x", linestyle="--", alpha=0.7, zorder=0)
 
@@ -224,7 +225,7 @@ def make_fig2(agg: dict) -> None:
     plot_pen(ax2, s2_order, "S2", sig_s2, f"Setup S2: {len(sig_s2)}/{len(S2_SYSTEMS)} Holm-Significant (p < 0.05)")
 
     handles = [
-        mpatches.Patch(color="#dc2626", alpha=0.86, label="Holm-significant penalty (p < 0.05, *)"),
+        mpatches.Patch(color="#dc2626", alpha=0.86, label="Holm-significant gap (p < 0.05, *)"),
         mpatches.Patch(facecolor="#94a3b8", hatch="///", edgecolor="#475569", label="Not statistically significant (n.s.)"),
     ]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.05))

@@ -1,33 +1,29 @@
-# TeamMemBench v2 work area
+# TeamMemBench v2 (`v2-Hard`) Work Area
 
-v2 is a corrected, fairer revision of v1, to be published as a new version of the same Zenodo record. It measures
-whether a memory setup lets a team of people and agents work correctly together, and how much worse each system does
-with a team than with one user. The v1 problems it fixes are listed in [`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md).
+**Status:** All **1,605 runs** (`1,725` agent sessions, `3,239` deterministic assertions, `0` LLM judge calls, `0` agent-session harness failures) of **TeamMemBench v2 (`v2-Hard`)** are complete — executed through commit `837eade`, aggregated and released on branch `v2-hard` (`v2.0.0-rc1`).
 
-To pick this up on another machine, start with [`LOCAL_HANDOFF.md`](LOCAL_HANDOFF.md).
+For full results, methodology, and disclosures, see the root [`README.md`](../README.md), the paper [`paper/main.pdf`](../paper/main.pdf), and [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md).
 
-The work runs in five phases. Each phase ends at a gate that must pass before the next phase begins.
+## Phase Status (Actual Record)
 
-| Phase | Gate | Status |
+| Phase | Original Draft Plan | Actual v2-Hard Outcome |
 | --- | --- | --- |
-| 0. Contain v1 | No public page states v1's A2, A6 or cost claims without the note | Repo and docs edits done; Zenodo, vibernt.ai and investor notes pending ([texts](phase0/EXTERNAL_TEXTS.md)) |
-| 1. Design and preregister | Preregistration public and timestamped | In progress (engineering started ahead of the Phase 0 gate; the Phase 1 gate is held until Phase 0 passes) |
-| 2. Build and calibrate | Oracle ≥ 95% per axis, no_memory near 0, lock_control passes coordination | Harness, arms, runner and a reference Chroma adapter built ahead of the gate; static calibration clean; no live runs yet |
-| 3. Maintainer review | Every adapter reviewed or the invitation logged as unanswered | Invitation text drafted ([review kit](phase3/MAINTAINER_REVIEW.md)) |
-| 4. Frozen run and release | `teammembench verify` passes on every released bundle | Not started |
+| 0. Contain v1 | Flag deprecated v1 claims across repo and docs | Complete in repo (`KNOWN_ISSUES.md`, legacy banners on root v1 docs); v1.0.0 remains archived at Zenodo v1.0.0 DOI `10.5281/zenodo.25118320`. |
+| 1. Design & draft preregistration | Freeze and register publicly before runs | **Deviation disclosed:** [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) remained an unfrozen draft (not publicly registered). All deviations are listed in Section 7.2 of [`paper/main.pdf`](../paper/main.pdf). |
+| 2. Build & calibrate | 9 upstream packages + 2 in-harness baselines + controls; Oracle ≥ 95%/axis; `no_memory` arm | **Complete with disclosed deviations:** 9 pinned upstream open-source packages (`chroma`, `cognee`, `graphiti`, `graphrag`, `hindsight`, `langmem`, `lightrag`, `mem0`, `openviking`) + 2 in-harness zero-LLM markdown baselines (`flat_md_rg`, `harness_auto_md`) + 3 controls (`oracle`, `lock_control`, `shared_artifacts_only`). Letta Code MemFS, `qmd`, and `no_memory` were omitted (`shared_artifacts_only` scores `0.0%` across 140 runs); Oracle achieved `97.5%` S1 / `100.0%` S2 (X7 S1 = `80.0%`, `qa_release.X7.01` retained). |
+| 3. Maintainer review | Invite maintainers of each upstream package | **Not conducted** prior to v2-Hard ([`phase3/MAINTAINER_REVIEW.md`](phase3/MAINTAINER_REVIEW.md) log is empty; disclosed in Section 7.2 of the paper). |
+| 4. v2-Hard execution & release staging | Run matrix, independent audit, publish bundle | **Complete (local staging on `v2-hard`):** 1,605 runs across 45 public `templates_hard` templates (no hidden ~20% split or external replication round), standalone SHA-256-verified archival bundle ready for Zenodo v2.0.0 deposit. |
 
 ## Contents
 
 | Path | What it is |
 | --- | --- |
-| [`LOCAL_HANDOFF.md`](LOCAL_HANDOFF.md) | Setup, commands, keys needed, phase status and open items for continuing locally |
-| [`SYSTEMS_SETUP.md`](SYSTEMS_SETUP.md) | Install, status, ingestion cost and open decisions for each memory-system adapter |
-| [`RUNNING.md`](RUNNING.md) | Running the matrix: pipeline stages, isolation, failures, run-count cuts |
-| [`phase0/EXTERNAL_TEXTS.md`](phase0/EXTERNAL_TEXTS.md) | Notes to paste into Zenodo, vibernt.ai and investor updates |
-| [`ADAPTER_SPEC.md`](ADAPTER_SPEC.md) | v2 tool contract, metadata every system receives, and deployment-setup mapping |
-| [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) | Draft preregistration for an independent registry, with open decisions marked |
-| [`templates/`](templates/) | v2 task templates (8 axes × 5 tracks, mirrors, coordination); two per cell so far (`<track>.json` is set 1, `<track>.set2.json` set 2) |
-| [`phase3/MAINTAINER_REVIEW.md`](phase3/MAINTAINER_REVIEW.md) | Maintainer invitation text and review log |
-| `../teammembench/docsws/` | Simulated docs workspace used by setup S3 and the document-collaboration track |
-| `../teammembench/v2/` | Template schema, linter, materialiser, grader, arms, runner, providers, CLI (`python -m teammembench.v2`) |
-| `../teammembench/v2/adapters/` | Real-package adapters (Chroma so far) |
+| [`build_hard_suite.py`](build_hard_suite.py) | Generates the 45-template `v2/templates_hard/` suite atop the shared 250-record `enterprise_v1` corpus |
+| [`templates_hard/`](templates_hard/) | The 45 public v2-Hard task templates (5 tracks × 8 axes + 5 external-ledger `COORD` races) |
+| [`facility.hard.toml`](facility.hard.toml) | Machine concurrency and setup configuration used for the v2-Hard matrix |
+| [`ADAPTER_SPEC.md`](ADAPTER_SPEC.md) | v2 tool contract, uniform `Envelope` metadata, and S1/S2 deployment mapping |
+| [`RUNNING.md`](RUNNING.md) | Pipeline stages, macOS `sandbox-exec` isolation, and matrix cuts |
+| [`SYSTEMS_SETUP.md`](SYSTEMS_SETUP.md) | Environment setup notes for pinned upstream packages (including isolated `graphrag` and `hindsight` venvs) |
+| [`PREREGISTRATION_DRAFT.md`](PREREGISTRATION_DRAFT.md) | Unfrozen draft preregistration (retained verbatim; all deviations disclosed in paper §7.2) |
+| [`phase3/MAINTAINER_REVIEW.md`](phase3/MAINTAINER_REVIEW.md) | Maintainer review kit (log empty; review not conducted prior to v2-Hard) |
+| [`../teammembench/v2/`](../teammembench/v2/__init__.py) | Harness, `sandbox-exec` isolation, `engine_shim.py`, deterministic grader, `aggregate.py`, and all adapters |

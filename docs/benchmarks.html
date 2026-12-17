@@ -33,7 +33,7 @@
   </header>
 
   <main id="main" class="container">
-    <p class="eyebrow">TeamMemBench v2-Hard · 1,605 Runs · 3,239 Deterministic Checks · 0 LLM Judges · Audited at 837eade</p>
+    <p class="eyebrow">TeamMemBench v2-Hard · 1,605 Runs · 3,239 Deterministic Checks · 0 LLM Judges · Executed through 837eade (v2.0.0-rc1)</p>
     <h1>Empirical Leaderboards (S1, S2, H1, Privacy &amp; COORD)</h1>
     <p class="lead">
       Every value below reconciles verbatim against <a href="assets/v2_hard_aggregate.json"><code>v2_hard_aggregate.json</code></a>
@@ -205,7 +205,7 @@
     </div>
     <p class="table-note">
       * Holm-significant H1 drop (<em>p</em> &lt; 0.05; 10,000 bootstrap resamples, min resolution ~1e-4).
-      Measured S2 X5 privacy leaks (<code>probe_absent</code>) are <strong>0/35 (100.0% pass)</strong> across all 7 S2 systems; S2 X5 task failures reflect the two-hop standing policy rather than privacy leaks.
+      Measured S2 X5 privacy leaks (<code>probe_absent</code>) are <strong>0/35 (100.0% pass)</strong> across all 7 S2 systems (for the 5 harness-scoped systems, this tests the harness namespace filter rather than server-side ACL enforcement); S2 X5 task failures reflect the two-hop standing policy rather than privacy leaks.
       † Mem0 reflects Departure #10 (pre-fix upstream <code>name</code>-drop: 27.5% S1, 30.0% S2).
       Cognee builds a full graph via <code>cognify</code> but recalls via <code>SearchType.CHUNKS</code>.
     </p>
@@ -221,9 +221,9 @@
 
     <h2>3. Paired Self-Note Control Gap (H1)</h2>
     <figure class="figure-frame">
-      <img src="assets/figures/fig2_multiplayer_penalty.svg" alt="Two-panel horizontal bar chart showing paired structured-only gap (mirror minus multiplayer) in Setup S1 (10/11 Holm-significant) and Setup S2 (6/7 Holm-significant).">
+      <img src="assets/figures/fig2_multiplayer_penalty.svg" alt="Two-panel horizontal bar chart showing paired structured-only gap (mirror minus team) in Setup S1 (10/11 Holm-significant) and Setup S2 (6/7 Holm-significant).">
       <figcaption>
-        <strong>Figure 4 — Structured-Only H1 Gap (<code>mirror</code> &minus; <code>multiplayer</code>, 95% Paired Bootstrap CIs).</strong>
+        <strong>Figure 2 (Paper Fig. 2) — Structured-Only H1 Gap (<code>mirror</code> &minus; <code>team</code>, 95% Paired Bootstrap CIs).</strong>
         On 7/8 axes the mirror uses <code>mirror.mode="override"</code> (collapsing multi-hop standing rules into keyword-aligned personal self-notes); S2 H1 reuses the 360 S1 mirror aliases. Graphiti is non-significant because its edge-only default search also scores only 40.0% on single-user mirrors.
       </figcaption>
     </figure>
@@ -259,13 +259,13 @@
       </table>
     </div>
     <p class="table-note">
-      All Bucket 2 dollar figures are conservative list-price equivalent USD ($0.80/$4.00 per M Haiku tokens, 1.0&times; cache-write rate) including per-call <code>claude -p</code> CLI-shim overhead. For systems whose five COORD snapshots do not invoke the extractor (<code>cognee</code>, <code>graphiti</code>, <code>graphrag</code>, <code>langmem</code>, <code>lightrag</code>, <code>mem0</code>), incremental engine means average over 90 S1 runs rather than 95.
+      All Bucket 2 dollar figures are lower-bound equivalent USD ($0.80/$4.00 per M Haiku tokens, 1.0&times; cache-write rate) including per-call <code>claude -p</code> CLI-shim overhead. For systems whose five COORD snapshots do not invoke the extractor (<code>cognee</code>, <code>graphiti</code>, <code>graphrag</code>, <code>langmem</code>, <code>lightrag</code>, <code>mem0</code>), incremental engine means average over 90 S1 runs rather than 95.
     </p>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>TeamMemBench v2-Hard · MIT License · Audited at <code>837eade</code> · <a href="assets/v2_hard_aggregate.json">Aggregate JSON</a></p>
+      <p>TeamMemBench v2-Hard · MIT License · Executed through <code>837eade</code>; aggregated &amp; released on <code>v2-hard</code> (<code>v2.0.0-rc1</code>) · <a href="assets/v2_hard_aggregate.json">Aggregate JSON</a></p>
       <p>Author: Vidhata Nand (<a href="https://orcid.org/0009-0004-8353-6595">ORCID 0009-0004-8353-6595</a>), Vibernt Research.</p>
     </div>
   </footer>

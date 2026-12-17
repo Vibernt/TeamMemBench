@@ -5,17 +5,17 @@
 **Competing interests:** the author is developing a memory product (Prill, not released, not evaluated here) at
 Vibernt.
 
-Each issue below was found by reading the code at commit `4d7f6c3`. None of the runs was repeated; the corrected
-results will come from the v2 frozen run.
+Each issue below was found by reading the code at commit `4d7f6c3`. None of the v1 runs was repeated; the corrected
+results came from the v2-Hard run (executed through `837eade`, aggregated and released on `v2-hard` / `v2.0.0-rc1`).
 
 ## Headline findings affected
 
-| v1 claim | What the code shows | Planned v2 fix |
+| v1 claim | What the code shows | v2-Hard resolution status |
 | --- | --- | --- |
-| 0/120 on concurrency (A6) | No adapter implements `coord_claim`. Agents work in separate git clones, and both get the same prompt to take "the lowest slot you believe is available". A collision is guaranteed whatever the memory system does. | Coordination moves to a separate capability table, run under each deployment setup, with a positive control (`lock_control`) that proves the task can be passed. |
-| Markdown and graph tools lose 50–70% on temporal supersession (A2) | `chroma_rag`, `langmem` and `mem0_oss` return `valid_to` to the agent; `qmd`, `claude_mem`, `graphify` and `graphrag` hard-code `valid_to=None`. Scores track this exactly (9/10 against 3–4/10). | Every system receives the same metadata, or the axis is run as two variants: raw text only, and structured. |
+| 0/120 on concurrency (A6) | No adapter implements `coord_claim`. Agents work in separate git clones, and both get the same prompt to take "the lowest slot you believe is available". A collision is guaranteed whatever the memory system does. | **Resolved in v2-Hard:** Coordination moved to a separate external-ledger `COORD` track with positive control `lock_control` (`100.0%` S1, `80.0%` S2). |
+| Markdown and graph tools lose 50–70% on temporal supersession (A2) | `chroma_rag`, `langmem` and `mem0_oss` return `valid_to` to the agent; `qmd`, `claude_mem`, `graphify` and `graphrag` hard-code `valid_to=None`. Scores track this exactly (9/10 against 3–4/10). | **Resolved in v2-Hard:** Every system receives identical `Envelope` metadata (`structured` + `raw` variants on X2). |
 | LLM memory engines cost more and score worse | Every LLM call spawns a `claude` CLI process (4 at a time); tool calling and JSON schemas are imitated by parsing text; a 120 s session cap applies. `lightrag` and `cognee` time out even on easy retrieval. | **Partially resolved in v2-Hard:** the 120 s session cap was removed and snapshot build time was separated from live wall time (eliminating all timeouts), **but `engine_shim.py` still spawns `claude -p` per call and emulates tool calls via a JSON-schema wrapper with text-parsing fallback** rather than native HTTPS API calls. This remaining confound is disclosed explicitly in `paper/main.pdf` §7.1 and §7.3. |
-| Index time alone misleads | Holds up; the latency breakdown is sound. | Kept. |
+| Index time alone misleads | Holds up; the latency breakdown is sound. | **Resolved / kept in v2-Hard:** Separate one-time 250-record base-corpus ingestion vs. per-task incremental delta accounting. |
 
 ## Other issues
 
