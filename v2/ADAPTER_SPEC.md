@@ -213,13 +213,13 @@ The paper's appendix reprints every block.
 
 ## 11. AI-Memory-Book local adapter
 
-Install the [source snapshot](https://github.com/Afloat16/AI-Memory-Book/tree/09a77dfa1107baf5f90c1cea29a0f60d9308046e)
+Install the [source snapshot](https://github.com/Afloat16/AI-Memory-Book/tree/aeb81a1e6021219d57b400f06710dee8f674cbd5)
 with Python 3.12, SQLite FTS5 and a C compiler. Pin the Git revision because multiple development
 snapshots share the same package version.
 
 ```sh
 MEMORY_BOOK_BUILD_NATIVE=1 python -m pip install \
-  'ai-memory-book @ git+https://github.com/Afloat16/AI-Memory-Book.git@09a77dfa1107baf5f90c1cea29a0f60d9308046e'
+  'ai-memory-book @ git+https://github.com/Afloat16/AI-Memory-Book.git@aeb81a1e6021219d57b400f06710dee8f674cbd5'
 MEMORY_BOOK_TEXT_BACKEND=native python -m pytest -q tests/test_v2_ai_memory_book.py tests/test_v2_contract.py
 ```
 

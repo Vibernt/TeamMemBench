@@ -1,5 +1,5 @@
 """SYSTEM: ai_memory_book   PACKAGE: ai-memory-book==0.14.0.dev1   SETUPS: S1, S3
-SETTINGS SOURCE: https://github.com/Afloat16/AI-Memory-Book/tree/09a77dfa1107baf5f90c1cea29a0f60d9308046e
+SETTINGS SOURCE: https://github.com/Afloat16/AI-Memory-Book/tree/aeb81a1e6021219d57b400f06710dee8f674cbd5
 DEPARTURES:
   1. One SQLite file per active person. One connection per call because SQLite connections are thread-bound.
      The underlying book uses its default segmentation, lexical retrieval and context budget.
@@ -24,7 +24,7 @@ from typing import Any
 from teammembench.v2.backend import Departure, Hit, Item, MemoryBackendV2, Message, UnsupportedOperation
 from teammembench.v2.contract import Envelope, RECALL_LIMIT_DEFAULT, render_header
 
-REVISION = "09a77dfa1107baf5f90c1cea29a0f60d9308046e"
+REVISION = "aeb81a1e6021219d57b400f06710dee8f674cbd5"
 DEFAULT_PROJECT = "TeamMemBench"
 
 
