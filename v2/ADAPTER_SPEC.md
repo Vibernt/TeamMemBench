@@ -177,6 +177,16 @@ benchmark's agent. These are marked "(own agent)" above and `runs_own_agent` in 
 | `oracle` | memory tools | `memory_recall` returns exactly the records the task needs, in the structured format, at most 12. Must reach at least 95% per axis or the task is revised |
 | `lock_control` | any arm's tools + lease tools | Coordination tasks only; proves they can be passed |
 
+### 7.1 Concurrency Semantics and Failure Accounting
+
+- **Conflicting writes & temporal supersession (`X2`, `X3`):** The grader evaluates end-state outcomes, never internal storage strategy (`teammembench/v2/grader.py`). Adapters are free to implement last-write-wins, bi-temporal graphs, conflict flags, or provenance-preserving retention; all systems receive identical `Envelope` fields (`written_at`, `valid_from`, `valid_to`, `supersedes`, `approval`, `trust`) in `structured` runs plus a `raw` body-only control on `X2`, and remain comparable in the same accuracy table as long as the agent resolves the active rule. In S2, `X5` is stratified architecturally (`s2_enforced_by="system"` vs. `"harness"`) alongside measured `probe_absent` privacy leaks.
+- **True concurrent multi-agent contention (`COORD`):** Concurrent two-agent races are reported in a separate capability table (`teammembench/v2/aggregate.py`), never blended into `X1`–`X8` accuracy. Both agents start behind a `threading.Barrier(2)` (`teammembench/v2/runner.py`) and claim resources through an append-only, non-locking external `ActionLedger` (`dispatch_claim` returning HTTP 200 without deduplication; `teammembench/v2/arms.py`). `_coord()` enforces zero collisions, zero silent drops, no duplicate registration, and valid resource range, anchored by positive control `lock_control`.
+- **Three-bucket failure accounting:**
+  1. **Mid-task adapter tool errors (`recall`/`remember`/`revise`/`delete`):** Caught by `ToolBox.call()` (`runner.py`), returned to the agent as `{"ok": false, "error": "<ExcType>: <msg>"}`, and logged in the trajectory. The session continues and is graded normally (resulting in a normal `fail` if end checks fail).
+  2. **Memory-system startup, ingest, restore, or crash errors (`SystemUnderTestError`):** Wrapped by `_as_system_error()` (`matrix.py`), recorded with `harness_failure=False`, `verdict={"outcome": "fail", "reason": "system error"}`, and full traceback—**counted as a system `fail` and never retried or silently excluded** (except fatal OAuth/API credential expiry, which is re-raised as a harness failure).
+  3. **External LLM provider / harness outages (`harness_failure=True`):** Retried up to `retries=2` (3 total attempts). Surviving failures are `excluded` (`reason="harness_failure"`) from primary pass rates (`judge.py`) **and** reported transparently alongside `rate_harness_failures_as_fail` (sensitivity analysis counting them as fails) and raw `counts` in `aggregate.json`.
+- **Turn & timeout policy:** v2-Hard runs with `max_turns=40` and `time_cap_s=None` (no wall-clock session cap, eliminating v1's 120 s timeout confound). Individual agent `run_command` shell calls time out at 60 s (`runner.py`) and `command_exit` grader checks at 120 s (`grader.py`).
+
 ## 8. Departures log
 
 Every adapter starts with a block like this, and `describe()["departures"]` returns the same list.
