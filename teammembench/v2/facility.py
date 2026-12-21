@@ -39,6 +39,8 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
     "oracle": LIGHT, "no_memory": LIGHT, "shared_artifacts_only": LIGHT, "lock_control": LIGHT, "test-store": LIGHT,
     "flat_md_rg": {"cpu": 0.3, "memory_gb": 0.3},
     "harness_auto_md": {"cpu": 0.3, "memory_gb": 0.3},
+    "plain_bm25": {"cpu": 0.3, "memory_gb": 0.3},
+    "plain_bm25_flat": {"cpu": 0.3, "memory_gb": 0.3},
     "chroma": {"cpu": 1.0, "memory_gb": 1.0},  # local embedding model in-process
     "qmd": {"cpu": 2.0, "memory_gb": 3.0},  # local embedding + reranking models
     "claude_mem": {"cpu": 0.5, "memory_gb": 1.0},

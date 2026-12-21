@@ -214,3 +214,13 @@ numbers are reported beside ours.
 
 Corpus, graders, adapters, harness, every run bundle and the analysis notebooks are released so `teammembench verify`
 works on the published results.
+
+---
+
+## Post-Release v2.1 Addendum (Dated 2026-12-21 — Post-Preregistration Extension)
+
+The draft preregistration record above is preserved verbatim as the historical pre-v2.0.0 baseline (see `README.md` Mandatory Methodological Disclosures for all v2.0.0 deviations). On `2026-12-21`, after the archival release of TeamMemBench v2.0.0 (`10.5281/zenodo.25315929`), the following **post-preregistration v2.1 diagnostic extensions** were added without altering any v2.0.0 template, run bundle, or primary metric:
+
+1. **Multiplicative Governance Metric (`gov_score`, *GateMem*):** `aggregate.py` reports `gov_score = utility * (1.0 - access_violation_rate) * (1.0 - forgetting_failure_rate)` alongside `pooled_rate` and `overall` (`SCORING.md` §4.1).
+2. **Non-Neural Lexical BM25 Baseline (`plain_bm25`, *GroupMemBench*):** Standard Okapi BM25 (`k1=1.5, b=0.75`) adapter (`teammembench/v2/adapters/plain_bm25.py`) receiving byte-identical `Envelope` inputs and metadata across `S1`, `S2`, and `S3` (with optional unscoped negative control `plain_bm25_flat` excluded from `--systems all`).
+3. **Diagnostic Ontology & Governance Slices (`v2/templates_v2_1_diagnostic/`):** Eight deterministic templates (2 per failure mode: *GateMem* indirect existence-leak probes, *GroupMemBench* cross-role vocabulary collisions, *COLLABMEM* cross-teammate supersession reversals, and *CoMemBench* sibling-branch noise isolation), verified at 100% positive-control `oracle` solvability (`slices/v2_1_ontology_governance_diagnostic.json`).

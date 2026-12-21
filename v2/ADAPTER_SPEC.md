@@ -112,6 +112,7 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | qmd | Vector and hybrid | qmd (real package, tobi/qmd) | yes | no | yes | not run: single-user local index over markdown collections |
 | flat_md_rg | Markdown and session logs | files + ripgrep | yes | no | yes | not run: a shared folder is S1 through git |
 | harness_auto_md | Markdown and session logs | AGENTS.md / CLAUDE.md conventions | yes | no | yes | not run: files live in each person's checkout |
+| plain_bm25 | Lexical non-neural baseline | in-harness Okapi BM25 (k1=1.5, b=0.75) | yes | yes | yes | in-process Okapi BM25 store; partition per scope (private-<person>, team) |
 | claude_mem | Markdown and session logs | claude-mem (real package) | to confirm | no | to confirm | not run: local per-user worker |
 | mem0 | LLM extraction and graphs | mem0ai (OSS) | yes | yes | yes | one mem0 OSS server; user_id per person, agent_id per agent, team memory under a shared user_id |
 | graphrag | LLM extraction and graphs | graphrag (Microsoft, real package) | yes | no | yes | not run: a library and batch indexing CLI with no server or per-user access |
@@ -138,6 +139,8 @@ adapter only ever queries the agent's own and the team's scopes).
 | --- | --- | --- | --- | --- | --- |
 | chroma | yes | `chroma run` server, HttpClient; no built-in auth since v1.0 (proxy recommended) | multi-user primitive | harness | [1](https://docs.trychroma.com/docs/run-chroma/client-server) [2](https://docs.trychroma.com/reference/server-env-vars.md) [3](https://cookbook.chromadb.dev/security/auth-1.0.x) |
 | langmem | yes | no server of its own; LangGraph PostgresStore shared by every agent (MIT) | documented team feature | harness | [1](https://raw.githubusercontent.com/langchain-ai/langmem/main/docs/docs/guides/memory_tools.md) [2](https://docs.langchain.com/langsmith/store-auth) |
+| ai_memory_book | no | — | — | — | [1](https://github.com/Afloat16/AI-Memory-Book) |
+| plain_bm25 | yes | in-process Python Okapi BM25 store (no standalone network server; harness-partitioned scopes) | harness composition | harness | [1](https://trec.nist.gov/pubs/trec3/papers/city.ps.gz) |
 | mem0 | yes | self-hosted FastAPI server + dashboard (Docker, Postgres/pgvector), auth on by default | harness composition | harness | [1](https://raw.githubusercontent.com/mem0ai/mem0/main/server/README.md) [2](https://raw.githubusercontent.com/mem0ai/mem0/main/server/main.py) [3](https://raw.githubusercontent.com/mem0ai/mem0/main/server/auth.py) |
 | graphrag | no | — | — | — | [1](https://raw.githubusercontent.com/microsoft/graphrag/main/README.md) |
 | lightrag | no | — | — | — | [1](https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md) [2](https://github.com/HKUDS/LightRAG/issues/2220) |
@@ -177,6 +180,7 @@ benchmark's agent. These are marked "(own agent)" above and `runs_own_agent` in 
 | `shared_artifacts_only` | repo and docs tools | No memory system; the agent reads the team's shared files. The bar that matters to teams |
 | `oracle` | memory tools | `memory_recall` returns exactly the records the task needs, in the structured format, at most 12. Must reach at least 95% per axis or the task is revised |
 | `lock_control` | any arm's tools + lease tools | Coordination tasks only; proves they can be passed |
+| `plain_bm25` | memory tools | Non-neural Okapi BM25 (`k1=1.5, b=0.75`) lexical baseline (v2.1 extension, GroupMemBench convention). Indexes byte-identical `Envelope` text and metadata across S1, S2 (scope-partitioned `team` + `private-<person>` with visible-only IDF), and S3. An optional diagnostic negative control `plain_bm25_flat` pools S2 without scope filtering (never included in `--systems all`) |
 
 ### 7.1 Concurrency Semantics and Failure Accounting
 

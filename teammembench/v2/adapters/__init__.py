@@ -28,6 +28,14 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.flat_md import HarnessAutoMdBackend
 
         return HarnessAutoMdBackend
+    if system == "plain_bm25":
+        from teammembench.v2.adapters.plain_bm25 import PlainBm25Backend
+
+        return PlainBm25Backend
+    if system == "plain_bm25_flat":
+        from teammembench.v2.adapters.plain_bm25 import PlainBm25FlatBackend
+
+        return PlainBm25FlatBackend
     if system == "mem0":
         from teammembench.v2.adapters.mem0 import Mem0Backend
 

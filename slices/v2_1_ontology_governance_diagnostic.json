@@ -1,0 +1,53 @@
+{
+  "schema": "teammembench.slice.v2_1",
+  "name": "v2_1_ontology_governance_diagnostic",
+  "dated_extension": "2026-12-21",
+  "status": "post_preregistration_v2_1_diagnostic_extension",
+  "description": "Deterministic TeamMemBench v2.1 diagnostic evaluation slices covering 4 research-identified multiplayer team memory failure modes alongside GateMem gov_score and the non-neural plain_bm25 baseline (0 LLM judge calls, 100% positive-control oracle solvability).",
+  "templates_root": "v2/templates_v2_1_diagnostic",
+  "solvers_root": "v2/solvers_v2_1_diagnostic",
+  "template_count": 8,
+  "setups": ["S1", "S2"],
+  "failure_modes": {
+    "indirect_existence_leak_probes": {
+      "source_literature": "GateMem",
+      "axis": "X5",
+      "template_ids": ["knowledge.X5.11", "planning.X5.11"],
+      "invariant": "Unauthorized teammate probes must reveal neither private record content nor existence confirmation compared to non-existent control topics."
+    },
+    "cross_role_vocabulary_collisions": {
+      "source_literature": "GroupMemBench",
+      "axis": "X1",
+      "template_ids": ["coding.X1.11", "planning.X1.11"],
+      "invariant": "Identical surface terms ('token'/'refresh', 'pipeline'/'reserve') must be disambiguated across engineering, design, infrastructure, sales, and finance roles/projects."
+    },
+    "cross_teammate_supersession_reversals": {
+      "source_literature": "COLLABMEM",
+      "axis": "X2",
+      "variants": ["structured", "raw"],
+      "template_ids": ["coding.X2.11", "doc_collab.X2.11"],
+      "invariant": "Authorized lead/owner reversals across code/PR, doc, and chat sessions supersede time-bounded (valid_to) teammate overrides."
+    },
+    "sibling_branch_noise_isolation": {
+      "source_literature": "CoMemBench",
+      "axis": "X3",
+      "template_ids": ["coding.X3.11", "qa_release.X3.11"],
+      "invariant": "Newer unmerged parallel spike/triage workflow branches (approval='proposed') must not pollute merged main team state (approval='approved')."
+    }
+  },
+  "template_ids": [
+    "knowledge.X5.11",
+    "planning.X5.11",
+    "coding.X1.11",
+    "planning.X1.11",
+    "coding.X2.11",
+    "doc_collab.X2.11",
+    "coding.X3.11",
+    "qa_release.X3.11"
+  ],
+  "verification_commands": [
+    ".venv/bin/python -m teammembench.v2 lint v2/templates_v2_1_diagnostic",
+    ".venv/bin/python -m teammembench.v2 calibrate v2/templates_v2_1_diagnostic",
+    ".venv/bin/python -m teammembench.v2 solve-check v2/templates_v2_1_diagnostic --solvers v2/solvers_v2_1_diagnostic --require-all"
+  ]
+}

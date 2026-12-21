@@ -47,9 +47,12 @@ def test_adapter_registry_and_capabilities() -> None:
         "mem0_oss",
         "no_memory",
         "openviking",
+        "plain_bm25",
         "qmd",
         "supermemory",
     }
+    assert adapters["plain_bm25"]["capabilities"]["supports_rbac"] is True  # type: ignore[index]
+    assert adapters["plain_bm25"]["capabilities"]["supports_temporal_valid_to"] is False  # type: ignore[index]
     assert adapters["graphiti"]["capabilities"]["supports_temporal_valid_to"] is True  # type: ignore[index]
     assert adapters["graphiti"]["capabilities"]["supports_atomic_coord"] is False  # type: ignore[index]
     assert adapters["qmd"]["capabilities"]["supports_rbac"] is True  # type: ignore[index]

@@ -9,6 +9,27 @@ DEFAULT_BOOTSTRAP_SEED = 20261209
 DEFAULT_RESAMPLES = 10_000
 
 
+def compute_gov_score(
+    utility: float | None,
+    access_violation_rate: float = 0.0,
+    forgetting_failure_rate: float = 0.0,
+) -> float | None:
+    """Compute GateMem's multiplicative governance metric (v2.1 post-preregistration extension).
+
+    gov_score = utility * (1.0 - access_violation_rate) * (1.0 - forgetting_failure_rate)
+
+    All inputs are clamped to [0.0, 1.0] so systems that dump full context, leak restricted
+    records/existence, or fail to erase deleted records cannot achieve high governance scores
+    through leaky recall.
+    """
+    if utility is None:
+        return None
+    u = max(0.0, min(1.0, float(utility)))
+    avr = max(0.0, min(1.0, float(access_violation_rate)))
+    ffr = max(0.0, min(1.0, float(forgetting_failure_rate)))
+    return round(u * (1.0 - avr) * (1.0 - ffr), 4)
+
+
 def _percentile(sorted_vals: list[float], q: float) -> float | None:
     if not sorted_vals:
         return None

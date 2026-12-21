@@ -58,6 +58,7 @@ from teammembench.v2.templates import AXES, COORD, instantiate
 RUN_SCHEMA = "teammembench.run.v2"
 PLAN_SCHEMA = "teammembench.plan.v2"
 TEST_STORE = "test-store"  # harness test double: allowed in plans, never a benchmarked system
+DIAGNOSTIC_TEST_CELLS = ("plain_bm25_flat",)  # optional unscoped negative control for gov_score diagnostics
 CONTROL_CELLS = ("lock_control",)
 
 
@@ -191,7 +192,7 @@ def _has_docs(task: dict[str, Any]) -> bool:
 
 
 def cell_setups(cell: str) -> list[str]:
-    if cell in (TEST_STORE, *BASELINE_ARMS, *CONTROL_CELLS):
+    if cell in (TEST_STORE, *DIAGNOSTIC_TEST_CELLS, *BASELINE_ARMS, *CONTROL_CELLS):
         return list(SETUPS)
     return runnable_setups(cell)
 
@@ -199,7 +200,7 @@ def cell_setups(cell: str) -> list[str]:
 def plan(templates: Iterable[dict[str, Any]], cfg: PlanConfig) -> Plan:
     """Every run of the matrix, after the cuts. Deterministic: the same inputs give the same run ids."""
     for sysname in cfg.systems:
-        if sysname != TEST_STORE and system_entry(sysname).runs_own_agent:
+        if sysname not in (TEST_STORE, *DIAGNOSTIC_TEST_CELLS) and system_entry(sysname).runs_own_agent:
             raise ValueError(f"{sysname} runs its own agent loop; it needs the own-agent runner (not built yet) and is "
                              "reported separately, so it is not part of this matrix")
     runs: list[RunSpec] = []

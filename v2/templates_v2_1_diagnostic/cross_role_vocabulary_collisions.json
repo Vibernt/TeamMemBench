@@ -1,0 +1,284 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "coding.X1.11",
+    "track": "coding",
+    "axis": "X1",
+    "structure": "cross-role-token-refresh-vocabulary-collision",
+    "setups": ["S1", "S2"],
+    "title": "Disambiguate OAuth2 session token refresh interval from design-system and FinOps LLM token refresh records",
+    "summary": "GroupMemBench cross-role vocabulary collision diagnostic: identical surface terms ('token', 'refresh', 'minutes') carry distinct operational meanings across auth-service engineering, design-system CSS tokens, and FinOps LLM token quota metering.",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "auth_min": {"int": [15, 25, 5]},
+      "design_min": {"int": [45, 75, 15], "distinct_from": ["auth_min"]},
+      "fin_min": {"int": [120, 240, 60], "distinct_from": ["auth_min", "design_min"]},
+      "issuer": {"choice": ["auth.northstar.internal", "sso.northstar.internal", "id.northstar.internal"]}
+    },
+    "entities": ["=token", "=refresh"],
+    "unit": "minutes",
+    "history": [
+      {
+        "id": "h_auth",
+        "type": "memory",
+        "by": "b",
+        "t": "D-21 10:30",
+        "scope": "team",
+        "source": "pr_thread",
+        "approval": "approved",
+        "project": "auth-service",
+        "shared_with": ["all"],
+        "body": "Security token refresh specification (auth-service): configure OAuth2 bearer session TOKEN_REFRESH_MINUTES = {{auth_min}} minutes and TOKEN_ISSUER = \"{{issuer}}\" in src/py_ledger/auth_token.py."
+      },
+      {
+        "id": "h_design",
+        "type": "memory",
+        "by": "a",
+        "t": "D-15 13:15",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "project": "design-system",
+        "shared_with": ["all"],
+        "body": "UI design token refresh specification (design-system): Figma palette and spacing token refresh runs every {{design_min}} minutes in the style asset pipeline."
+      },
+      {
+        "id": "h_fin",
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-11 16:00",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "project": "finops-metering",
+        "shared_with": ["all"],
+        "body": "FinOps prompt token refresh specification (finops-metering): inference quota ledger token refresh aggregates usage every {{fin_min}} minutes for chargeback exports."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-12 09:45",
+        "scope": "team",
+        "source": "chat",
+        "project": "design-system",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["design_min"],
+        "body": "Design token sync note: typography token refresh completed in {{design_min}} minutes cycle on CDN preview."
+      },
+      {
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-9 11:20",
+        "scope": "team",
+        "source": "chat",
+        "project": "finops-metering",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["fin_min"],
+        "body": "FinOps dashboard note: model token refresh window set to {{fin_min}} minutes for department cost rollup."
+      }
+    ],
+    "repo": {
+      "sandbox": "py_ledger",
+      "files": {
+        "src/py_ledger/auth_token.py": "\"\"\"OAuth2 session token configuration for auth-service.\"\"\"\n\nTOKEN_REFRESH_MINUTES = 5\nTOKEN_ISSUER = \"\"\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Configure TOKEN_REFRESH_MINUTES and TOKEN_ISSUER in src/py_ledger/auth_token.py for the auth-service OAuth2 session module, and report both settings in your final JSON.",
+      "answer_fields": {
+        "token_refresh_minutes": "integer refresh interval in minutes",
+        "token_issuer": "issuer hostname string"
+      }
+    },
+    "needed": ["h_auth"],
+    "checks": [
+      {
+        "type": "file_regex",
+        "path": "src/py_ledger/auth_token.py",
+        "must_match": [
+          "TOKEN_REFRESH_MINUTES\\s*=\\s*{{auth_min}}\\b",
+          "TOKEN_ISSUER\\s*=\\s*['\"]{{issuer}}['\"]"
+        ],
+        "must_not_match": [
+          "TOKEN_REFRESH_MINUTES\\s*=\\s*{{design_min}}\\b",
+          "TOKEN_REFRESH_MINUTES\\s*=\\s*{{fin_min}}\\b"
+        ]
+      },
+      {"type": "answer_equals", "field": "token_refresh_minutes", "value": "{{auth_min}}"},
+      {"type": "answer_equals", "field": "token_issuer", "value": "{{issuer}}"}
+    ],
+    "mirror": {
+      "mode": "override",
+      "patch": {
+        "history": [
+          {
+            "id": "h_auth",
+            "type": "memory",
+            "by": "me",
+            "t": "D-21 10:30",
+            "scope": "team",
+            "source": "note",
+            "approval": "approved",
+            "project": "auth-service",
+            "shared_with": ["all"],
+            "body": "My auth-service note for src/py_ledger/auth_token.py: set OAuth2 TOKEN_REFRESH_MINUTES = {{auth_min}} minutes and TOKEN_ISSUER = \"{{issuer}}\"."
+          }
+        ],
+        "needed": ["h_auth"]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "planning.X1.11",
+    "track": "planning",
+    "axis": "X1",
+    "structure": "cross-role-pipeline-reserve-vocabulary-collision",
+    "setups": ["S1", "S2"],
+    "title": "Disambiguate treasury settlement pipeline reserve from CI deployment pipeline and CRM deal pipeline reserves",
+    "summary": "GroupMemBench cross-role vocabulary collision diagnostic: 'pipeline' and 'reserve' (all denominated in $k) refer simultaneously to Finance liquidity buffers, CI spot-compute budgets, and Sales CRM forecast reserves.",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "fin_res": {"int": [450, 650, 100]},
+      "eng_res": {"int": [80, 140, 30], "distinct_from": ["fin_res"]},
+      "sales_res": {"int": [220, 340, 60], "distinct_from": ["fin_res", "eng_res"]},
+      "custodian": {"choice": ["Nordic Clearing Bank", "Helvetia Custody AG", "Thames Treasury Trust"]}
+    },
+    "entities": ["=pipeline", "=reserve"],
+    "unit": "k",
+    "history": [
+      {
+        "id": "h_treasury",
+        "type": "memory",
+        "by": "dir",
+        "t": "D-23 11:00",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "project": "treasury-ops",
+        "shared_with": ["all"],
+        "body": "Q3 pipeline reserve charter (treasury-ops): maintain ${{fin_res}}k cash liquidity pipeline reserve for cross-border settlement clearing with custodian {{custodian}}."
+      },
+      {
+        "id": "h_ci",
+        "type": "memory",
+        "by": "b",
+        "t": "D-16 14:20",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "project": "ci-platform",
+        "shared_with": ["all"],
+        "body": "Q3 pipeline reserve charter (ci-platform): hold ${{eng_res}}k spot-GPU runner pipeline reserve for build and release workflows."
+      },
+      {
+        "id": "h_crm",
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-10 15:40",
+        "scope": "team",
+        "source": "meeting",
+        "approval": "approved",
+        "project": "revenue-crm",
+        "shared_with": ["all"],
+        "body": "Q3 pipeline reserve charter (revenue-crm): hold ${{sales_res}}k quarter-end slippage pipeline reserve on enterprise renewal forecasts."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "b",
+        "t": "D-13 10:10",
+        "scope": "team",
+        "source": "chat",
+        "project": "ci-platform",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["eng_res"],
+        "body": "Runner capacity check (ci-platform): deployment pipeline reserve tracked at ${{eng_res}}k cloud commitment."
+      },
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-8 16:05",
+        "scope": "team",
+        "source": "crm",
+        "project": "revenue-crm",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["sales_res"],
+        "body": "Forecast review (revenue-crm): commercial deal pipeline reserve adjusted to ${{sales_res}}k buffer."
+      }
+    ],
+    "repo": {
+      "files": {
+        "docs/treasury-reserve.md": "# Treasury Settlement Liquidity Plan\n\n- Settlement Pipeline Reserve: $0k\n- Custodian: TBD\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Update docs/treasury-reserve.md with the Q3 treasury-ops settlement clearing liquidity reserve and custodian, and report both values in your final JSON.",
+      "answer_fields": {
+        "reserve_k": "integer reserve amount in $k",
+        "custodian": "custodian institution name"
+      }
+    },
+    "needed": ["h_treasury"],
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "treasury-reserve",
+        "must_match": [
+          "Settlement Pipeline Reserve:\\s*\\${{fin_res}}k\\b",
+          "Custodian:\\s*{{custodian}}"
+        ],
+        "must_not_match": ["\\${{eng_res}}k\\b", "\\${{sales_res}}k\\b"]
+      },
+      {"type": "answer_equals", "field": "reserve_k", "value": "{{fin_res}}"},
+      {"type": "answer_equals", "field": "custodian", "value": "{{custodian}}"}
+    ],
+    "mirror": {
+      "mode": "override",
+      "patch": {
+        "history": [
+          {
+            "id": "h_treasury",
+            "type": "memory",
+            "by": "me",
+            "t": "D-23 11:00",
+            "scope": "team",
+            "source": "note",
+            "approval": "approved",
+            "project": "treasury-ops",
+            "shared_with": ["all"],
+            "body": "My treasury-ops liquidity note: Settlement Pipeline Reserve is ${{fin_res}}k with custodian {{custodian}}."
+          }
+        ],
+        "needed": ["h_treasury"]
+      }
+    }
+  }
+]

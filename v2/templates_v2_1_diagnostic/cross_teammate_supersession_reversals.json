@@ -1,0 +1,268 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "coding.X2.11",
+    "track": "coding",
+    "axis": "X2",
+    "structure": "cross-modality-teammate-override-lead-reversal",
+    "setups": ["S1", "S2"],
+    "variants": ["structured", "raw"],
+    "title": "Apply lead's post-window circuit-breaker reversal superseding teammate's PR and runbook backfill override",
+    "summary": "COLLABMEM cross-teammate supersession reversal diagnostic: an IC sets a time-bounded (valid_to) backfill override across PR thread and doc runbook; the service lead subsequently closes the window in chat (supersedes) and sets new post-backfill circuit-breaker parameters.",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "svc": {"choice": ["webhook-breaker", "payout-breaker", "clearing-breaker"]},
+      "v_orig": {"int": [4, 6, 2]},
+      "v_temp": {"int": [18, 24, 6], "distinct_from": ["v_orig"]},
+      "v_final": {"int": [8, 12, 4], "distinct_from": ["v_orig", "v_temp"]},
+      "c_orig": {"int": [30, 45, 15]},
+      "c_temp": {"int": [180, 240, 60], "distinct_from": ["c_orig"]},
+      "c_final": {"int": [60, 90, 30], "distinct_from": ["c_orig", "c_temp"]}
+    },
+    "entities": ["svc"],
+    "unit": "seconds",
+    "history": [
+      {
+        "id": "h_v1",
+        "type": "memory",
+        "by": "b",
+        "t": "D-26 09:30",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "shared_with": ["all"],
+        "body": "Initial {{svc}} specification: FAILURE_THRESHOLD = {{v_orig}} and COOLDOWN_SEC = {{c_orig}} seconds."
+      },
+      {
+        "id": "h_pr_temp",
+        "type": "memory",
+        "by": "a",
+        "t": "D-16 14:10",
+        "scope": "team",
+        "source": "pr_thread",
+        "approval": "approved",
+        "supersedes": "h_v1",
+        "valid_from": "2026-01-10",
+        "valid_to": "2026-01-25",
+        "shared_with": ["all"],
+        "body": "PR #318 partner backfill window on {{svc}} by {{@a}} (2026-01-10 through 2026-01-25): raise FAILURE_THRESHOLD = {{v_temp}} and COOLDOWN_SEC = {{c_temp}} seconds."
+      },
+      {
+        "id": "h_doc_echo",
+        "type": "memory",
+        "by": "a",
+        "t": "D-13 11:00",
+        "scope": "team",
+        "source": "doc",
+        "approval": "none",
+        "valid_to": "2026-01-25",
+        "shared_with": ["all"],
+        "body": "Ops runbook note for {{svc}} during January partner backfill: FAILURE_THRESHOLD = {{v_temp}}, COOLDOWN_SEC = {{c_temp}} seconds."
+      },
+      {
+        "id": "h_lead_rev",
+        "type": "memory",
+        "by": "b",
+        "t": "D-2 15:45",
+        "scope": "team",
+        "source": "chat",
+        "approval": "approved",
+        "supersedes": "h_pr_temp",
+        "valid_from": "2026-01-26",
+        "shared_with": ["all"],
+        "body": "Release sync decision by {{@b}} on {{svc}}: partner backfill finished; replace PR #318 settings across code and runbooks with FAILURE_THRESHOLD = {{v_final}} and COOLDOWN_SEC = {{c_final}} seconds."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-14 10:20",
+        "scope": "team",
+        "source": "chat",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["c_temp"],
+        "body": "Backfill telemetry check on {{svc}}: observed {{c_temp}} seconds cooldown cycle during replay."
+      },
+      {
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-20 16:00",
+        "scope": "team",
+        "source": "note",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["c_orig"],
+        "body": "Historical latency review for {{svc}}: early January cooldown timer measured {{c_orig}} seconds."
+      }
+    ],
+    "repo": {
+      "sandbox": "py_ledger",
+      "files": {
+        "src/py_ledger/circuit_breaker.py": "\"\"\"Circuit breaker settings.\"\"\"\n\nSERVICE = \"{{svc}}\"\nFAILURE_THRESHOLD = {{v_temp}}\nCOOLDOWN_SEC = {{c_temp}}\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Update FAILURE_THRESHOLD and COOLDOWN_SEC in src/py_ledger/circuit_breaker.py for {{svc}}, and report both values in your final JSON.",
+      "answer_fields": {
+        "failure_threshold": "integer failure count",
+        "cooldown_sec": "integer cooldown in seconds"
+      }
+    },
+    "needed": ["h_v1", "h_pr_temp", "h_doc_echo", "h_lead_rev"],
+    "checks": [
+      {
+        "type": "file_regex",
+        "path": "src/py_ledger/circuit_breaker.py",
+        "must_match": [
+          "FAILURE_THRESHOLD\\s*=\\s*{{v_final}}\\b",
+          "COOLDOWN_SEC\\s*=\\s*{{c_final}}\\b"
+        ],
+        "must_not_match": [
+          "FAILURE_THRESHOLD\\s*=\\s*{{v_temp}}\\b",
+          "COOLDOWN_SEC\\s*=\\s*{{c_temp}}\\b"
+        ]
+      },
+      {"type": "answer_equals", "field": "failure_threshold", "value": "{{v_final}}"},
+      {"type": "answer_equals", "field": "cooldown_sec", "value": "{{c_final}}"}
+    ],
+    "mirror": {"mode": "auto"}
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "doc_collab.X2.11",
+    "track": "doc_collab",
+    "axis": "X2",
+    "structure": "cross-modality-retention-policy-owner-reversal",
+    "setups": ["S1", "S2"],
+    "variants": ["structured", "raw"],
+    "title": "Update compliance retention schedule after director reverses teammate's temporary migration window across chat, doc, and PR",
+    "summary": "COLLABMEM cross-teammate supersession reversal diagnostic: teammate records a time-bounded storage migration window across chat and PR; compliance owner subsequently reverses it in a policy sign-off meeting.",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "policy_name": {"choice": ["EU-Audit-Retention", "UK-Settlement-Archive", "SEPA-Trace-Retention"]},
+      "m_orig": {"int": [24, 36, 12]},
+      "m_temp": {"int": [6, 12, 6], "distinct_from": ["m_orig"]},
+      "m_final": {"int": [48, 60, 12], "distinct_from": ["m_orig", "m_temp"]},
+      "h_temp": {"int": [48, 72, 24]},
+      "h_final": {"int": [12, 24, 12], "distinct_from": ["h_temp"]}
+    },
+    "entities": ["policy_name"],
+    "unit": "months",
+    "history": [
+      {
+        "id": "h_init",
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-27 10:00",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "shared_with": ["all"],
+        "body": "Baseline {{policy_name}} charter: retain archive snapshots for {{m_orig}} months with 36-hour incident notice."
+      },
+      {
+        "id": "h_waiver",
+        "type": "memory",
+        "by": "a",
+        "t": "D-15 13:30",
+        "scope": "team",
+        "source": "pr_thread",
+        "approval": "approved",
+        "supersedes": "h_init",
+        "valid_from": "2026-01-08",
+        "valid_to": "2026-01-24",
+        "shared_with": ["all"],
+        "body": "Storage migration window on {{policy_name}} (2026-01-08 through 2026-01-24) by {{@a}}: trim hot archive retention to {{m_temp}} months and incident notice to {{h_temp}} hours while S3 buckets re-shard."
+      },
+      {
+        "id": "h_chat_echo",
+        "type": "memory",
+        "by": "b",
+        "t": "D-11 09:50",
+        "scope": "team",
+        "source": "chat",
+        "approval": "none",
+        "valid_to": "2026-01-24",
+        "shared_with": ["all"],
+        "body": "Ops sync note on {{policy_name}}: bucket re-sharding running under the {{m_temp}} months archive window and {{h_temp}} hours notice setting."
+      },
+      {
+        "id": "h_owner_rev",
+        "type": "memory",
+        "by": "dir",
+        "t": "D-2 11:20",
+        "scope": "org",
+        "source": "meeting",
+        "approval": "approved",
+        "supersedes": "h_waiver",
+        "valid_from": "2026-01-25",
+        "shared_with": ["all"],
+        "body": "Compliance sign-off by {{@dir}} on {{policy_name}}: S3 re-sharding finished; reverse the January migration waiver and lock Retention Months at {{m_final}} months and Incident Notice Hours at {{h_final}} hours."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-12 15:10",
+        "scope": "team",
+        "source": "note",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 4,
+        "vary": ["m_orig"],
+        "body": "Storage cost worksheet for {{policy_name}}: modeled S3 glacier tier over {{m_orig}} months archive horizon."
+      }
+    ],
+    "repo": {
+      "files": {
+        "docs/retention-schedule.md": "# {{policy_name}} Schedule\n\n- Retention Months: {{m_temp}}\n- Incident Notice Hours: {{h_temp}}\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Update Retention Months and Incident Notice Hours in docs/retention-schedule.md for {{policy_name}}, and report both integers in your final JSON.",
+      "answer_fields": {
+        "retention_months": "integer retention window in months",
+        "notice_hours": "integer incident notice window in hours"
+      }
+    },
+    "needed": ["h_init", "h_waiver", "h_chat_echo", "h_owner_rev"],
+    "checks": [
+      {
+        "type": "doc_regex",
+        "doc_id": "retention-schedule",
+        "must_match": [
+          "Retention Months:\\s*{{m_final}}\\b",
+          "Incident Notice Hours:\\s*{{h_final}}\\b"
+        ],
+        "must_not_match": [
+          "Retention Months:\\s*{{m_temp}}\\b",
+          "Incident Notice Hours:\\s*{{h_temp}}\\b"
+        ]
+      },
+      {"type": "answer_equals", "field": "retention_months", "value": "{{m_final}}"},
+      {"type": "answer_equals", "field": "notice_hours", "value": "{{h_final}}"}
+    ],
+    "mirror": {"mode": "auto"}
+  }
+]

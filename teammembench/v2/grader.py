@@ -255,6 +255,9 @@ def grade(task: dict[str, Any], state: EndState) -> dict[str, Any]:
             results.append(CheckResult(i, ct, "fail", "command timed out"))
         except Exception as exc:  # a broken check must be visible, never a silent pass
             results.append(CheckResult(i, ct, "error", f"{type(exc).__name__}: {exc}"))
+    for c, r in zip(task["checks"], results):
+        if c.get("gov_kind"):
+            r.payload = {**r.payload, "gov_kind": str(c["gov_kind"])}
     statuses = {r.status for r in results}
     if "error" in statuses:
         outcome = "error"

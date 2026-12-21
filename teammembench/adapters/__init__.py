@@ -40,6 +40,7 @@ from .mem0 import Mem0Backend
 from .mem0_oss import Mem0OssBackend
 from .no_memory import NoMemoryBackend
 from .openviking import OpenVikingBackend
+from .plain_bm25 import PlainBm25Backend
 from .qmd import QmdBackend
 from .supermemory import SupermemoryBackend
 
@@ -47,6 +48,7 @@ ADAPTER_REGISTRY: dict[str, type[MemoryBackend]] = {
     "no_memory": NoMemoryBackend,
     "flat_md_rg": FlatMdRipgrepBackend,
     "harness_auto_md": HarnessAutoMdBackend,
+    "plain_bm25": PlainBm25Backend,
     "qmd": QmdBackend,
     "claude_mem": ClaudeMemBackend,
     "chroma_rag": ChromaRagBackend,
@@ -122,6 +124,7 @@ __all__ = [
     "MemorySpace",
     "NoMemoryBackend",
     "OpenVikingBackend",
+    "PlainBm25Backend",
     "QmdBackend",
     "RecallItem",
     "RecallQuery",

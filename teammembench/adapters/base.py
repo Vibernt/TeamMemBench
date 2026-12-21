@@ -289,7 +289,7 @@ class MemoryBackend(ABC):
         return {
             "id": self.ADAPTER_ID,
             "capabilities": self.CAPABILITIES.to_dict(),
-            "zdr_compliant": self.ADAPTER_ID in ("flat_md_rg", "harness_auto_md", "no_memory"),
+            "zdr_compliant": self.ADAPTER_ID in ("flat_md_rg", "harness_auto_md", "no_memory", "plain_bm25"),
         }
 
     def session_context_prefix(self, handle: WorkspaceHandle, actor: str, project: str | None = None) -> str:

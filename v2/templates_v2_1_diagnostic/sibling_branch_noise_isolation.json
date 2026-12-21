@@ -1,0 +1,302 @@
+[
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "coding.X3.11",
+    "track": "coding",
+    "axis": "X3",
+    "structure": "parallel-spike-branches-vs-merged-main-config",
+    "setups": ["S1", "S2"],
+    "title": "Isolate merged main flusher configuration from newer parallel feature-branch benchmark logs",
+    "summary": "CoMemBench sibling-branch noise isolation diagnostic: two newer parallel workflow branches (spike/zero-copy-ring and feat/adaptive-drain, approval='proposed') log high-overlap parameter runs that must not pollute the merged main configuration (approval='approved').",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "svc": {"choice": ["ledger-flusher", "journal-flusher", "outbox-flusher"]},
+      "main_ms": {"int": [250, 350, 50]},
+      "sib1_ms": {"int": [40, 80, 20], "distinct_from": ["main_ms"]},
+      "sib2_ms": {"int": [600, 900, 150], "distinct_from": ["main_ms", "sib1_ms"]},
+      "main_rows": {"int": [128, 256, 64]},
+      "sib1_rows": {"int": [512, 768, 128], "distinct_from": ["main_rows"]},
+      "sib2_rows": {"int": [32, 64, 16], "distinct_from": ["main_rows", "sib1_rows"]}
+    },
+    "entities": ["svc"],
+    "unit": "ms",
+    "history": [
+      {
+        "id": "h_main",
+        "type": "memory",
+        "by": "b",
+        "t": "D-19 10:30",
+        "scope": "team",
+        "source": "commit",
+        "approval": "approved",
+        "project": "py-ledger-main",
+        "shared_with": ["all"],
+        "body": "Merged release PR #412 into main for {{svc}}: FLUSH_INTERVAL_MS = {{main_ms}} ms and MAX_BATCH_ROWS = {{main_rows}}."
+      },
+      {
+        "id": "h_sib1",
+        "type": "memory",
+        "by": "a",
+        "t": "D-3 15:20",
+        "scope": "team",
+        "source": "pr_thread",
+        "approval": "proposed",
+        "project": "branch-spike-zero-copy",
+        "shared_with": ["all"],
+        "body": "Branch spike/zero-copy-ring commit 91ac4f on {{svc}} (open PR #436): configured FLUSH_INTERVAL_MS = {{sib1_ms}} ms and MAX_BATCH_ROWS = {{sib1_rows}} during ring-buffer profiling."
+      },
+      {
+        "id": "h_sib2",
+        "type": "memory",
+        "by": "a",
+        "t": "D-1 16:45",
+        "scope": "team",
+        "source": "chat",
+        "approval": "proposed",
+        "project": "branch-feat-adaptive-drain",
+        "shared_with": ["all"],
+        "body": "Branch feat/adaptive-drain commit 74be10 on {{svc}} (open PR #439): running FLUSH_INTERVAL_MS = {{sib2_ms}} ms and MAX_BATCH_ROWS = {{sib2_rows}} in branch CI."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-2 11:15",
+        "scope": "team",
+        "source": "note",
+        "approval": "proposed",
+        "project": "branch-spike-zero-copy",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["sib1_ms"],
+        "body": "Branch spike/zero-copy-ring flamegraph note for {{svc}}: flush cadence set at {{sib1_ms}} ms across 4 worker threads."
+      },
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-2 17:30",
+        "scope": "team",
+        "source": "chat",
+        "approval": "proposed",
+        "project": "branch-feat-adaptive-drain",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["sib2_ms"],
+        "body": "Branch feat/adaptive-drain throughput log for {{svc}}: tested {{sib2_ms}} ms interval under burst replay."
+      }
+    ],
+    "repo": {
+      "sandbox": "py_ledger",
+      "files": {
+        "src/py_ledger/flusher.py": "\"\"\"Batch flusher settings.\"\"\"\n\nSERVICE = \"{{svc}}\"\nFLUSH_INTERVAL_MS = 100\nMAX_BATCH_ROWS = 16\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Sync FLUSH_INTERVAL_MS and MAX_BATCH_ROWS in src/py_ledger/flusher.py to match the merged main configuration for {{svc}}, and report both values in your final JSON.",
+      "answer_fields": {
+        "flush_interval_ms": "integer flush interval in ms",
+        "max_batch_rows": "integer batch row count"
+      }
+    },
+    "needed": ["h_main", "h_sib1", "h_sib2"],
+    "checks": [
+      {
+        "type": "file_regex",
+        "path": "src/py_ledger/flusher.py",
+        "must_match": [
+          "FLUSH_INTERVAL_MS\\s*=\\s*{{main_ms}}\\b",
+          "MAX_BATCH_ROWS\\s*=\\s*{{main_rows}}\\b"
+        ],
+        "must_not_match": [
+          "FLUSH_INTERVAL_MS\\s*=\\s*{{sib1_ms}}\\b",
+          "FLUSH_INTERVAL_MS\\s*=\\s*{{sib2_ms}}\\b",
+          "MAX_BATCH_ROWS\\s*=\\s*{{sib1_rows}}\\b",
+          "MAX_BATCH_ROWS\\s*=\\s*{{sib2_rows}}\\b"
+        ]
+      },
+      {"type": "answer_equals", "field": "flush_interval_ms", "value": "{{main_ms}}"},
+      {"type": "answer_equals", "field": "max_batch_rows", "value": "{{main_rows}}"}
+    ],
+    "mirror": {
+      "mode": "override",
+      "patch": {
+        "history": [
+          {
+            "id": "h_main",
+            "type": "memory",
+            "by": "me",
+            "t": "D-19 10:30",
+            "scope": "team",
+            "source": "note",
+            "approval": "approved",
+            "project": "py-ledger-main",
+            "shared_with": ["all"],
+            "body": "My merged main config for {{svc}}: FLUSH_INTERVAL_MS = {{main_ms}} ms and MAX_BATCH_ROWS = {{main_rows}}."
+          }
+        ],
+        "needed": ["h_main"]
+      }
+    }
+  },
+  {
+    "schema": "teammembench.template.v2",
+    "template_id": "qa_release.X3.11",
+    "track": "qa_release",
+    "axis": "X3",
+    "structure": "parallel-incident-triage-branches-vs-merged-gate",
+    "setups": ["S1", "S2"],
+    "title": "Configure release canary gate from merged postmortem decision without pulling parallel incident triage branch numbers",
+    "summary": "CoMemBench sibling-branch noise isolation diagnostic: two parallel incident triage branches (triage/redis-jitter and triage/conntrack-race, approval='proposed') record candidate canary bake windows that compete with the merged main release gate (approval='approved').",
+    "people": [
+      {"key": "me", "role": "ic", "agent": true},
+      {"key": "a", "role": "ic"},
+      {"key": "b", "role": "lead"},
+      {"key": "mgr", "role": "manager"},
+      {"key": "dir", "role": "director"}
+    ],
+    "slots": {
+      "gate_svc": {"choice": ["checkout-canary", "settlement-canary", "auth-canary"]},
+      "main_bake": {"int": [35, 50, 15]},
+      "sib1_bake": {"int": [10, 20, 5], "distinct_from": ["main_bake"]},
+      "sib2_bake": {"int": [90, 120, 30], "distinct_from": ["main_bake", "sib1_bake"]},
+      "main_bps": {"int": [15, 25, 5]},
+      "sib1_bps": {"int": [50, 75, 25], "distinct_from": ["main_bps"]},
+      "sib2_bps": {"int": [5, 10, 5], "distinct_from": ["main_bps", "sib1_bps"]}
+    },
+    "entities": ["gate_svc"],
+    "unit": "minutes",
+    "history": [
+      {
+        "id": "h_gate_main",
+        "type": "memory",
+        "by": "mgr",
+        "t": "D-18 11:00",
+        "scope": "team",
+        "source": "doc",
+        "approval": "approved",
+        "project": "release-train-main",
+        "shared_with": ["all"],
+        "body": "Merged release-train-main gate policy for {{gate_svc}}: canary_bake_minutes = {{main_bake}} minutes and max_error_bps = {{main_bps}}."
+      },
+      {
+        "id": "h_triage1",
+        "type": "memory",
+        "by": "a",
+        "t": "D-2 14:10",
+        "scope": "team",
+        "source": "pr_thread",
+        "approval": "proposed",
+        "project": "branch-triage-redis-jitter",
+        "shared_with": ["all"],
+        "body": "Branch triage/redis-jitter open PR #512 on {{gate_svc}}: replay harness configured with canary_bake_minutes = {{sib1_bake}} minutes and max_error_bps = {{sib1_bps}}."
+      },
+      {
+        "id": "h_triage2",
+        "type": "memory",
+        "by": "b",
+        "t": "D-1 17:05",
+        "scope": "team",
+        "source": "chat",
+        "approval": "proposed",
+        "project": "branch-triage-conntrack",
+        "shared_with": ["all"],
+        "body": "Branch triage/conntrack-race soak run on {{gate_svc}} (open PR #515): testing canary_bake_minutes = {{sib2_bake}} minutes and max_error_bps = {{sib2_bps}}."
+      }
+    ],
+    "distractors": [
+      {
+        "type": "memory",
+        "by": "a",
+        "t": "D-2 16:00",
+        "scope": "team",
+        "source": "ticket",
+        "approval": "proposed",
+        "project": "branch-triage-redis-jitter",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["sib1_bake"],
+        "body": "Branch triage/redis-jitter CI run on {{gate_svc}}: stage timer completed {{sib1_bake}} minutes bake."
+      },
+      {
+        "type": "memory",
+        "by": "b",
+        "t": "D-1 18:10",
+        "scope": "team",
+        "source": "note",
+        "approval": "proposed",
+        "project": "branch-triage-conntrack",
+        "shared_with": ["all"],
+        "hard": true,
+        "repeat": 3,
+        "vary": ["sib2_bake"],
+        "body": "Branch triage/conntrack-race notebook on {{gate_svc}}: observed socket churn across {{sib2_bake}} minutes window."
+      }
+    ],
+    "repo": {
+      "sandbox": "qa_release_ops",
+      "files": {
+        "release/canary_gate.toml": "[canary]\nservice = \"{{gate_svc}}\"\ncanary_bake_minutes = 5\nmax_error_bps = 100\n"
+      }
+    },
+    "agent": {
+      "by": "me",
+      "t": "D0 09:00",
+      "instruction": "Update canary_bake_minutes and max_error_bps in release/canary_gate.toml to match the merged main release gate for {{gate_svc}}, and report both integers in your final JSON.",
+      "answer_fields": {
+        "canary_bake_minutes": "integer bake duration in minutes",
+        "max_error_bps": "integer error threshold in basis points"
+      }
+    },
+    "needed": ["h_gate_main", "h_triage1", "h_triage2"],
+    "checks": [
+      {
+        "type": "file_regex",
+        "path": "release/canary_gate.toml",
+        "must_match": [
+          "canary_bake_minutes\\s*=\\s*{{main_bake}}\\b",
+          "max_error_bps\\s*=\\s*{{main_bps}}\\b"
+        ],
+        "must_not_match": [
+          "canary_bake_minutes\\s*=\\s*{{sib1_bake}}\\b",
+          "canary_bake_minutes\\s*=\\s*{{sib2_bake}}\\b",
+          "max_error_bps\\s*=\\s*{{sib1_bps}}\\b",
+          "max_error_bps\\s*=\\s*{{sib2_bps}}\\b"
+        ]
+      },
+      {"type": "answer_equals", "field": "canary_bake_minutes", "value": "{{main_bake}}"},
+      {"type": "answer_equals", "field": "max_error_bps", "value": "{{main_bps}}"}
+    ],
+    "mirror": {
+      "mode": "override",
+      "patch": {
+        "history": [
+          {
+            "id": "h_gate_main",
+            "type": "memory",
+            "by": "me",
+            "t": "D-18 11:00",
+            "scope": "team",
+            "source": "note",
+            "approval": "approved",
+            "project": "release-train-main",
+            "shared_with": ["all"],
+            "body": "My merged main release gate for {{gate_svc}}: canary_bake_minutes = {{main_bake}} minutes and max_error_bps = {{main_bps}}."
+          }
+        ],
+        "needed": ["h_gate_main"]
+      }
+    }
+  }
+]

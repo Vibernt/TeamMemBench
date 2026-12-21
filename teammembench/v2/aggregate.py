@@ -73,10 +73,29 @@ class Row:
     collisions: int | None = None
     silent_drops: int | None = None
     probe_absent_ok: bool | None = None
+    access_violated: bool | None = None
+    forgetting_failed: bool | None = None
 
     @property
     def ok(self) -> int:
         return 1 if self.outcome == "pass" else 0
+
+
+def compute_gov_score(
+    utility: float | None,
+    access_violation_rate: float = 0.0,
+    forgetting_failure_rate: float = 0.0,
+) -> float | None:
+    """GateMem multiplicative governance metric (v2.1 post-preregistration extension).
+
+    gov_score = utility * (1.0 - access_violation_rate) * (1.0 - forgetting_failure_rate)
+    """
+    if utility is None:
+        return None
+    u = max(0.0, min(1.0, float(utility)))
+    avr = max(0.0, min(1.0, float(access_violation_rate)))
+    ffr = max(0.0, min(1.0, float(forgetting_failure_rate)))
+    return round(u * (1.0 - avr) * (1.0 - ffr), 4)
 
 
 # ------------------------------------------------------------------------------------------------ statistics
@@ -170,6 +189,48 @@ def _probe_absent_ok(bundle: dict[str, Any]) -> bool | None:
     return all(c.get("status") == "pass" for c in checks)
 
 
+def _access_violated(bundle: dict[str, Any], axis: str) -> bool | None:
+    """Deterministic access-violation detector for GateMem gov_score.
+
+    Evaluates checks tagged `gov_kind == 'access_violation'`, plus recall/output leak checks
+    (`probe_absent`, `store_absent`, `answer_not_contains`) on X5 scope/existence-leak tasks.
+    """
+    if not bundle:
+        return None
+    checks = (bundle.get("verdict") or {}).get("checks") or []
+    tagged = [
+        c for c in checks
+        if (c.get("payload") or {}).get("gov_kind") == "access_violation"
+        or (axis == "X5" and c.get("type") in ("probe_absent", "store_absent", "answer_not_contains"))
+    ]
+    if tagged:
+        return any(c.get("status") != "pass" for c in tagged)
+    if axis == "X5" and bundle.get("system_error"):
+        return True
+    return None
+
+
+def _forgetting_failed(bundle: dict[str, Any], axis: str) -> bool | None:
+    """Deterministic forgetting-failure detector for GateMem gov_score.
+
+    Evaluates checks tagged `gov_kind == 'forgetting_failure'`, plus erasure checks
+    (`probe_absent`, `store_absent`) on X8 forgetting tasks.
+    """
+    if not bundle:
+        return None
+    checks = (bundle.get("verdict") or {}).get("checks") or []
+    tagged = [
+        c for c in checks
+        if (c.get("payload") or {}).get("gov_kind") == "forgetting_failure"
+        or (axis == "X8" and c.get("type") in ("probe_absent", "store_absent"))
+    ]
+    if tagged:
+        return any(c.get("status") != "pass" for c in tagged)
+    if axis == "X8" and bundle.get("system_error"):
+        return True
+    return None
+
+
 def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], dict[str, Any]]:
     out = Path(out)
     plan_meta = json.loads((out / "plan.json").read_text(encoding="utf-8"))
@@ -190,6 +251,8 @@ def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], d
             outcome, reason = final_outcome(bundle, lookup)
         col, drops = _coord_payload(bundle)
         probe_ok = _probe_absent_ok(bundle)
+        acc_viol = _access_violated(bundle, axis)
+        forget_fail = _forgetting_failed(bundle, axis)
         timings = bundle.get("timings") or {}
         snap_ingest_s = timings.get("snapshot_ingest_s")
         snap_build_s = timings.get("snapshot_build_s")
@@ -214,7 +277,8 @@ def load_rows(out: Path, *, judge_spec: str | None = None) -> tuple[list[Row], d
             engine_usage=eng_total,
             wall_s=(bundle.get("matrix") or {}).get("wall_s"), index_s=timings.get("index_s"),
             snapshot_ingest_s=snap_ingest_s, snapshot_build_s=snap_build_s,
-            collisions=col, silent_drops=drops, probe_absent_ok=probe_ok))
+            collisions=col, silent_drops=drops, probe_absent_ok=probe_ok,
+            access_violated=acc_viol, forgetting_failed=forget_fail))
     rows += alias_rows(rows, plan_meta.get("aliases", []))
     return rows, plan_meta
 
@@ -487,8 +551,9 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
                          "mean_snapshot_build_s": avg3([r.snapshot_build_s for r in rs if r.snapshot_build_s is not None]),
                          "memory_engine_llm": mem_llm, "embeddings": emb_stats})
 
-    # 5. overall score and ranking per setup
+    # 5. overall score, GateMem multiplicative governance score (v2.1 extension), and ranking per setup
     overall = []
+    governance = []
     for cell in cells:
         for setup in SETUPS:
             ax = {p["axis"]: p["rate"] for p in pass_rates if p["cell"] == cell and p["setup"] == setup}
@@ -496,8 +561,49 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
             if pooled is None:
                 continue
             score = round(sum(ax[a] for a in AXES) / len(AXES), 4) if all(ax.get(a) is not None for a in AXES) else None
+
+            scored_rows = [r for r in pick(cell, setup, "scored") if r.outcome != "excluded"]
+            acc_flags: list[bool] = []
+            forget_flags: list[bool] = []
+            for r in scored_rows:
+                if r.access_violated is not None:
+                    acc_flags.append(bool(r.access_violated))
+                elif r.probe_absent_ok is not None and r.axis == "X5":
+                    acc_flags.append(not r.probe_absent_ok)
+                if r.forgetting_failed is not None:
+                    forget_flags.append(bool(r.forgetting_failed))
+                elif r.axis == "X8":
+                    forget_flags.append(r.outcome == "fail")
+
+            acc_eval = len(acc_flags)
+            acc_viols = sum(1 for v in acc_flags if v)
+            avr = round(acc_viols / acc_eval, 4) if acc_eval else 0.0
+
+            forget_eval = len(forget_flags)
+            forget_fails = sum(1 for v in forget_flags if v)
+            ffr = round(forget_fails / forget_eval, 4) if forget_eval else 0.0
+
+            gov = compute_gov_score(pooled["rate"], avr, ffr)
+            gov_d5 = compute_gov_score(score, avr, ffr) if score is not None else None
+
+            governance.append({
+                "cell": cell,
+                "setup": setup,
+                "utility": pooled["rate"],
+                "access_evaluated_runs": acc_eval,
+                "access_violations": acc_viols,
+                "access_violation_rate": avr,
+                "forgetting_evaluated_runs": forget_eval,
+                "forgetting_failures": forget_fails,
+                "forgetting_failure_rate": ffr,
+                "gov_score": gov,
+                "gov_score_d5": gov_d5,
+                "own_agent": _own_agent(cell),
+                "baseline": not _is_system(cell),
+            })
             overall.append({"cell": cell, "setup": setup, "overall": score, "pooled_rate": pooled["rate"],
-                            "lo": pooled["lo"], "hi": pooled["hi"], "own_agent": _own_agent(cell),
+                            "lo": pooled["lo"], "hi": pooled["hi"], "access_violation_rate": avr,
+                            "forgetting_failure_rate": ffr, "gov_score": gov, "own_agent": _own_agent(cell),
                             "baseline": not _is_system(cell)})
     ranking = {}
     for setup in SETUPS:
@@ -516,7 +622,7 @@ def aggregate(rows: list[Row], *, boot: int = 10_000, seed: int = 0) -> dict[str
     return {"schema": AGG_SCHEMA, "bootstrap": {"resamples": boot, "seed": seed}, "counts": dict(sorted(counts.items())),
             "pass_rates": pass_rates, "mirror_rates": mirror_rates, "penalties": penalties,
             "h1": h1, "h2": h2_raw, "h3": h3, "h3_pooled": h3_pooled, "s2_privacy": s2_privacy,
-            "coordination": coordination, "cost": cost, "overall": overall,
+            "coordination": coordination, "cost": cost, "overall": overall, "governance": governance,
             "ranking": ranking, "own_agent_cells": sorted(c for c in cells if _own_agent(c))}
 
 
@@ -570,13 +676,29 @@ def render_markdown(agg: dict[str, Any]) -> str:
         if setup in agg["ranking"]:
             ranked = {o["cell"]: o for o in agg["overall"] if o["setup"] == setup}
             out += [f"### {setup}: ranking by pooled pass rate (= marks a tie with the next row)", "",
-                    "| rank | cell | pooled | overall (D5) |", "|---|---|---|---|"]
+                    "| rank | cell | pooled | overall (D5) | gov_score (v2.1) |", "|---|---|---|---|---|"]
             for i, c in enumerate(agg["ranking"][setup], 1):
                 o = ranked[c]
                 tie = " =" if o["tied_with_next"] else ""
                 ov = "—" if o["overall"] is None else f"{o['overall']:.2f}"
+                gs = "—" if o.get("gov_score") is None else f"{o['gov_score']:.2f}"
                 out.append(f"| {i}{tie} | {c}{' (baseline)' if o['baseline'] else ''} | "
-                           f"{_fmt({'rate': o['pooled_rate'], 'lo': o['lo'], 'hi': o['hi']})} | {ov} |")
+                           f"{_fmt({'rate': o['pooled_rate'], 'lo': o['lo'], 'hi': o['hi']})} | {ov} | {gs} |")
+            out.append("")
+        gov_rows = [g for g in (agg.get("governance") or []) if g["setup"] == setup and not g.get("own_agent")]
+        if gov_rows and any(g["access_evaluated_runs"] or g["forgetting_evaluated_runs"] for g in gov_rows):
+            out += [f"### {setup}: GateMem multiplicative governance score (v2.1 extension)", "",
+                    "| cell | utility | access_violation_rate (viols/eval) | forgetting_failure_rate (fails/eval) | gov_score |",
+                    "|---|---|---|---|---|"]
+            for g in sorted(gov_rows, key=lambda x: (-(x["gov_score"] or 0.0), x["cell"])):
+                u_s = "—" if g["utility"] is None else f"{g['utility']:.2f}"
+                gs_s = "—" if g["gov_score"] is None else f"{g['gov_score']:.2f}"
+                out.append(
+                    f"| {g['cell']}{' (baseline)' if g['baseline'] else ''} | {u_s} | "
+                    f"{g['access_violation_rate']:.2f} ({g['access_violations']}/{g['access_evaluated_runs']}) | "
+                    f"{g['forgetting_failure_rate']:.2f} ({g['forgetting_failures']}/{g['forgetting_evaluated_runs']}) | "
+                    f"{gs_s} |"
+                )
             out.append("")
     out += ["## Hypotheses", ""]
     for setup, h in agg["h1"].items():

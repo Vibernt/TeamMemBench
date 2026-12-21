@@ -158,10 +158,16 @@ def store_key(task: dict[str, Any], person: str) -> str:
 
 
 def task_stores(task: dict[str, Any]) -> list[str]:
-    """Active stores a task actually queries, writes, or probes (agents + probed people).
+    """Active stores a task provisions.
 
-    In S1 (per-person private stores), non-agent teammates' separate stores are never queried or exported; skipping
-    them avoids 4-5x redundant LLM/embedding extraction with zero effect on any active store."""
+    When `base_corpus` is active (250-record v2-Hard suite), non-agent teammates' separate S1 stores are never queried
+    or exported; skipping them avoids 4-5x redundant LLM/embedding extraction with zero effect on any active store.
+    For standalone templates without `base_corpus`, every participant's store is provisioned so per-person S1 isolation
+    tests can inspect non-agent stores directly.
+    """
+    if not task.get("base_corpus") and not str(task.get("task_id", "")).startswith("base."):
+        return sorted({s for x in task["timeline"] for s in x.get("in_stores", [])}
+                      | {store_key(task, p["id"]) for p in task["people"]})
     active = {store_key(task, a["person"]) for a in task.get("agents") or []}
     for c in task.get("checks") or []:
         if c.get("as"):

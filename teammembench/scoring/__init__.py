@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .stats import stratified_paired_bootstrap
+from .stats import compute_gov_score, stratified_paired_bootstrap
 from .tier1 import (
     GOVERNANCE_CATEGORIES,
     Tier1Assertion,
@@ -35,6 +35,7 @@ __all__ = [
     "Tier2Prompt",
     "Tier2ProseJudge",
     "build_task_verdict",
+    "compute_gov_score",
     "compute_tier1_verdict_sha256",
     "compute_tier2_verdict_sha256",
     "grade_anchor_drift",
