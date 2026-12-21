@@ -224,9 +224,11 @@ MEMORY_BOOK_TEXT_BACKEND=native python -m pytest -q tests/test_v2_ai_memory_book
 ```
 
 The system key is `ai_memory_book`. S1 and S3 use one SQLite file per active person. S3's shared documents
-remain under the harness. There is no S2 deployment or per-user server ACL claim. Direct Git installs
-are checked against the pin. For an offline wheel, verify its source independently before installation.
-The adapter reports the package version, declared pin, detected VCS revision when available and actual
+remain under the harness. There is no S2 deployment or per-user server ACL claim. A non-null VCS commit
+matching the pin is required; installs without verified commit metadata (including ordinary offline wheels)
+are rejected. For `--systems all`, route the adapter to its isolated environment with
+`--cell-python ai_memory_book=.venv-amb/bin/python`.
+The adapter reports the package version, declared pin, detected VCS revision and actual
 text backend. It requires no embedding, extraction, inference or provider credentials. Benchmark agents
 are separate and can incur costs.
 

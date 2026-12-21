@@ -6,7 +6,7 @@ import pytest
 
 from teammembench.v2.adapters import factory
 from teammembench.v2.backend import Item, Message, UnsupportedOperation
-from teammembench.v2.contract import Envelope, render_record_text, runnable_setups
+from teammembench.v2.contract import Envelope, RECALL_LIMIT_DEFAULT, render_record_text, runnable_setups
 from teammembench.v2.matrix import default_backend
 
 pytest.importorskip("memory_book")
@@ -39,7 +39,8 @@ def test_registration_and_unsupported(backend):
     with pytest.raises(UnsupportedOperation):
         backend.apply_change("ana", "expire", "r1", as_person="ana")
     with pytest.raises(ValueError):
-        backend.recall("ana", "value", as_person="ana", limit=13)
+        backend.recall("ana", "value", as_person="ana", limit=0)
+    assert info["installed_vcs_commit"] == info["source_pin"]
 
 
 def test_exact_storage_verbatim_hits_and_person_isolation(backend):
@@ -53,6 +54,9 @@ def test_exact_storage_verbatim_hits_and_person_isolation(backend):
     assert row["created_at"].startswith("2026-05-01T12:00")
     assert hits and [h.text for h in hits] == [h["text"] for h in expected]
     assert hits[0].id == "r1"
+    assert backend.recall("ana", "Prism", as_person="ana", limit=RECALL_LIMIT_DEFAULT + 1) == backend.recall(
+        "ana", "Prism", as_person="ana", limit=RECALL_LIMIT_DEFAULT)
+
     assert backend.recall("bob", "Prism", as_person="bob", limit=12) == []
 
 
@@ -144,3 +148,19 @@ def test_enterprise_base_fork(tmp_path):
     finally:
         fork.teardown()
         original.teardown()
+
+
+@pytest.mark.parametrize("direct_url", [None, "{}", '{"vcs_info": {}}', '{"vcs_info": {"commit_id": null}}', '{"vcs_info": {"commit_id": "wrong"}}'])
+def test_missing_or_wrong_vcs_pin_rejected(monkeypatch, direct_url):
+    from teammembench.v2.adapters import ai_memory_book as adapter
+
+    class FakeDistribution:
+        version = adapter.AIMemoryBookBackend.VERSION
+
+        def read_text(self, name):
+            assert name == "direct_url.json"
+            return direct_url
+
+    monkeypatch.setattr(adapter, "distribution", lambda name: FakeDistribution())
+    with pytest.raises(RuntimeError, match="expected .* commit"):
+        adapter.AIMemoryBookBackend()

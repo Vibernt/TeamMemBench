@@ -64,7 +64,7 @@ class AIMemoryBookBackend(MemoryBackendV2):
         if dist.version != self.VERSION or memory_book.__version__ != self.VERSION:
             raise RuntimeError(f"install {self.PACKAGE} at {REVISION}")
         source = json.loads(dist.read_text("direct_url.json") or "{}")
-        if "vcs_info" in source and source["vcs_info"].get("commit_id") != REVISION:
+        if source.get("vcs_info", {}).get("commit_id") != REVISION:
             raise RuntimeError(f"expected {self.PACKAGE} commit {REVISION}")
         self._backend = BACKEND_NAME
         self._vcs = source.get("vcs_info", {}).get("commit_id")
@@ -115,8 +115,9 @@ class AIMemoryBookBackend(MemoryBackendV2):
                          "messages": [_message(f"{m.name} ({m.at}): {m.text}") for m in messages]})
 
     def recall(self, store: str, query: str, *, as_person: str, limit: int) -> list[Hit]:
-        if not 1 <= limit <= RECALL_LIMIT_DEFAULT:
+        if limit < 1:
             raise ValueError("limit outside contract")
+        limit = min(limit, RECALL_LIMIT_DEFAULT)
         with self._book(store) as book:
             hits = book.recall(query, limit=limit)["results"]
         return [Hit(hit["source_refs"][0]["session_id"], hit["text"],
