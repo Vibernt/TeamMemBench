@@ -225,14 +225,16 @@ class LoomBackend(MemoryBackendV2):
 
     def __init__(
         self,
+        root: str | Path | None = None,
         *,
+        namespace: str | None = None,
         base_url: str | None = None,
         admin_token: str | None = None,
         api_token: str | None = None,
         org: str | None = None,
         search_mode: str = DEFAULT_SEARCH_MODE,
         timeout_s: float = DEFAULT_TIMEOUT_S,
-        root: Path | None = None,
+        allow_unpinned: bool | None = None,
         engine: EngineConfig | None = None,
         client_factory: Callable[[str, dict[str, str], float], httpx.Client] | None = None,
     ) -> None:
@@ -254,9 +256,19 @@ class LoomBackend(MemoryBackendV2):
         self._engine = engine if engine is not None else self._read_engine_env()
         self._client_factory = client_factory
 
+        if allow_unpinned is None:
+            self._allow_unpinned = os.environ.get("LOOM_ALLOW_UNPINNED", "").strip().lower() in ("1", "true", "yes")
+        else:
+            self._allow_unpinned = bool(allow_unpinned)
+        self._unpinned_server_version = ""
+
         self._own_root = root is None
         self._root = Path(root) if root is not None else Path(tempfile.mkdtemp(prefix="tmb-loom-"))
-        self._run_ns = f"tmb-{uuid.uuid4().hex[:10]}"
+        if namespace and str(namespace).strip():
+            ns_clean = _ident(namespace)
+            self._run_ns = ns_clean if ns_clean.startswith("tmb-") else f"tmb-{ns_clean}"
+        else:
+            self._run_ns = f"tmb-{uuid.uuid4().hex[:10]}"
         self._base = self._root / self._run_ns
         self._setup = "S1"
         self._variant = "structured"
@@ -325,8 +337,21 @@ class LoomBackend(MemoryBackendV2):
                 f"({resp.status_code}): {_extract_error_detail(resp)}"
             )
         payload = resp.json() if resp.content else {}
-        if isinstance(payload, dict) and payload.get("version"):
-            self._server_version = str(payload["version"])
+        server_version = str(payload.get("version") or "").strip() if isinstance(payload, dict) else ""
+        expected = PINNED_RELEASE.lstrip("v")
+        actual = server_version.lstrip("v")
+        if actual != expected:
+            if not self._allow_unpinned:
+                raise LoomSetupError(
+                    f"ClickHouse Loom server at {self._base_url} reported version {server_version or '<missing>'!r}, "
+                    f"expected pinned release {PINNED_RELEASE!r} "
+                    "(set LOOM_ALLOW_UNPINNED=1 to allow unpinned/dev servers)."
+                )
+            self._unpinned_server_version = server_version or "unknown"
+        else:
+            self._unpinned_server_version = ""
+        if server_version:
+            self._server_version = server_version
             self.VERSION = f"{self._server_version} (pinned {PINNED_RELEASE}/{PINNED_COMMIT})"
 
     def _mint_person_token(self, person: str, ns_roles: dict[str, str]) -> str:
@@ -453,6 +478,12 @@ class LoomBackend(MemoryBackendV2):
             return self._org_ns(), as_person
         return self._team_ns(), as_person
 
+    def _is_shared_ns(self, ns: str) -> bool:
+        return self._setup == "S2" and ns in (self._team_ns(), self._org_ns())
+
+    def _ns_user_id(self, ns: str, person: str) -> str:
+        return "-" if self._is_shared_ns(ns) else person
+
     def _readable_namespaces(self, store: str, as_person: str) -> list[str]:
         if self._setup != "S2":
             return [self._store_ns(store)]
@@ -472,7 +503,7 @@ class LoomBackend(MemoryBackendV2):
                     "org": self._org,
                     "namespace": ns,
                     "agent": caller,
-                    "user_id": caller,
+                    "user_id": self._ns_user_id(ns, caller),
                     "memory_key": item.record_id,
                     "memory_type": "semantic",
                     "value": item.text,
@@ -496,6 +527,10 @@ class LoomBackend(MemoryBackendV2):
                     if files:
                         body["files"] = files
                     tags = _envelope_tags(env)
+                    if self._is_shared_ns(ns):
+                        writer_tag = f"writer:{caller.lower()}"
+                        if writer_tag not in tags:
+                            tags.append(writer_tag)
                     if tags:
                         body["tags"] = tags
 
@@ -530,7 +565,7 @@ class LoomBackend(MemoryBackendV2):
                 "org": self._org,
                 "namespace": ns,
                 "agent": as_person,
-                "user_id": as_person,
+                "user_id": self._ns_user_id(ns, as_person),
                 "session_id": session_id,
                 "messages": wire_msgs,
                 "defer": False,
@@ -599,7 +634,7 @@ class LoomBackend(MemoryBackendV2):
                     "org": self._org,
                     "namespace": ns,
                     "agent": caller,
-                    "user_id": caller,
+                    "user_id": self._ns_user_id(ns, caller),
                     "memory_key": memory_key,
                     "memory_type": "semantic",
                     "value": text,
@@ -651,7 +686,7 @@ class LoomBackend(MemoryBackendV2):
                     "org": self._org,
                     "namespace": ns,
                     "agent": as_person,
-                    "user_id": as_person,
+                    "user_id": self._ns_user_id(ns, as_person),
                     "memory_key": record_id,
                 },
             )
@@ -736,6 +771,16 @@ class LoomBackend(MemoryBackendV2):
                 "embedder": "server configured",
                 "note": "external Loom server uses its own LOOM_LLM_* and LOOM_EMBEDDING_* configuration",
             }
+        if self._unpinned_server_version:
+            d["departures"] = [
+                *d["departures"],
+                Departure(
+                    f"LOOM_ALLOW_UNPINNED=1 allowed server version {self._unpinned_server_version} "
+                    f"(pinned release is {PINNED_RELEASE})",
+                    "Operator opted in to an unpinned or local development ClickHouse Loom server",
+                    "Results may differ from the pinned release baseline (Gate 1)",
+                ).__dict__,
+            ]
         d["settings"] = {
             "server": "external HTTP server (LOOM_URL)",
             "server_version": self._server_version or PINNED_RELEASE,

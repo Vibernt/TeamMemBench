@@ -175,6 +175,7 @@ The `loom` adapter (`teammembench/v2/adapters/loom.py`) targets a self-hosted Cl
   private namespace (`tmb-<run>-private-<person>`), the shared team namespace (`tmb-<run>-team`), and the org
   namespace (`tmb-<run>-org`). Every subsequent call for `as_person` authenticates with that person's own JWT so
   Loom enforces per-namespace read/write ACLs on the server.
+- `LOOM_ALLOW_UNPINNED=1`: optional opt-in to run against a local/dev Loom server whose `GET /v1/health` version differs from the pinned release (`v1.4.2`); records a `Departure` in `describe()["departures"]`.
 - Model parity: configure the Loom server's `LOOM_LLM_*` and `LOOM_EMBEDDING_*` settings to match `TMB_EXTRACTOR`
   and `TMB_EMBEDDER` for Gates 1 to 5 comparability. Each run uses unique per-run namespaces and clears its written
   scopes in `teardown()`.

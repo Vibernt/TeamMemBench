@@ -27,6 +27,7 @@ from teammembench.v2.adapters.loom import LoomBackend, LoomSetupError, PINNED_CO
 from teammembench.v2.arms import place_task, store_key
 from teammembench.v2.backend import Item, Message, UnsupportedOperation
 from teammembench.v2.engine import Endpoint, EngineConfig
+from teammembench.v2.matrix import default_backend
 from teammembench.v2.templates import instantiate, load_templates
 
 ROOT = Path(__file__).resolve().parents[1] / "v2" / "templates"
@@ -41,9 +42,16 @@ def _words(text: str) -> set[str]:
 class FakeLoomServer:
     """Stateful fake of ClickHouse Loom's `/v1/*` HTTP API with per-namespace JWT RBAC."""
 
-    def __init__(self, *, admin_token: str = "admin-jwt", require_auth: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        admin_token: str = "admin-jwt",
+        require_auth: bool = False,
+        version: str = "1.4.2",
+    ) -> None:
         self.admin_token = admin_token
         self.require_auth = require_auth
+        self.version = version
         self.tokens: dict[str, dict[str, str]] = {}  # token -> {namespace: role}
         self.rows: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}  # (org, ns) -> {key: row}
         self.calls: list[tuple[str, str, dict[str, Any]]] = []  # (path, auth_header, body)
@@ -84,7 +92,7 @@ class FakeLoomServer:
 
         if request.method == "GET" and path == "/v1/health":
             self.calls.append((path, token, {}))
-            return httpx.Response(200, json={"status": "ok", "version": "1.4.2"})
+            return httpx.Response(200, json={"status": "ok", "version": self.version})
 
         body = json.loads(request.content.decode("utf-8")) if request.content else {}
         self.calls.append((path, token, body))
@@ -222,8 +230,9 @@ class FakeLoomServer:
             if err is not None:
                 return err
             key = str(body["memory_key"])
+            req_user_id = str(body.get("user_id") or "-")
             row = self.rows.get((org, ns), {}).get(key)
-            if row is None or row["tombstoned"]:
+            if row is None or row["tombstoned"] or str(row.get("user_id") or "-") != req_user_id:
                 return httpx.Response(200, json={"tombstoned": False, "found": False, "version": 1})
             row["tombstoned"] = True
             return httpx.Response(200, json={"tombstoned": True, "found": True, "version": 2})
@@ -521,6 +530,111 @@ def test_ingest_session_and_place_task_integration(tmp_path: Path):
     hits = backend.recall("shared", "Kafka batching 50ms", as_person=person, limit=5)
     assert any("50ms" in h.text for h in hits)
     backend.teardown()
+
+
+
+
+def test_default_backend_preserves_root_and_namespace(tmp_path: Path):
+    db_root = tmp_path / "db"
+    backend = default_backend("loom", db_root, "run1")
+    assert isinstance(backend, LoomBackend)
+    assert backend._root == db_root
+    assert backend._own_root is False
+    assert backend._run_ns == "tmb-run1"
+    assert backend._base == db_root / "tmb-run1"
+    backend.teardown()
+
+
+def test_s2_cross_person_delete_in_shared_namespaces(tmp_path: Path):
+    srv = FakeLoomServer(admin_token="org-admin-jwt", require_auth=True)
+    backend = LoomBackend(
+        tmp_path / "s2del",
+        namespace="x2run",
+        base_url="http://loom.test:8080",
+        admin_token="org-admin-jwt",
+        client_factory=srv.client_factory,
+    )
+    task = {
+        "setup": "S2",
+        "variant": "structured",
+        "people": [{"id": "alice"}, {"id": "bob"}],
+    }
+    backend.provision(task, ["shared"])
+
+    team_rec = Item(
+        "team-del-1",
+        "Shared team cache TTL is 60s.",
+        {"record_id": "team-del-1", "author": "alice", "scope": "team", "written_at": "2026-03-04T10:05Z"},
+    )
+    org_rec = Item(
+        "org-del-1",
+        "Org-wide staging deploy window is Tuesdays.",
+        {"record_id": "org-del-1", "author": "alice", "scope": "org", "written_at": "2026-03-04T10:06Z"},
+    )
+    priv_rec = Item(
+        "priv-del-1",
+        "Alice private scratch note.",
+        {"record_id": "priv-del-1", "author": "alice", "scope": "private", "owner": "alice", "written_at": "2026-03-04T10:07Z"},
+    )
+    backend.ingest("shared", [team_rec, org_rec, priv_rec], as_person="alice")
+    bob_team_id = backend.remember("shared", "Shared team rollout checklist.", as_person="bob", scope="team")
+
+    # Shared team/org records use user_id="-" while keeping concrete agent for teardown; private keeps owner user_id.
+    set_calls = {body["memory_key"]: body for path, _, body in srv.calls if path == "/v1/memory.set"}
+    assert set_calls["team-del-1"]["user_id"] == "-"
+    assert set_calls["team-del-1"]["agent"] == "alice"
+    assert "writer:alice" in set_calls["team-del-1"]["tags"]
+    assert set_calls["org-del-1"]["user_id"] == "-"
+    assert set_calls["priv-del-1"]["user_id"] == "alice"
+    assert set_calls[bob_team_id]["user_id"] == "-"
+    assert set_calls[bob_team_id]["agent"] == "bob"
+
+    # Bob can delete/expire/supersede (without replacement text) shared team/org rows written by Alice.
+    backend.delete("shared", "team-del-1", as_person="bob")
+    backend.apply_change("shared", "expire", "org-del-1", as_person="bob", text=None)
+    # Alice can delete a shared team row remembered by Bob.
+    backend.apply_change("shared", "supersede", bob_team_id, as_person="alice", text=None)
+
+    assert backend.recall("shared", "cache TTL", as_person="bob", limit=5) == []
+    assert backend.recall("shared", "staging deploy window", as_person="alice", limit=5) == []
+    assert backend.recall("shared", "rollout checklist", as_person="alice", limit=5) == []
+
+    # Alice's private record is still present and Bob still gets PermissionError on it.
+    with pytest.raises(PermissionError):
+        backend.delete("shared", "priv-del-1", as_person="bob")
+    assert [h.id for h in backend.recall("shared", "private scratch note", as_person="alice", limit=5)] == ["priv-del-1"]
+
+    backend.teardown()
+    # Every row in every namespace must be tombstoned after teardown's memory.clear calls.
+    for bucket in srv.rows.values():
+        for row in bucket.values():
+            assert row["tombstoned"] is True
+
+
+def test_health_pinned_release_check_and_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    srv = FakeLoomServer(require_auth=False, version="1.5.0-dev")
+
+    strict = LoomBackend(
+        tmp_path / "strict",
+        namespace="pin-strict",
+        base_url="http://loom.test:8080",
+        client_factory=srv.client_factory,
+    )
+    with pytest.raises(LoomSetupError, match="LOOM_ALLOW_UNPINNED=1"):
+        strict.provision({"setup": "S1", "variant": "structured", "people": [{"id": "alice"}]}, ["alice"])
+    strict.teardown()
+
+    monkeypatch.setenv("LOOM_ALLOW_UNPINNED", "1")
+    unpinned = LoomBackend(
+        tmp_path / "unpinned",
+        namespace="pin-dev",
+        base_url="http://loom.test:8080",
+        client_factory=srv.client_factory,
+    )
+    unpinned.provision({"setup": "S1", "variant": "structured", "people": [{"id": "alice"}]}, ["alice"])
+    departures = unpinned.describe()["departures"]
+    assert any("LOOM_ALLOW_UNPINNED=1" in d["what"] and "1.5.0-dev" in d["what"] for d in departures)
+    unpinned.teardown()
 
 
 @pytest.mark.skipif(os.environ.get("TMB_LOOM_LIVE") != "1", reason="set TMB_LOOM_LIVE=1 to run against a live Loom server")
