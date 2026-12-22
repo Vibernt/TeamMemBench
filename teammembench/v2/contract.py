@@ -393,6 +393,18 @@ SETUP_MATRIX: tuple[SystemEntry, ...] = (
                 s2_team=TEAM_FEATURE, s2_enforced_by="system",
                 sources=("https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md",
                          "https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md")),
+    SystemEntry("loom", "Agent memory frameworks", "ClickHouse/loom (self-hosted HTTP server, Apache-2.0)",
+                {"S1": YES, "S2": YES, "S3": YES},
+                "one Loom server; per-person JWT scoped via ns_roles to personal:<person>, team, and org namespaces",
+                True, True, YES,
+                notes="Self-hosted HTTP server backed by ClickHouse (Apache-2.0). In S2, provision() mints per-person "
+                      "delegated JWTs via POST /v1/admin/token.mint so the server enforces per-namespace RBAC natively.",
+                s2_server="ClickHouse Loom HTTP server (Apache-2.0), JWT bearer auth with per-namespace RBAC "
+                          "(viewer/writer/admin)",
+                s2_team=TEAM_FEATURE, s2_enforced_by="system",
+                sources=("https://raw.githubusercontent.com/ClickHouse/loom/main/docs/use-cases/team-namespaces.md",
+                         "https://raw.githubusercontent.com/ClickHouse/loom/main/docs/architecture/security.md",
+                         "https://raw.githubusercontent.com/ClickHouse/loom/main/docs/guides/tokens-and-grants.md")),
     SystemEntry("graphify", "Code graphs", "graphify (real package)",
                 {"S1": TBC, "S2": NO, "S3": TBC},
                 "not run: local graph over a checkout", False, False, NO,

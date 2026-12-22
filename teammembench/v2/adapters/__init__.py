@@ -72,4 +72,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.hindsight import HindsightBackend  # server in its own venv: .venv-hindsight
 
         return HindsightBackend
+    if system == "loom":
+        from teammembench.v2.adapters.loom import LoomBackend
+
+        return LoomBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")

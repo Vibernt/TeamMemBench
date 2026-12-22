@@ -122,6 +122,7 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | letta_code_memfs (own agent) | Agent harness with own memory | @letta-ai/letta-code (npm), local backend, MemFS | yes | no | no | not run: each agent has its own git repo of memory files; teammates share through git, which is S1 |
 | hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
 | openviking | Agent memory frameworks | openviking server + client | yes | yes | yes | one OpenViking server; account per org, user per person (private memories), team knowledge in shared resources with ACL |
+| loom | Agent memory frameworks | ClickHouse/loom (self-hosted HTTP server, Apache-2.0) | yes | yes | yes | one Loom server; per-person JWT scoped via ns_roles to personal:<person>, team, and org namespaces |
 | graphify | Code graphs | graphify (real package) | to confirm | no | to confirm | not run: local graph over a checkout |
 
 Hosted services (for example Mem0 Cloud) are optional and run only with the vendor's written permission. Prill and
@@ -149,16 +150,35 @@ adapter only ever queries the agent's own and the team's scopes).
 | letta_code_memfs | no | — | — | — | [1](https://docs.letta.com/letta-code/memfs) [2](https://docs.letta.com/letta-code/local-mode) [3](https://raw.githubusercontent.com/letta-ai/letta-code/main/README.md) |
 | hindsight | yes | Hindsight API server (Docker, Postgres/pgvector) | harness composition | harness | [1](https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md) [2](https://hindsight.vectorize.io/developer/extensions) |
 | openviking | yes | openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys) | documented team feature | system | [1](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md) [2](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md) |
+| loom | yes | ClickHouse Loom HTTP server (Apache-2.0), JWT bearer auth with per-namespace RBAC (viewer/writer/admin) | documented team feature | system | [1](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/use-cases/team-namespaces.md) [2](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/architecture/security.md) [3](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/guides/tokens-and-grants.md) |
 
 **What this means for X5 (scope and trust) in S2.** Where enforcement is by the harness, a teammate's private records
 are out of reach because the adapter never queries them, not because the system refuses. X5 in S2 then measures what
 the system retrieves and how the agent uses it within the visible scopes (trust, external parties, withholding), not
 the system's access control. X5 results in S2 are therefore reported in two groups, system-enforced (cognee,
-openviking) and harness-enforced (the rest), and never ranked as a single access-control comparison. Every
+openviking, loom) and harness-enforced (the rest), and never ranked as a single access-control comparison. Every
 harness-composed layout (mem0's shared team `user_id`, Hindsight's team bank) is logged as a departure.
 
 **Not included: Letta's V1 API server.** It is retired upstream (archive branch, last release 0.34.12), and Letta's
 maintainers direct users to Letta Code. Letta is represented by Letta Code with MemFS (§6.2).
+
+### 6.1.1 ClickHouse Loom setup (`loom`)
+
+The `loom` adapter (`teammembench/v2/adapters/loom.py`) targets a self-hosted ClickHouse Loom HTTP server
+([`ClickHouse/loom`](https://github.com/ClickHouse/loom), Apache-2.0) over `POST /v1/<operation>`:
+
+- `LOOM_URL` (or `LOOM_BASE_URL`): base URL of the running ClickHouse Loom server (default `http://127.0.0.1:8080`).
+- `LOOM_ORG`: ClickHouse Loom tenant org name (default `teammembench`).
+- `LOOM_API_TOKEN`: optional bearer token for S1 and S3 runs against an authenticated server.
+- `LOOM_ADMIN_TOKEN`: required for S2 runs. An `org_admin` JWT used by `provision()` to mint one delegated
+  service-account JWT per person via `POST /v1/admin/token.mint`, scoped with `ns_roles` to only that person's
+  private namespace (`tmb-<run>-private-<person>`), the shared team namespace (`tmb-<run>-team`), and the org
+  namespace (`tmb-<run>-org`). Every subsequent call for `as_person` authenticates with that person's own JWT so
+  Loom enforces per-namespace read/write ACLs on the server.
+- `LOOM_ALLOW_UNPINNED=1`: optional opt-in to run against a local/dev Loom server whose `GET /v1/health` version differs from the pinned release (`v1.4.2`); records a `Departure` in `describe()["departures"]`.
+- Model parity: configure the Loom server's `LOOM_LLM_*` and `LOOM_EMBEDDING_*` settings to match `TMB_EXTRACTOR`
+  and `TMB_EMBEDDER` for Gates 1 to 5 comparability. Each run uses unique per-run namespaces and clears its written
+  scopes in `teardown()`.
 
 ### 6.2 Systems that run their own agent
 
