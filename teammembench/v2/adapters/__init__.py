@@ -76,4 +76,8 @@ def factory(system: str) -> Callable[[], MemoryBackendV2]:
         from teammembench.v2.adapters.loom import LoomBackend
 
         return LoomBackend
+    if system == "kyb":
+        from teammembench.v2.adapters.kyb import KybBackend
+
+        return KybBackend
     raise KeyError(f"no v2 adapter for {system!r} yet")
