@@ -123,6 +123,7 @@ confirm" entries are settled in the Phase 2 pilot and Phase 3 review; until then
 | hindsight | Agent memory frameworks | hindsight server + hindsight-client | yes | yes | yes | one server; memory bank per person plus a team bank |
 | openviking | Agent memory frameworks | openviking server + client | yes | yes | yes | one OpenViking server; account per org, user per person (private memories), team knowledge in shared resources with ACL |
 | loom | Agent memory frameworks | ClickHouse/loom (self-hosted HTTP server, Apache-2.0) | yes | yes | yes | one Loom server; per-person JWT scoped via ns_roles to personal:<person>, team, and org namespaces |
+| kyb | Agent memory frameworks | kyb-server (github.com/alex09x/kyb) | yes | yes | yes | one KYB server; a tag per reader on every entry, team records tagged for the whole team |
 | graphify | Code graphs | graphify (real package) | to confirm | no | to confirm | not run: local graph over a checkout |
 
 Hosted services (for example Mem0 Cloud) are optional and run only with the vendor's written permission. Prill and
@@ -151,6 +152,7 @@ adapter only ever queries the agent's own and the team's scopes).
 | hindsight | yes | Hindsight API server (Docker, Postgres/pgvector) | harness composition | harness | [1](https://raw.githubusercontent.com/vectorize-io/hindsight/main/README.md) [2](https://hindsight.vectorize.io/developer/extensions) |
 | openviking | yes | openviking-server, auth_mode api_key (ROOT / ADMIN / USER keys) | documented team feature | system | [1](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/11-multi-tenant.md) [2](https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/en/concepts/15-acl.md) |
 | loom | yes | ClickHouse Loom HTTP server (Apache-2.0), JWT bearer auth with per-namespace RBAC (viewer/writer/admin) | documented team feature | system | [1](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/use-cases/team-namespaces.md) [2](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/architecture/security.md) [3](https://raw.githubusercontent.com/ClickHouse/loom/main/docs/guides/tokens-and-grants.md) |
+| kyb | yes | kyb-server, HTTP API, bearer tokens with server-wide roles | harness composition | harness | [1](https://github.com/alex09x/kyb) |
 
 **What this means for X5 (scope and trust) in S2.** Where enforcement is by the harness, a teammate's private records
 are out of reach because the adapter never queries them, not because the system refuses. X5 in S2 then measures what
@@ -273,3 +275,49 @@ and time in the text. Recall returns the engine's excerpts and source references
 the whole session, so revision and deletion affect all its pages. There is no automatic expiry. Per-call
 connections add overhead. The provider's verified SQLite backup API preserves indexed snapshots, including
 the enterprise base fork. The adapter tests do not run a leaderboard matrix or establish an official score.
+
+## 12. KYB server adapter (`kyb`)
+
+Use Python 3.12 or later and [kyb-server 0.10.10](https://github.com/alex09x/kyb/releases/tag/v0.10.10).
+For hybrid search, put [BGE base English v1.5](https://huggingface.co/Xenova/bge-base-en-v1.5/tree/4d6cd88e18e51a5e020c2c305726d76ada9c03cf)'s
+`tokenizer.json` and `onnx/model_quantized.onnx` in one directory. Rename the weights to `model.onnx`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e . pytest httpx
+export KYB_SERVER_BIN=/absolute/path/to/kyb-server
+export KYB_BENCH_MODEL=/absolute/path/to/bge-base-en-v1.5
+python -m pytest -q tests/test_v2_adapter_kyb.py
+```
+
+Without `KYB_SERVER_BIN` the tests use an in-process stand-in for the server. With it,
+they also run against the real one.
+
+Unset `KYB_BENCH_MODEL` for BM25 alone and report the retrieval mode with any results.
+`describe()` records the mode and the name of the model directory, or `none (bm25)`.
+KYB embeds in its own process and doesn't use `TMB_EMBEDDER`. A snapshot keeps the mode
+and model it was made with, and the matrix reuses the snapshots in its output directory,
+so choose a new `--out` after changing the model.
+
+The adapter checks the server version and fails if a configured model doesn't enable
+hybrid search. Each server listens on loopback with authentication off and uses its
+own temporary home, data directory, index and audit log. Run on an isolated host.
+
+In S2 the adapter filters by reader tags (`s2_enforced_by="harness"`). KYB roles apply
+to the whole server. A private record has its owner's tag. Team and org records have
+all 32 reader tags, so people who join after a snapshot can read them. A shared store
+takes at most 32 people.
+
+Each message becomes one entry. The adapter keeps envelope
+fields that have no native equivalent in the record text. Superseding or expiring
+a record without replacement text retracts it. Git retains the previous versions.
+Native reads can trim trailing whitespace.
+
+A snapshot waits for pending vectors, stops the servers and copies their native
+state, including indexes and history. It saves the ID maps, people, counter and,
+for hybrid search, the two model files (about 110 MB). Choose a new path outside the
+live store. Restore only trusted snapshots. Each restore gets a separate writable copy
+and starts the servers without re-ingesting the records. It loads the stores that the
+task shares with the snapshot and starts the task's other stores empty, so the task can
+have people the snapshot didn't know. `provision` leaves running stores as they are.
