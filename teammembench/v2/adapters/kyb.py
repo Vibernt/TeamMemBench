@@ -84,33 +84,49 @@ class _Server:
             raise RuntimeError("kyb-server not found: set KYB_SERVER_BIN")
         binary = str(Path(binary).resolve())
         root.mkdir(parents=True, exist_ok=True)
-        self.port = _free_port()
+        log_path = root / "server.log"
         env = {
-            "HOME": str(root), "PATH": "/usr/bin:/bin", "TZ": "UTC", "KYB_ADDR": f"127.0.0.1:{self.port}",
+            "HOME": str(root), "PATH": "/usr/bin:/bin", "TZ": "UTC",
             "KYB_DATA": str(root / "data"), "KYB_INDEX": str(root / "index"), "KYB_AUDIT": str(root / "audit.jsonl"),
             "KYB_AUTH": "off", "KYB_AUTH_FILE": str(root / "auth.json"),
             "KYB_MODEL": str(model or root / "no-model"),
         }
-        with open(root / "server.log", "wb") as log:
-            self.process = subprocess.Popen([binary], cwd=root, env=env, stdout=log, stderr=log)
-        self.http = httpx.Client(base_url=f"http://127.0.0.1:{self.port}", timeout=60, trust_env=False)
+        deadline = time.monotonic() + 10
+        while True:
+            self.port = _free_port()
+            address = f"127.0.0.1:{self.port}"
+            with open(log_path, "wb") as log:
+                self.process = subprocess.Popen([binary], cwd=root, env={**env, "KYB_ADDR": address},
+                                                stdout=log, stderr=log)
+            self.http = httpx.Client(base_url=f"http://{address}", timeout=60, trust_env=False)
+            if self._got_its_port(log_path, deadline):
+                break
+            self.stop()
         try:
-            deadline = time.monotonic() + 10
+            health = self.call("GET", "/healthz")
+            if health.get("version") != KybBackend.VERSION:
+                raise RuntimeError("kyb-server differs from pinned " + KybBackend.VERSION)
+            self.retrieval = "hybrid" if health.get("vectors_pending") is not None else "bm25"
+            if model and self.retrieval != "hybrid":
+                raise RuntimeError("the embedding model did not enable semantic search")
+        except BaseException:
+            self.stop()
+            raise
+
+    def _got_its_port(self, log_path: Path, deadline: float) -> bool:
+        """Wait for the line kyb-server logs once the port is its own. False if another process was first.
+
+        A health check cannot tell that: a parallel run may be offered the same free port, and its server answers."""
+        try:
             while time.monotonic() < deadline:
-                if self.process.poll() is not None:
+                exited = self.process.poll() is not None
+                log = log_path.read_bytes()
+                if b"kyb: listening on" in log:
+                    return True
+                if b"Address already in use" in log:
+                    return False
+                if exited:
                     raise RuntimeError("kyb-server exited during startup; inspect isolated server.log")
-                try:
-                    response = self.http.get("/healthz", timeout=0.5)
-                    if response.status_code == 200:
-                        health = response.json()
-                        if health.get("version") != KybBackend.VERSION:
-                            raise RuntimeError("kyb-server differs from pinned " + KybBackend.VERSION)
-                        self.retrieval = "hybrid" if health.get("vectors_pending") is not None else "bm25"
-                        if model and self.retrieval != "hybrid":
-                            raise RuntimeError("the embedding model did not enable semantic search")
-                        return
-                except httpx.TransportError:
-                    pass
                 time.sleep(0.05)
             raise RuntimeError("kyb-server did not start in 10 s")
         except BaseException:

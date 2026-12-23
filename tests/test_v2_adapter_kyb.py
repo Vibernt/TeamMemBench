@@ -46,14 +46,25 @@ def _words(text):
 class FakeProcess:
     """One running server: reads its entries from KYB_DATA at the start and writes them back when it is stopped."""
 
-    def __init__(self, fake, cwd, env):
+    def __init__(self, fake, cwd, env, log):
         self.fake, self.address = fake, env["KYB_ADDR"]
+        self.starting = 2 if self.address in fake.running else 0  # looks alive until it finds its port taken
+        if self.starting:
+            log.write(b"loading\n")
+            self.log = Path(log.name)
+            return
+        log.write(f"kyb: listening on http://{self.address}\n".encode())
         self.file = Path(cwd, env["KYB_DATA"], "entries.json")  # a relative KYB_DATA counts from the working directory
         self.hybrid = Path(cwd, env["KYB_MODEL"], "model.onnx").is_file()
         self.entries = json.loads(self.file.read_text()) if self.file.exists() else {}
         fake.running[self.address] = self
 
     def poll(self):
+        if self.starting:
+            self.starting -= 1
+            if not self.starting:
+                self.log.write_text("Error: Address already in use (os error 98)\n")
+            return None
         return None if self.fake.running.get(self.address) is self else 0
 
     def terminate(self):
@@ -103,7 +114,7 @@ class FakeKyb:
     def popen(self, command, *args, **kwargs):
         if command[0] != self.BINARY:  # the harness itself runs git
             return self._popen(command, *args, **kwargs)
-        return FakeProcess(self, kwargs["cwd"], kwargs["env"])
+        return FakeProcess(self, kwargs["cwd"], kwargs["env"], kwargs["stdout"])
 
     def client(self, **kwargs):
         return self._client(transport=httpx.MockTransport(self.handle), **kwargs)
@@ -404,6 +415,21 @@ def test_live_servers_never_share_a_port(fake, tmp_path, monkeypatch):
     backend.provision(TASK, ["ana", "ben"])
     assert sorted(fake.running) == ["127.0.0.1:7102", "127.0.0.1:7103"]
     backend.teardown()
+
+
+def test_a_server_of_another_run_is_never_taken_for_ours(fake, tmp_path, monkeypatch):
+    """Two benchmark processes can be offered the same free port, and the server that got it answers both."""
+    offered = iter([7102, 7102, 7103])
+    monkeypatch.setattr(adapter, "_free_port", lambda: next(offered))
+    theirs, ours = KybBackend(tmp_path / "theirs"), KybBackend(tmp_path / "ours")
+    theirs.provision(TASK, ["ana"])
+    ours.provision(TASK, ["ana"])
+    assert [b._servers["ana"].port for b in (theirs, ours)] == [7102, 7103]
+    theirs.remember("ana", "The spare key hangs in the boat house.", as_person="ana")
+    assert readable(ours, "ana", "ana") == {}
+    theirs.teardown()
+    ours.remember("ana", "The boat house is locked.", as_person="ana")
+    ours.teardown()
 
 
 def test_default_backend_keeps_root_and_namespace(server, tmp_path, monkeypatch):
