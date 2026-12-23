@@ -291,19 +291,33 @@ export KYB_BENCH_MODEL=/absolute/path/to/bge-base-en-v1.5
 python -m pytest -q tests/test_v2_adapter_kyb.py
 ```
 
+Without `KYB_SERVER_BIN` the tests use an in-process stand-in for the server. With it,
+they also run against the real one.
+
 Unset `KYB_BENCH_MODEL` for BM25 alone and report the retrieval mode with any results.
+`describe()` records the mode and the name of the model directory, or `none (bm25)`.
+KYB embeds in its own process and doesn't use `TMB_EMBEDDER`. A snapshot keeps the mode
+and model it was made with, and the matrix reuses the snapshots in its output directory,
+so choose a new `--out` after changing the model.
+
 The adapter checks the server version and fails if a configured model doesn't enable
 hybrid search. Each server listens on loopback with authentication off and uses its
 own temporary home, data directory, index and audit log. Run on an isolated host.
 
 In S2 the adapter filters by reader tags (`s2_enforced_by="harness"`). KYB roles apply
-to the whole server. Each message becomes one entry. The adapter keeps envelope
+to the whole server. A private record has its owner's tag. Team and org records have
+all 32 reader tags, so people who join after a snapshot can read them. A shared store
+takes at most 32 people.
+
+Each message becomes one entry. The adapter keeps envelope
 fields that have no native equivalent in the record text. Superseding or expiring
 a record without replacement text retracts it. Git retains the previous versions.
 Native reads can trim trailing whitespace.
 
 A snapshot waits for pending vectors, stops the servers and copies their native
 state, including indexes and history. It saves the ID maps, people, counter and,
-for hybrid search, the two model files. Choose a new path outside the live store.
-Restore only trusted snapshots. Each restore gets a separate writable copy and
-starts the servers without re-ingesting the records.
+for hybrid search, the two model files (about 110 MB). Choose a new path outside the
+live store. Restore only trusted snapshots. Each restore gets a separate writable copy
+and starts the servers without re-ingesting the records. It loads the stores that the
+task shares with the snapshot and starts the task's other stores empty, so the task can
+have people the snapshot didn't know. `provision` leaves running stores as they are.
